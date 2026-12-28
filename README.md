@@ -1,1 +1,49 @@
-# Ga-Den
+# Gà Đen
+
+<img src="web/logo.webp" alt="Logo gà đen cầm vợt tennis" width="220">
+
+Giáo án gym 60 phút cho người chơi tennis và các môn khác. Điền hồ sơ để có lịch tập và khẩu phần riêng, ghi mức tạ từng set, đếm giờ nghỉ. Mở được khi mất mạng.
+
+**Mở app:** https://thisuwant.github.io/Ga-Den/
+
+**Cài lên iPhone:** mở link trên bằng Safari, bấm Chia sẻ > **Thêm vào MH chính**. Hồ sơ và nhật ký tạ chỉ lưu trên máy của từng người.
+
+## Bản cài từ Safari
+
+GitHub Pages lấy app từ nhánh `main`, thư mục `/docs` (**Settings** > **Pages**).
+
+Bản này không hết hạn và chạy không cần mạng. Khác bản Xcode ở chỗ không báo được khi khoá màn hình. App giữ màn hình sáng trong lúc nghỉ, iPhone cần iOS 18.4 trở lên.
+
+Có máy Windows: mục **Actions** của repo dựng sẵn file `gym60.ipa` chưa ký, cài bằng Sideloadly với Apple ID. Apple ID miễn phí thì 7 ngày phải cài lại. Cách này chưa được chạy thử.
+
+## Có máy Mac: cài bằng Xcode
+
+Cần máy Mac có Xcode 26 trở lên, Node.js 22 trở lên, iPhone từ iOS 15 và cáp nối.
+
+1. Mở Terminal trong thư mục này, chạy `npm install`, rồi `npm run sync`, rồi `npm run open`.
+2. Trong Xcode, chọn **App** > **Signing & Capabilities**, đăng nhập Apple ID và chọn Team.
+3. Báo trùng mã thì đổi **Bundle Identifier** `vn.giaoan.gym60` thành mã riêng.
+4. Cắm iPhone, chọn iPhone ở thanh trên cùng, bấm Run.
+5. Trên iPhone, bật **Chế độ nhà phát triển** và tin cậy nhà phát triển nếu được hỏi.
+
+Apple ID miễn phí: app hết hạn sau 7 ngày, phải bấm Run lại. Tài khoản Apple Developer trả phí: gửi cho bạn bè qua TestFlight hoặc đưa lên App Store.
+
+## Trước khi đưa lên App Store
+
+- Xin nhóm Foundation đồng ý bằng văn bản cho dùng giáo án, video và ảnh cắt từ video.
+- Giữ dòng ghi nguồn RepDB ở cuối trang, đó là điều kiện dùng hình vẽ miễn phí.
+- Chuẩn bị trang chính sách quyền riêng tư.
+- Apple có thể từ chối app chỉ gói lại trang web (mục 4.2). Nên thêm tính năng riêng của iPhone, ví dụ ghi mức tạ, nối Apple Health hoặc widget.
+- Đừng để chữ "miễn phí" trong tên app hay ảnh chụp màn hình trên App Store.
+
+## Sửa nội dung
+
+Sửa file trong `web/`, rồi chạy lại `npm run sync`. Lệnh này cập nhật cả `docs/`.
+
+## Nguồn
+
+- Giáo án, video mẫu và ảnh cắt từ video: nhóm [Foundation](https://web.facebook.com/groups/1064467563337475) (Mai Quang Huy, KA và Tom).
+- Clip lặp: [Workout Free Videos](https://github.com/namnq/workout-free-videos), CC0.
+- Hình vẽ: [Exercise data by RepDB (repdb.co)](https://repdb.co).
+
+Nội dung chỉ để tham khảo, không thay lời khuyên y tế.
