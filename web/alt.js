@@ -96,5 +96,6 @@ calf:['machine-calf-raise','seated-calf-raise','single-leg-calf-raise'],
 abs:['cable-crunch','machine-seated-crunch','plank','dead-bug'],thr:['medicine-ball-slam','russian-twist'],
 rdl:['dumbbell-romanian-deadlift','smith-machine-rdl','hip-thrust','back-extension','glute-bridge'],
 ext:['single-leg-extension','dumbbell-split-squat','db-goblet-squat','bodyweight-squat']};
-const EQ={flat:'thanh',inc:'don',ohp:'don',lat:'cap',push:'cap',xr:'khong',pal:'cap',wpd:'cap',cpd:'cap',row:'cap',rev:'don',icurl:'don',ham:'don',knee:'may',wri:'don',lp:'may',cur:'may',lun:'khong',calf:'thanh',abs:'khong',thr:'khong',rdl:'thanh',ext:'may'};
+Object.assign(THAY,{pec:['cable-chest-press','push-up'],over:['ez-bar-lying-tricep-extension','machine-triceps-extension','diamond-push-ups'],kel:['chest-supported-db-row','band-pull-apart']});
+const EQ={pec:'may',over:'cap',kel:'thanh',flat:'thanh',inc:'don',ohp:'don',lat:'cap',push:'cap',xr:'khong',pal:'cap',wpd:'cap',cpd:'cap',row:'cap',rev:'don',icurl:'don',ham:'don',knee:'may',wri:'don',lp:'may',cur:'may',lun:'khong',calf:'thanh',abs:'khong',thr:'khong',rdl:'thanh',ext:'may'};
 for(const id in ALTS){const[n,eq,s,t,,h=id]=ALTS[id],one=IMG[h+'-main'];EQ['a_'+id]=eq;EX['a_'+id]={n,vi:EQN[eq],a:[one?h+'-main':h+'-start'],b:[one?h+'-main':h+'-peak'],s:s.split('|'),t}}

@@ -4,13 +4,15 @@ const SPORT={tennis:['tennis',5.5,1],caulong:['cầu lông',5,1],pickle:['pickle
 const P0={sport:'tennis',sh:2,g:6,dur:60,gio:'s',kn:'cu',t:['c','c','c','c','c','n','n'],dau:[],kieng:[]};
 const DN=['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'],DI=['t2','t3','t4','t5','t6','t7','cn'];
 // t: c = chơi buổi chiều, s = buổi sáng, h = hai buổi (nghỉ gym), n = không chơi
-function schedule(t,g){
+// nh: các tối hay nhậu. Sáng hôm sau không xếp tập nặng, chân nặng dời lên đầu tuần
+function schedule(t,g,nh=[]){
  let av=[0,1,2,3,4,5,6].filter(i=>t[i]!=='h');
  if(av.length>3&&av.includes(6))av=av.filter(i=>i!==6);
+ for(const i of nh)if(av.length>3)av=av.filter(x=>x!==(i+1)%7);
  g=Math.min(g,av.length);
  const want={3:[0,2,4],4:[0,1,3,5],5:[0,1,3,4,5]}[g];
  let d=av.length===g?av:want&&want.every(i=>av.includes(i))?want:g<2?av.slice(0,g):Array.from({length:g},(_,i)=>av[Math.round(i*(av.length-1)/(g-1))]);
- const k=g>=6?['push','pull','light','push','pull','heavy']:g===5?(d[0]>0?['push','pull','push','pull','heavy']:['push','pull','light','mix','heavy']):g===4?['push','pull','mix','heavy']:g===3?['mix','heavy','mix']:g===2?['mix','heavy']:['mix'];
+ const k=nh.length&&g===5?['heavy','push','pull','light','mix']:nh.length&&g===4?['heavy','push','pull','mix']:g>=6?['push','pull','light','push','pull','heavy']:g===5?(d[0]>0?['push','pull','push','pull','heavy']:['push','pull','light','mix','heavy']):g===4?['push','pull','mix','heavy']:g===3?['mix','heavy','mix']:g===2?['mix','heavy']:['mix'];
  const o=Array(7).fill('');d.forEach((x,i)=>o[x]=k[i]||'');
  const h=o.indexOf('heavy');
  if(h>=0&&t[h]!=='n'){const f=d.find(i=>t[i]==='n'&&o[i]);if(f!==undefined){o[h]=o[f];o[f]='heavy'}}
@@ -18,12 +20,27 @@ function schedule(t,g){
  return DN.map((n,i)=>[DI[i],n,o[i],t[i]]);
 }
 const AVOID={vai:['ohp'],khuyu:['push','icurl','ham'],goi:['ext'],lung:[]};
-const minutes=s=>s.wm+s.cm+s.x.reduce((a,x)=>a+x[4],0);
+const minutes=s=>s.wm+s.cm+(s.tim||0)+s.x.reduce((a,x)=>a+x[4],0);
+// Sáng khoẻ tập 90 hoặc 120 phút: '+' thêm một set, 'n' thêm bài mới, làm theo thứ tự tới khi đủ giờ
+const THEM={
+ push:[['+','inc'],['n','pec',2,'10–15',90,5],['+','lat'],['n','over',2,'10–15',90,5],['+','ohp'],['+','push'],['n','abs',2,'8–15',60,4],['+','lat'],['+','pal']],
+ pull:[['+','rev'],['n','ham',2,'8–12',90,5],['+','cpd'],['+','icurl'],['n','kel',2,'10–15',90,5],['n','xr',2,'15',45,4],['+','rev'],['n','abs',2,'8–15',60,4]],
+ light:[['+','lp'],['n','ext',2,'8–12',120,6],['+','cur'],['+','calf'],['n','pal',2,'8–10',60,5],['+','lun'],['n','xr',2,'15',45,4],['+','thr'],['n','knee',2,'10–15',45,4],['+','calf']],
+ heavy:[['+','rdl'],['n','lun',2,'8 mỗi bên',60,5],['+','ext'],['+','calf'],['n','knee',2,'10–15',45,4],['n','pal',2,'8–10',60,5],['+','lp'],['+','calf']],
+ mix:[['+','inc'],['+','lat'],['n','rev',2,'10–15',90,5],['+','icurl'],['+','push'],['+','row'],['+','flat'],['n','cpd',2,'8–12',120,6],['n','abs',2,'8–15',60,4],['+','lat']]};
+function extend(s,k,D,bad){
+ if(D>=120){s.cm=10;s.tim=15}
+ const top=D>=120?27:23,n=()=>s.x.reduce((a,x)=>a+x[1],0);
+ for(const[o,c,...r]of THEM[k]){const x=s.x.find(x=>x[0]===c);
+  if(o==='+'){const m=x&&Math.ceil(x[3]/60+.75);if(x&&x[1]<4&&n()<top&&minutes(s)+m<=D-2){x[1]++;x[4]+=m}}
+  else if(!x&&!bad.includes(c)&&n()+r[0]<=top&&minutes(s)+r[3]<=D-2)s.x.push([c,...r])}
+}
 function session(k,p,sp){
  const s=JSON.parse(JSON.stringify(SS[k])),racket=SPORT[p.sport]?.[2],play=sp!=='n';
  if(!racket)s.x=s.x.map(x=>x[0]==='wri'?['ham',1,'6–12',120,4]:x[0]==='thr'?['ext',1,'8–10',120,4]:x);
  const bad=(p.dau||[]).flatMap(d=>AVOID[d]||[]);s.off=s.x.filter(x=>bad.includes(x[0])).map(x=>EX[x[0]].n);
  s.x=s.x.filter(x=>!bad.includes(x[0]));
+ if(p.dur>60&&!p.nhe)extend(s,k,p.dur,bad);
  const left=[];
  for(const c of s.cut){const one=c.startsWith('1 set '),x=s.x.find(x=>EX[x[0]].n.toLowerCase()===c.replace('1 set ','').toLowerCase());
   if(!x)continue;
@@ -73,10 +90,12 @@ function swap(p,[f,q]){const k=p.kieng||[],veg=k.includes('chay');
  if(f==='sua'&&k.includes('sua'))return['nanh',q];
  if(f==='hat'&&k.includes('hat'))return['qbo',q*3.5];
  return[f,q]}
-function menu(p,sp,gym,has){
+function menu(p,sp,gym,has,nhau){
  const type=sp==='n'?(p.gio==='t'&&has?'e':'n'):sp,rows=DAYMEAL[type].map(r=>({gio:r[0],ten:MEAL[r[1]][0],note:r[2]||'',id:r[1],it:MEAL[r[1]][1].map(x=>swap(p,x))}));
+ // Tối nhậu: ăn đạm và rau trước, bớt cơm, chừa chỗ cho bia chứ không bỏ bữa
+ if(nhau){for(const r of rows)if(r.id==='toi'||r.id==='toi3'){r.id='nhau';r.ten='Bữa tối ở quán';r.note='Ăn trước rồi mới uống. Chọn món nướng, luộc, hấp, lẩu';r.it=[['com',100],['bo',180],['rau',300]].map(x=>swap(p,x))}else if(r.id==='dem'){r.ten='Về tới nhà';r.note='Uống rồi mới ngủ';r.it=[]}}
  let goal=0,kp=1,kc=1;
- if(p.nang){goal=kcal(p,sp,gym);const b=body(p),sum=c=>rows.flatMap(r=>r.it).filter(x=>FOOD[x[0]][3]===c).reduce((a,x)=>a+FOOD[x[0]][1]*x[1],0);
+ if(p.nang){goal=kcal(p,sp,gym);if(nhau)goal=Math.max(body(p).bmr,goal-200);const b=body(p),sum=c=>rows.flatMap(r=>r.it).filter(x=>FOOD[x[0]][3]===c).reduce((a,x)=>a+FOOD[x[0]][1]*x[1],0);
   kp=Math.min(1.7,Math.max(.6,b.ref/66*(b.mt==='giam'?1.1:b.mt==='giu'?.95:1)));
   kc=Math.min(2.2,Math.max(.3,(goal-sum('F')-sum('P')*kp)/sum('C')));
   // Mức ăn thấp: tinh bột đã ở mức tối thiểu thì bớt cả món đạm
@@ -91,6 +110,7 @@ function menu(p,sp,gym,has){
   r.it=r.it.map(([f,n])=>{const F=FOOD[f];
    k+=n*F[1];d+=n*F[2];T+=n*F[5];B+=n*F[6];if(F[7])A+=n*F[2];if(f==='com')com+=n;return n?`${n}${F[4]} ${F[0]}`:''}).filter(Boolean);
   if(r.id==='san')r.it.push('500–750ml nước lọc'+(p.benh?'':' pha 1/4 muỗng cà phê muối'));
+  if(nhau&&r.id==='dem')r.it.push('500ml nước lọc');
   if(!has&&r.note==='Ngay sau gym')r.note='';
   r.k=Math.round(k/5)*5;r.d=Math.round(d);K+=r.k;D+=r.d}
  return {rows,K,D,T:Math.round(T),B:Math.round(B),A:Math.round(A),com,goal};
