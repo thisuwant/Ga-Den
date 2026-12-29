@@ -39,3 +39,4 @@ form fieldset{border:0;padding:0;margin:24px 0 0}legend{font-weight:700;font-siz
 footer{font-size:14px;color:var(--soft)}footer p+p{margin-top:8px}
 @media(prefers-reduced-motion:reduce){.mo{aspect-ratio:2;display:grid;grid-template-columns:1fr 1fr}#than .mo{aspect-ratio:2}.mo img{position:static;aspect-ratio:1}.mo img+img{animation:none}}
 @media(min-width:800px){nav{inset:auto auto 0 50%;transform:translateX(-50%);width:760px}#tap .dau,#tap .chan{padding-inline:max(14px,calc(50vw - 380px))}.brand img{width:96px}h1{font-size:40px}}
+#doi{border:0;padding:22px 18px calc(22px + var(--bot));width:100vw;max-width:760px;max-height:88dvh;margin:auto auto 0;background:var(--bg);color:var(--ink);overflow-y:auto}#doi::backdrop{background:#0d3f73b3}#doi .list{margin-top:8px}.nutdoi{display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:12px}.nutdoi .act{padding:0 8px;min-height:48px}

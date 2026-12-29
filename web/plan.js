@@ -17,7 +17,7 @@ function schedule(t,g){
  if(t.every(x=>x==='n'))d.forEach(i=>{if(o[i]==='light')o[i]='heavy'});
  return DN.map((n,i)=>[DI[i],n,o[i],t[i]]);
 }
-const AVOID={vai:['ohp'],khuyu:['push','icurl','ham'],goi:['ext','lun'],lung:['rdl','knee','abs']};
+const AVOID={vai:['ohp'],khuyu:['push','icurl','ham'],goi:['ext'],lung:[]};
 const minutes=s=>s.wm+s.cm+s.x.reduce((a,x)=>a+x[4],0);
 function session(k,p,sp){
  const s=JSON.parse(JSON.stringify(SS[k])),racket=SPORT[p.sport]?.[2],play=sp!=='n';
@@ -38,13 +38,14 @@ function session(k,p,sp){
  return s;
 }
 // ---- Ăn uống. [tên, kcal, đạm cho 1 đơn vị, nhóm P/C/F, đơn vị]
-const FOOD={com:['cơm',1.3,.027,'C','g'],mi:['bánh mì',2.69,.088,'C','g'],khoai:['khoai lang',.86,.016,'C','g'],chuoi:['chuối',105,1.3,'C',''],
- trung:['trứng',78,6.3,'P',''],uc:['ức gà',1.65,.31,'P','g'],dui:['đùi gà bỏ da',2.08,.25,'P','g'],bo:['bò nạc',2.05,.28,'P','g'],sua:['sữa tươi',.62,.032,'P','ml'],
- rau:['rau xào',.525,.02,'F','g'],hat:['đậu phộng hoặc hạnh nhân',5.7,.24,'C','g'],dua:['nước dừa',.19,.002,'F','ml'],
- heo:['heo nạc',2,.29,'P','g'],nanh:['sữa đậu nành',.5,.033,'P','ml'],dau:['đậu hũ',.95,.1,'P','g'],qbo:['quả bơ',1.6,.02,'C','g']};
-const MEAL={sang:['Bữa sáng',[['com',300],['trung',2],['chuoi',1]]],ga:['Bữa phụ',[['mi',80],['uc',100]]],trua:['Bữa trưa',[['com',350],['dui',120],['rau',200]]],toi:['Bữa tối',[['com',350],['bo',110],['rau',200]]],
- trua3:['Bữa trưa',[['com',300],['dui',120],['rau',200]]],toi3:['Bữa tối',[['com',300],['bo',110],['rau',200]]],
- khoai:['Trước giờ chơi',[['khoai',250],['chuoi',1]]],som:['Lót dạ',[['mi',80],['chuoi',1]]],san:['Trong lúc chơi',[['dua',500],['chuoi',1]]],dem:['Trước khi ngủ',[['sua',250],['hat',30]]]};
+// thêm: [.., tinh bột, chất béo, 1 = đạm động vật]
+const FOOD={com:['cơm chín',1.3,.027,'C','g',.28,.003],mi:['bánh mì',2.69,.088,'C','g',.49,.033],khoai:['khoai lang',.86,.016,'C','g',.2,.001],chuoi:['chuối',105,1.3,'C','',27,.4],
+ trung:['trứng',78,6.3,'P','',.6,5.3,1],uc:['ức gà',1.65,.31,'P','g',0,.036,1],dui:['đùi gà bỏ da',2.08,.25,'P','g',0,.11,1],bo:['bò nạc',2.05,.28,'P','g',0,.1,1],sua:['sữa tươi',.62,.032,'P','ml',.048,.033,1],
+ rau:['rau, 1 muỗng cà phê dầu',.525,.02,'F','g',.08,.025],hat:['đậu phộng hoặc hạnh nhân',5.7,.24,'C','g',.2,.5],
+ heo:['heo nạc',2,.29,'P','g',0,.09,1],nanh:['sữa đậu nành',.5,.033,'P','ml',.03,.02],dau:['đậu hũ',.95,.1,'P','g',.02,.055],qbo:['quả bơ',1.6,.02,'C','g',.085,.147]};
+const MEAL={sang:['Bữa sáng',[['com',200],['trung',3],['chuoi',1]]],ga:['Bữa phụ',[['mi',80],['uc',120]]],trua:['Bữa trưa',[['com',250],['dui',150],['rau',200]]],toi:['Bữa tối',[['com',250],['bo',140],['rau',200]]],
+ trua3:['Bữa trưa',[['com',200],['dui',150],['rau',200]]],toi3:['Bữa tối',[['com',200],['bo',140],['rau',200]]],
+ khoai:['Trước giờ chơi',[['khoai',200],['chuoi',1]]],som:['Lót dạ',[['mi',80],['chuoi',1]]],san:['Trong lúc chơi',[['chuoi',2]]],dem:['Trước khi ngủ',[['sua',250],['hat',20]]]};
 const DAYMEAL={c:MEALS.c,s:MEALS.s,h:MEALS.h,n:MEALS.n,e:[['7h30','sang'],['12h','trua3'],['16h30','ga','Trước gym khoảng 90 phút'],['20h','toi3','Sau gym'],['22h','dem']]};
 function body(p){
  const m=p.cao/100,bmi=p.nang/m/m,bmr=10*p.nang+6.25*p.cao-5*p.tuoi+(p.gt==='nu'?-161:5),ref=Math.min(p.nang,25*m*m);
@@ -55,13 +56,13 @@ function body(p){
  if(p.tuoi>=60)w.push('Từ 60 tuổi: kiểm tra sức khoẻ trước, tăng tạ chậm hơn và nghỉ lâu hơn giữa các set.');
  if(bmi>=35)w.push('Nên hỏi bác sĩ trước khi bắt đầu. Ưu tiên máy tập và đi bộ trong những tuần đầu.');
  if(p.kn==='moi')w.push('Mới tập dưới 6 tháng: mọi bài dừng khi còn 3 cái. 3 buổi mỗi tuần là đủ.');
- if((p.dau||[]).length)w.push('Đã bỏ các bài dễ đụng chỗ đau. Đau kéo dài trên 1–2 tuần thì đi khám.');
+ if((p.dau||[]).length)w.push('Đã bỏ hoặc đổi các bài dễ đụng chỗ đau. Đau kéo dài trên 1–2 tuần thì đi khám.');
  return {bmi,bmr,ref,mt,w};
 }
 function kcal(p,sp,gym){
- const b=body(p),met=SPORT[p.sport]?.[1]||0,n=sp==='h'?2:sp==='n'?0:1;
+ const b=body(p),met=(SPORT[p.sport]?.[1]||0)*({nhe:.65,nang:1.1}[p.cd]||.8),n=sp==='h'?2:sp==='n'?0:1;
  const burn=b.bmr*p.di+3.8*p.nang*(p.dur/60)*gym/7+met*p.nang*p.sh*n;
- const v=b.mt==='tang'?burn+Math.min(300,3.8*p.nang):b.mt==='giam'?Math.max(b.bmr,burn-Math.min(500,burn*.15)):burn;
+ const v=b.mt==='tang'?burn+Math.min(200,2.5*p.nang):b.mt==='giam'?Math.max(b.bmr,burn-Math.min(500,burn*.15)):burn;
  return Math.round(Math.max(v+(p.adj||0),b.bmr)/10)*10;
 }
 function swap(p,[f,q]){const k=p.kieng||[],veg=k.includes('chay');
@@ -79,12 +80,12 @@ function menu(p,sp,gym,has){
   kc=Math.min(2.2,Math.max(.3,(goal-sum('F')-sum('P')*kp)/sum('C')));
   // Mức ăn thấp: tinh bột đã ở mức tối thiểu thì bớt cả món đạm
   if(kc===.3)kp=Math.max(.6,Math.min(kp,(goal-sum('F')-sum('C')*kc)/sum('P')))}
- let K=0,D=0;
+ let K=0,D=0,T=0,B=0,A=0,com=0;
  for(const r of rows){let k=0,d=0;
   r.it=r.it.map(([f,q])=>{const F=FOOD[f],z=q*(F[3]==='P'?kp:F[3]==='C'?kc:1),n=F[4]?Math.round(z/(z<60?5:10))*(z<60?5:10):Math.max(f==='chuoi'&&z<.5?0:1,Math.round(z));
-   k+=n*F[1];d+=n*F[2];return n?`${n}${F[4]} ${F[0]}`:''}).filter(Boolean);
-  if(r.id==='san'){r.it.push('thêm nước lọc');if(!p.benh)r.it[0]+=' với 1/4 muỗng cà phê muối'}
+   k+=n*F[1];d+=n*F[2];T+=n*F[5];B+=n*F[6];if(F[7])A+=n*F[2];if(f==='com')com+=n;return n?`${n}${F[4]} ${F[0]}`:''}).filter(Boolean);
+  if(r.id==='san')r.it.push('500–750ml nước lọc'+(p.benh?'':' pha 1/4 muỗng cà phê muối'));
   if(!has&&r.note==='Ngay sau gym')r.note='';
   r.k=Math.round(k/5)*5;r.d=Math.round(d);K+=r.k;D+=r.d}
- return {rows,K,D,goal};
+ return {rows,K,D,T:Math.round(T),B:Math.round(B),A:Math.round(A),com,goal};
 }
