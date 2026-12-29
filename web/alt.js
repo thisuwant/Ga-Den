@@ -98,4 +98,4 @@ rdl:['dumbbell-romanian-deadlift','smith-machine-rdl','hip-thrust','back-extensi
 ext:['single-leg-extension','dumbbell-split-squat','db-goblet-squat','bodyweight-squat']};
 Object.assign(THAY,{pec:['cable-chest-press','push-up'],over:['ez-bar-lying-tricep-extension','machine-triceps-extension','diamond-push-ups'],kel:['chest-supported-db-row','band-pull-apart']});
 const EQ={pec:'may',over:'cap',kel:'thanh',flat:'thanh',inc:'don',ohp:'don',lat:'cap',push:'cap',xr:'khong',pal:'cap',wpd:'cap',cpd:'cap',row:'cap',rev:'don',icurl:'don',ham:'don',knee:'may',wri:'don',lp:'may',cur:'may',lun:'khong',calf:'thanh',abs:'khong',thr:'khong',rdl:'thanh',ext:'may'};
-for(const id in ALTS){const[n,eq,s,t,,h=id]=ALTS[id],one=IMG[h+'-main'];EQ['a_'+id]=eq;EX['a_'+id]={n,vi:EQN[eq],a:[one?h+'-main':h+'-start'],b:[one?h+'-main':h+'-peak'],s:s.split('|'),t}}
+for(const id in ALTS){const[n,eq,s,t,,h=id]=ALTS[id],one=0;EQ['a_'+id]=eq;EX['a_'+id]={n,vi:EQN[eq],a:[one?h+'-main':h+'-start'],b:[one?h+'-main':h+'-peak'],s:s.split('|'),t}}

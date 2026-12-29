@@ -12,6 +12,11 @@ for (const w of [400, 600, 700]) for (const s of ['latin', 'vietnamese']) {
   const range = s === 'vietnamese' ? 'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB' : 'U+0000-00FF,U+0131,U+2000-206F,U+2122,U+2212';
   css += `@font-face{font-family:"Be Vietnam Pro";font-weight:${w};src:url(fonts/${f}) format("woff2");unicode-range:${range}}\n`;
 }
+const ar = 'node_modules/@fontsource-variable/archivo/files/';
+for (const s of ['latin', 'vietnamese']) {
+  const f = `archivo-${s}-wdth-normal.woff2`; fs.copyFileSync(ar + f, 'www/fonts/' + f);
+  css += `@font-face{font-family:"Archivo";font-weight:100 900;font-stretch:62% 125%;src:url(fonts/${f}) format("woff2");unicode-range:${s === 'vietnamese' ? 'U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB' : 'U+0000-00FF,U+0131,U+2000-206F,U+2122,U+2212'}}\n`;
+}
 let h = fs.readFileSync('www/index.html', 'utf8');
 const sub = (a, b) => { if (!(a instanceof RegExp ? a.test(h) : h.includes(a))) throw new Error('Không thấy: ' + a); h = h.replace(a, () => b); };
 sub(/<link href="https:\/\/fonts\.googleapis[^>]*>/, '');
@@ -29,9 +34,9 @@ fs.cpSync('www', 'docs', {recursive: true});
 fs.rmSync('docs/native.js');
 fs.writeFileSync('docs/.nojekyll', '');
 for (const n of [180, 192, 512]) fs.copyFileSync(`icons/${n}.png`, `docs/icon-${n}.png`);
-fs.writeFileSync('docs/manifest.webmanifest', JSON.stringify({name: 'Gà Đen', short_name: 'Gà Đen', lang: 'vi', start_url: './', scope: './', display: 'standalone', background_color: '#14599c', theme_color: '#14599c', icons: [192, 512].map(n => ({src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png'}))}, null, 1));
+fs.writeFileSync('docs/manifest.webmanifest', JSON.stringify({name: 'Gà Đen', short_name: 'Gà Đen', lang: 'vi', start_url: './', scope: './', display: 'standalone', background_color: '#0f3f7d', theme_color: '#0f3f7d', icons: [192, 512].map(n => ({src: `icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png'}))}, null, 1));
 h = h.replace('<script src="native.js"></script>', '<script src="pwa.js"></script>');
-sub('</head>', `<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gà Đen"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#14599c"><style>.caidat{background:#dcec4a;color:#10253a;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.caidat p{flex:1 1 240px;font-size:15px}.caidat button{border:2px solid #10253a;background:none;padding:4px 14px}</style></head>`);
+sub('</head>', `<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gà Đen"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0f3f7d"><style>.caidat{background:#dff03c;color:#10253a;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.caidat p{flex:1 1 240px;font-size:15px}.caidat button{border:2px solid #10253a;background:none;padding:4px 14px}</style></head>`);
 fs.writeFileSync('docs/index.html', h);
 fs.copyFileSync('src/pwa.js', 'docs/pwa.js');
 const files = fs.readdirSync('docs', {recursive: true}).map(f => String(f).replaceAll('\\', '/')).filter(f => fs.statSync('docs/' + f).isFile() && f !== '.nojekyll').sort();
