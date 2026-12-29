@@ -40,9 +40,10 @@ sub('</head>', `<link rel="manifest" href="manifest.webmanifest"><link rel="appl
 fs.writeFileSync('docs/index.html', h);
 fs.copyFileSync('src/pwa.js', 'docs/pwa.js');
 const files = fs.readdirSync('docs', {recursive: true}).map(f => String(f).replaceAll('\\', '/')).filter(f => fs.statSync('docs/' + f).isFile() && f !== '.nojekyll').sort();
-const ver = crypto.createHash('sha256'); for (const f of files) ver.update(f).update(fs.readFileSync('docs/' + f));
-fs.writeFileSync('docs/sw.js', `// Tạo tự động. Lưu cả app vào máy; có bản mới thì tải xong mới đổi.
-const V = 'gym60-${ver.digest('hex').slice(0, 12)}', F = ${JSON.stringify(['./', ...files])};
+const bam = f => crypto.createHash('sha256').update(fs.readFileSync('docs/' + f)).digest('hex').slice(0, 10), F = Object.fromEntries([['./', bam('index.html')], ...files.map(f => [f, bam(f)])]);
+const ver = crypto.createHash('sha256').update(JSON.stringify(F));
+fs.writeFileSync('docs/sw.js', `// Tạo tự động. Lưu cả app vào máy; có bản mới thì chỉ tải tệp đã đổi, tải xong mới thay.
+const V = 'gym60-${ver.digest('hex').slice(0, 12)}', F = ${JSON.stringify(F)};
 // Safari chỉ phát video khi máy chủ trả đúng đoạn được xin (206)
 async function cut(q, r) {
   const m = /^bytes=(\\d+)-(\\d*)$/.exec(q.headers.get('range') || '');
@@ -51,7 +52,13 @@ async function cut(q, r) {
   if (a > z) return new Response(null, {status: 416, headers: {'content-range': 'bytes */' + b.size}});
   return new Response(b.slice(a, z + 1), {status: 206, headers: {'content-type': r.headers.get('content-type') || 'video/mp4', 'accept-ranges': 'bytes', 'content-length': String(z - a + 1), 'content-range': 'bytes ' + a + '-' + z + '/' + b.size}});
 }
-self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F.map(f => new Request(f, {cache: 'reload'})))).then(() => self.skipWaiting())));
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const c = await caches.open(V), ds = Object.keys(F); let cu = null, m = {}, i = 0;
+  for (const k of (await caches.keys()).filter(k => k.startsWith('gym60-') && k !== V).reverse()) { const o = await caches.open(k), r = await o.match('__tep'); if (r) { cu = o; m = await r.json(); break } }
+  await Promise.all([...Array(6)].map(async () => { while (i < ds.length) { const f = ds[i++], r = m[f] === F[f] ? await cu.match(f) : null; if (r) { await c.put(f, r); continue } const q = await fetch(new Request(f, {cache: 'reload'})); if (!q.ok) throw new Error(f); await c.put(f, q) } }));
+  await c.put('__tep', new Response(JSON.stringify(F)));
+  await self.skipWaiting();
+})()));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('gym60-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);

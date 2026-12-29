@@ -5,7 +5,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "sync": "npm run build && cap sync ios",
-    "open": "cap open ios"
+    "open": "cap open ios",
+    "build:3d": "node scripts/build3d.mjs"
   },
   "keywords": [],
   "author": "",
@@ -19,7 +20,8 @@
   "devDependencies": {
     "@capacitor/cli": "^8.7.2",
     "@fontsource-variable/archivo": "^6.0.1",
-    "esbuild": "^0.25.12"
+    "esbuild": "^0.25.12",
+    "three": "^0.188.0"
   },
   "type": "module"
 }
