@@ -48,7 +48,7 @@ const giua=o=>t1.copy(o.nam.L).add(o.nam.R).multiplyScalar(.5);
 // ròng rọc của các dây cáp gần giàn này nhất
 function rongcua(ctx,x,z){const r=[];for(const[k,o]of ctx?.X?.do||[]){if(o?.day||!/^cap(thanh|tay)$/.test(k))continue;const p=v3(o.p).clone();if(k==='capthanh')r.push(p);else if(o.mot)r.push(p);else{const q=p.clone();q.x*=-1;r.push(Math.hypot(p.x-x,p.z-z)<=Math.hypot(q.x-x,q.z-z)?p:q)}}return r}
 // ròng rọc: vành, má, trục. n = pháp tuyến mặt ròng rọc
-function rong(g,p,n){const m=vl(),x=G(),v=bo(new Mesh(new TorusGeometry(.040,.0095,14,36),m.den)),d=bo(new Mesh(new CylinderGeometry(.040,.040,.012,28),m.thep)),t=bo(new Mesh(new CylinderGeometry(.009,.009,.044,14),m.crom));d.rotation.x=t.rotation.x=Math.PI/2;x.add(v,d,t);x.position.copy(p);x.quaternion.setFromUnitVectors(V(0,0,1),n);g.add(x)}
+function rong(g,p,n){const m=vl(),x=G(),v=bo(new Mesh(new TorusGeometry(.040,.0095,14,36),m.den)),d=bo(new Mesh(new CylinderGeometry(.040,.040,.012,28),m.thep)),t=bo(new Mesh(new CylinderGeometry(.009,.009,.044,14),m.crom));d.rotation.x=t.rotation.x=Math.PI/2;x.add(v,d,t);x.position.copy(p);x.quaternion.setFromUnitVectors(V(0,0,1),n);x.traverse(m=>{m.userData.rr=1});g.add(x)}
 // điểm cáp rời ròng rọc về phía tay, n: pháp tuyến ròng rọc
 function tiep(p,a,n,out){const e=t3.copy(a).sub(p).normalize(),q=out.crossVectors(n,e).normalize();if(q.y<-.35||(Math.abs(q.y)<=.35&&q.dot(e)>1))q.negate();if(e.y<-.6&&q.z*Math.sign(p.z||1)>0)q.negate();return q.multiplyScalar(.046).add(p)}
 export const DC={

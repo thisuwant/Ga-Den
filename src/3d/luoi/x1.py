@@ -78,7 +78,12 @@ def muot(W,V,T,it):
     return w[g]
 m2=pickle.load(open(D+'m2.pkl','rb'));V,T,UV,I=m2['V'],m2['T'],m2['UV'],m2['I'];nM=len(CO)
 W=muot(gan_w(V),V,T,6);Vr=rest(V,W);dk,jk=cKDTree(k5['X']).query(Vr);Vr=Vr+Nq[jk]*(G[jk]*np.clip(1-dk/.045,0,1))[:,None];_,g=np.unique(np.c_[np.round(V*1e6).astype(np.int64),I],axis=0,return_inverse=True);g=g.ravel();Vg=np.zeros((g.max()+1,3));Vg[g]=Vr;Nr=vn(Vg,g[T])[g]
-pos('co',Vr);put('co_n',octa(Nr),'i1');put('co_uv',np.round(UV*65535),'<u2');put('co_t',T,'<u2');i,w=top4(W);put('co_si',i,'u1');put('co_sw',w,'u1');put('co_id',I,'u1')
+pos('co',Vr);put('co_n',octa(Nr),'i1');put('co_uv',np.round(UV*65535),'<u2');
+# cân của ba lớp cơ bụng bên phủ trước cơ thẳng bụng: bỏ đi để thấy cơ thẳng bụng, như hình giải phẫu đã mở bao cơ
+_tb=I==KC.index('thang_bung');_yb=np.arange(V[_tb][:,1].min(),V[_tb][:,1].max(),.01);_xr=np.array([V[_tb&(np.abs(V[:,1]-y)<.012)][:,0].max() for y in _yb]);_xr=np.convolve(np.pad(_xr,2,'edge'),np.ones(5)/5,'valid')
+phu_=np.isin(I,[KC.index(x) for x in ('cheo_ngoai','cheo_trong','ngang_bung')])&(V[:,2]>.02)&(V[:,1]>_yb[0])&(V[:,1]<_yb[-1])&(V[:,0]<np.interp(V[:,1],_yb,_xr)-.002)
+put('co_t',T[~phu_[T].all(1)],'<u2');print('bỏ cân trước cơ thẳng bụng',phu_.sum(),'đỉnh')
+i,w=top4(W);put('co_si',i,'u1');put('co_sw',w,'u1');put('co_id',I,'u1')
 z=np.load(D+'m3.npz');gm=z['gan'].astype(np.float32);Sg=gm.shape[0];px=np.clip((UV*Sg).astype(int),0,Sg-1);gv=nd.uniform_filter(gm,9)[px[:,1],px[:,0]];b=muot((1-gv)[:,None],V,T,10)[:,0];put('co_b',np.round(np.clip(b,0,1)*255),'u1');print('co',round(time.time()-t0,1),len(V),len(T))
 # ---- mảng cơ dán lên mặt da
 hiV,hiT,hiI=m0_['lo'] if (m0_:=pickle.load(open(D+'m0.pkl','rb'))) else 0;sc=rays(hiV,hiT);nz_=lambda a:a/np.maximum(np.linalg.norm(a,axis=1,keepdims=True),1e-12)
@@ -105,7 +110,7 @@ for _ in range(6):
     k=np.nonzero(con)[0]
     if not len(k):break
     ln=np.maximum(best[k]-tt0[k]-.0004,1e-5);h=sc.run((V[k]+dr[k]*tt0[k][:,None]).astype(np.float32),dr[k].astype(np.float32),dists=ln.astype(np.float32),output=1);hp=h['primID'];hit=hp>=0;con[k[~hit]]=False;k=k[hit];th=h['tfar'][hit]+tt0[k];ph=V[k]+dr[k]*th[:,None];mm=hiI[hp[hit]];_,q=kv.query(ph,k=6);gvh=np.where(I[q]==mm[:,None],gv[q],np.nan);gvh=np.nan_to_num(np.nanmean(np.where(np.isnan(gvh).all(1)[:,None],0,gvh),1));mang=(gvh>.45)|BO_[I[k],mm]|np.isin(mm,[KC.index(x) for x in ('cheo_ngoai','cheo_trong','ngang_bung')])&np.isin(I[k],[KC.index('thang_bung')]);che_[k[~mang]]=True;con[k[~mang]]=False;tt0[k]=th+.0008
-nong=np.where(che_,0,1.)*np.clip((.032-best)/.012,0,1)*np.clip(((Nv*ns).sum(1)-.02)/.25,0,1)
+nong=np.where(che_|phu_,0,1.)*np.clip((.032-best)/.012,0,1)*np.clip(((Nv*ns).sum(1)-.02)/.25,0,1)
 gk=I.astype(np.int64)*10**7;_,gw=np.unique(np.c_[np.round(V*1e6).astype(np.int64),I],axis=0,return_inverse=True);gw=gw.ravel();mw=gw.max()+1;tw_=gw[T];Ew=np.concatenate([tw_[:,[0,1]],tw_[:,[1,2]],tw_[:,[2,0]]]);Ew=np.unique(np.r_[Ew,Ew[:,::-1]],axis=0)
 def dong(x,n):
     w=np.zeros(mw);np.maximum.at(w,gw,x)
@@ -119,7 +124,7 @@ for k in range(nM):
     if np.percentile(nong[q],88)>.5:nong[q]=nd_[q]
 g1_=1-dong(1-gv,2);gv=np.minimum(gv,g1_)
 gm_=muot(np.clip((gv-.30)/.4,0,1)[:,None],V,T,8)[:,0]
-nong=muot(nong[:,None],V,T,9)[:,0];nong=np.clip((nong-.28)/.42,0,1)*np.clip((.80-gm_)/.38,0,1);nong=muot(nong[:,None],V,T,2)[:,0];giu=nong[T].max(1)>.05;Td=T[giu];ud=np.unique(Td);mpd=np.full(len(V),-1);mpd[ud]=np.arange(len(ud));sau_=[KC[k] for k in range(nM) if (nong[I==k]>.5).mean()<.05 and KC[k]!='cang_mac'];print('cơ sâu',sau_);mir_=cKDTree(k5['X']).query(k5['X']*[-1,1,1])[1]
+nong=muot(nong[:,None],V,T,9)[:,0];nong=np.clip((nong-.28)/.42,0,1)*np.clip((.80-gm_)/.38,0,1);nong=muot(nong[:,None],V,T,2)[:,0]*(1-.9*muot(phu_[:,None]*1.,V,T,1)[:,0]);giu=nong[T].max(1)>.05;Td=T[giu];ud=np.unique(Td);mpd=np.full(len(V),-1);mpd[ud]=np.arange(len(ud));sau_=[KC[k] for k in range(nM) if (nong[I==k]>.5).mean()<.05 and KC[k]!='cang_mac'];print('cơ sâu',sau_);mir_=cKDTree(k5['X']).query(k5['X']*[-1,1,1])[1]
 put('dc_t',mpd[Td],'<u2');put('dc_i',Tz[bt_[ud]],'<u2');put('dc_b',np.round(bb[ud][:,1:]*255),'u1');put('dc_s',np.round(nong[ud]*255),'u1');put('dc_uv',np.round(UV[ud]*65535),'<u2');put('dc_id',I[ud],'u1');put('dc_g',mir_,'<u2');print('dán',len(ud),len(Td),'nông',{KC[k]:round(float(nong[I==k].mean()),2) for k in range(0,nM,4)})
 # xương, cân mạc
 m0=pickle.load(open(D+'m0.pkl','rb'));VX=[];TX=[];KX=[];WX=[];n=0
@@ -155,5 +160,5 @@ def do(n,r,uvflip=True):
     if r['w'].max(1).min()<.999:i,w=top4(r['w'][U[:,0]]);put(n+'_si',i,'u1');put(n+'_sw',w,'u1')
     H[n]['mats']=r['mats'];print(n,len(U),len(r['t']))
 R_=a2['do'];do('may',R_['Eyebrows']);do('mi',R_['Eyelashes']);do('giay',R_['Cloth_shoes'])
-json_={'xuong':BN,'cha':[BN.index(par[b]) if par[b] else -1 for b in BN],'J':{b:np.round(J0[b],5).tolist() for b in BN},'co':KC,'coten':[CO[k][0] for k in KC],'sau':sau_,'H':H,'mang':{}}
+json_={'xuong':BN,'cha':[BN.index(par[b]) if par[b] else -1 for b in BN],'J':{b:np.round(J0[b],5).tolist() for b in BN},'co':KC,'coten':[CO[k][0] for k in KC],'sau':sau_,'xuyen':[k for k in sau_ if k not in('rong_giua','khep_ngan','khep_lon','qua_canh_tay','ngua_tay')],'H':H,'mang':{}}
 pickle.dump((A_,json_),open(D+'x1.pkl','wb'));print('tong KB',sum(a.nbytes for a in A_.values())//1024,{k:a.nbytes//1024 for k,a in A_.items() if a.nbytes>60000},round(time.time()-t0,1))

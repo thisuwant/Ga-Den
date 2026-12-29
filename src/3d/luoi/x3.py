@@ -13,5 +13,5 @@ def webp(f,s,q=80):
     b=io.BytesIO();Image.open(D+'img/'+f+'.png').resize((s,s),Image.LANCZOS).save(b,'WEBP',quality=q,method=6);return b.getvalue()
 AO='ao' in sys.argv # thêm 'ao' để kèm áo thun
 nguoi=[k for k in A if not k.startswith(('co_','xg_','dc_')) and(AO or not k.startswith('ao_') and k!='da_che')];co=[k for k in A if k.startswith(('co_','xg_','dc_'))]
-goi(nguoi,{'may':webp('base_body_eyebrow',384),'mi':webp('base_body_eyelash',256),'giay':webp('clothing_shoes_cloth_shoes_albedo',512)},'NGUOI',{k:H[k] for k in('xuong','cha','J','co','coten','sau','H')})
+goi(nguoi,{'may':webp('base_body_eyebrow',384),'mi':webp('base_body_eyelash',256),'giay':webp('clothing_shoes_cloth_shoes_albedo',512)},'NGUOI',{k:H[k] for k in('xuong','cha','J','co','coten','sau','xuyen','H')})
 goi(co,{'nor':open(D+'nor2048_75.webp','rb').read(),'ao':open(D+'ao1024.webp','rb').read()},'CO3D',{})
