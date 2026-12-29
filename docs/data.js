@@ -385,7 +385,7 @@ const C = {
 // Khung giờ ăn theo kiểu ngày. Món và khẩu phần nằm trong plan.js
 const MEALS={
  c:[['7h15','sang','Trước gym gần 2 tiếng. Nặng bụng thì ăn một nửa, nửa kia ăn sau gym'],['10h15','ga','Ngay sau gym'],['12h30','trua'],['16h30','khoai'],['18h–20h','san'],['20h30','toi'],['22h15','dem','Không hợp sữa thì đổi sang sữa chua']],
- s:[['6h15','som','Ăn nhẹ, ra sân không bị xóc bụng'],['7h–9h','san'],['9h30','sang','Ăn trong vòng 1 tiếng sau trận'],['12h30','trua'],['15h','ga','Trước gym khoảng 90 phút'],['18h30','toi','Sau gym'],['21h','dem']],
+ s:[['6h15','som','Ăn nhẹ, ra sân không bị xóc bụng'],['7h–9h','san'],['9h30','sang','Ăn trong vòng 1 tiếng sau trận'],['12h30','trua'],['16h30','ga','Ngay sau gym'],['18h30','toi','Sau gym'],['21h','dem']],
  h:[['6h15','som','Ăn nhẹ, ra sân không bị xóc bụng'],['7h–9h','san'],['9h30','sang','Ăn trong vòng 1 tiếng sau trận'],['12h30','trua'],['14h30','ga'],['16h30','khoai'],['18h–20h','san'],['20h30','toi'],['22h','dem']],
  n:[['7h15','sang'],['10h15','ga'],['12h30','trua3'],['18h30','toi3'],['21h30','dem']]};
 // Trước trận và sau trận tennis

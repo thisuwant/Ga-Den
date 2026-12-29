@@ -81,9 +81,14 @@ function menu(p,sp,gym,has){
   kc=Math.min(2.2,Math.max(.3,(goal-sum('F')-sum('P')*kp)/sum('C')));
   // Mức ăn thấp: tinh bột đã ở mức tối thiểu thì bớt cả món đạm
   if(kc===.3)kp=Math.max(.6,Math.min(kp,(goal-sum('F')-sum('C')*kc)/sum('P')))}
+ // Làm tròn từng món rồi bù trừ bằng cả quả chuối cho sát mục tiêu
+ const qty=(f,q)=>{const F=FOOD[f],z=q*(F[3]==='P'?kp:F[3]==='C'?kc:1),s=z<60?5:10;return F[4]?Math.round(z/s)*s:Math.max(f==='chuoi'?0:1,Math.round(z))};
+ for(const r of rows)r.it=r.it.map(([f,q])=>[f,qty(f,q)]);
+ if(p.nang){const all=rows.flatMap(r=>r.it),ch=all.filter(x=>x[0]==='chuoi'),cal=()=>all.reduce((a,x)=>a+FOOD[x[0]][1]*x[1],0);
+  for(const x of ch)if(x[1]>0&&cal()-goal>55)x[1]--;for(const x of ch)if(goal-cal()>55&&x[1]<2)x[1]++}
  let K=0,D=0,T=0,B=0,A=0,com=0;
  for(const r of rows){let k=0,d=0;
-  r.it=r.it.map(([f,q])=>{const F=FOOD[f],z=q*(F[3]==='P'?kp:F[3]==='C'?kc:1),n=F[4]?Math.round(z/(z<60?5:10))*(z<60?5:10):Math.max(f==='chuoi'&&z<.35?0:1,Math.round(z));
+  r.it=r.it.map(([f,n])=>{const F=FOOD[f];
    k+=n*F[1];d+=n*F[2];T+=n*F[5];B+=n*F[6];if(F[7])A+=n*F[2];if(f==='com')com+=n;return n?`${n}${F[4]} ${F[0]}`:''}).filter(Boolean);
   if(r.id==='san')r.it.push('500–750ml nước lọc'+(p.benh?'':' pha 1/4 muỗng cà phê muối'));
   if(!has&&r.note==='Ngay sau gym')r.note='';

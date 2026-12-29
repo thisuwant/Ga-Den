@@ -70,17 +70,21 @@ const ALTS={
 'band-pull-apart':['Kéo dây ngang ngực','khong','Hai tay cầm dây trước ngực, dây hơi căng.|Kéo sang hai bên tới khi dây chạm ngực.|Trả về chậm.','Cần dây kháng lực nhẹ.',''],
 'pike-push-ups':['Hít đất chữ V','khong','Mông nâng cao, người thành chữ V ngược.|Hạ đỉnh đầu về phía sàn.|Đẩy lên bằng vai.','Kê tay cao hơn nếu quá nặng.','vai'],
 'diamond-push-ups':['Hít đất tay hẹp','khong','Hai tay sát nhau dưới ngực.|Hạ xuống, khuỷu tay sát thân.|Đẩy lên bằng tay sau.','Quá nặng thì chống gối.','khuyu'],
-'bodyweight-lateral-raise':['Dang vai với chai nước','khong','Mỗi tay cầm một chai nước đầy.|Nâng sang bên tới ngang vai.|Hạ thật chậm 3–4 giây.','Làm 15–20 rep vì tạ nhẹ.','']
+'bodyweight-lateral-raise':['Dang vai với chai nước','khong','Mỗi tay cầm một chai nước đầy.|Nâng sang bên tới ngang vai.|Hạ thật chậm 3–4 giây.','Làm 15–20 rep vì tạ nhẹ.',''],
+// Máy lắp đĩa tạ, hai cần chạy riêng. Phần tử thứ 6 là hình mượn từ bài gần giống
+'day-dia':['Máy đẩy ngực lắp đĩa','may','Chỉnh ghế để tay cầm ngang giữa ngực.|Lắp đĩa hai bên bằng nhau, bả vai ép vào đệm.|Đẩy ra, trả về chậm tới khi ngực căng.','Ghi tổng số kg đĩa đã lắp, không tính cần máy.','','chest-press-machine'],
+'day-doc-dia':['Máy đẩy ngực dốc lắp đĩa','may','Chỉnh ghế để tay cầm ngang ngực trên.|Lưng áp đệm, đẩy lên và ra trước.|Trả về chậm 2–3 giây.','Ghi tổng số kg đĩa đã lắp.','','chest-press-machine'],
+'keo-dia':['Máy kéo xô lắp đĩa','may','Siết đệm đùi, tay vươn hết lên cao.|Kéo khuỷu tay xuống sát sườn, dừng một nhịp.|Thả lên chậm cho lưng xô căng.','Hai cần chạy riêng, để ý kéo đều hai bên.','','lat-pulldown']
 };
 const THAY={
-flat:['db-bench-press','smith-machine-bench-press','chest-press-machine','cable-chest-press','push-up'],
-inc:['smith-machine-incline-bench-press','incline-bench-press','landmine-press','chest-press-machine','push-up'],
+flat:['day-dia','db-bench-press','smith-machine-bench-press','chest-press-machine','cable-chest-press','push-up'],
+inc:['day-doc-dia','smith-machine-incline-bench-press','incline-bench-press','landmine-press','push-up'],
 ohp:['machine-shoulder-press','landmine-press','seated-smith-machine-shoulder-press','pike-push-ups'],
 lat:['lateral-raise','plate-loaded-lateral-raise','bodyweight-lateral-raise'],
 push:['v-bar-tricep-pushdown','machine-triceps-extension','ez-bar-lying-tricep-extension','close-grip-bench-press','diamond-push-ups'],
 xr:['face-pull','cable-reverse-fly'],pal:['side-plank','dead-bug','plank'],
-wpd:['assisted-pull-ups','pull-up','one-arm-lat-pulldown','reverse-grip-lat-pulldown','single-arm-db-row','banded-standing-row'],
-cpd:['neutral-grip-pull-ups','one-arm-lat-pulldown','reverse-grip-lat-pulldown','assisted-pull-ups','single-arm-db-row','superman'],
+wpd:['keo-dia','assisted-pull-ups','pull-up','one-arm-lat-pulldown','reverse-grip-lat-pulldown','single-arm-db-row','banded-standing-row'],
+cpd:['keo-dia','neutral-grip-pull-ups','one-arm-lat-pulldown','reverse-grip-lat-pulldown','assisted-pull-ups','single-arm-db-row','superman'],
 row:['chest-supported-machine-row','chest-supported-db-row','single-arm-db-row','t-bar-row','inverted-row','banded-standing-row'],
 rev:['machine-reverse-fly','cable-reverse-fly','face-pull','band-pull-apart'],
 icurl:['cable-curl','bicep-curl','ez-bar-curl','machine-bicep-curl'],ham:['hammer-curl','db-reverse-curl','cable-curl'],
@@ -93,4 +97,4 @@ abs:['cable-crunch','machine-seated-crunch','plank','dead-bug'],thr:['medicine-b
 rdl:['dumbbell-romanian-deadlift','smith-machine-rdl','hip-thrust','back-extension','glute-bridge'],
 ext:['single-leg-extension','dumbbell-split-squat','db-goblet-squat','bodyweight-squat']};
 const EQ={flat:'thanh',inc:'don',ohp:'don',lat:'cap',push:'cap',xr:'khong',pal:'cap',wpd:'cap',cpd:'cap',row:'cap',rev:'don',icurl:'don',ham:'don',knee:'may',wri:'don',lp:'may',cur:'may',lun:'khong',calf:'thanh',abs:'khong',thr:'khong',rdl:'thanh',ext:'may'};
-for(const id in ALTS){const[n,eq,s,t]=ALTS[id],one=IMG[id+'-main'];EQ['a_'+id]=eq;EX['a_'+id]={n,vi:EQN[eq],a:[one?id+'-main':id+'-start'],b:[one?id+'-main':id+'-peak'],s:s.split('|'),t}}
+for(const id in ALTS){const[n,eq,s,t,,h=id]=ALTS[id],one=IMG[h+'-main'];EQ['a_'+id]=eq;EX['a_'+id]={n,vi:EQN[eq],a:[one?h+'-main':h+'-start'],b:[one?h+'-main':h+'-peak'],s:s.split('|'),t}}
