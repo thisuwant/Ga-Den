@@ -17,7 +17,7 @@ function schedule(t,g){
  if(t.every(x=>x==='n'))d.forEach(i=>{if(o[i]==='light')o[i]='heavy'});
  return DN.map((n,i)=>[DI[i],n,o[i],t[i]]);
 }
-const AVOID={vai:['ohp'],khuyu:['push','icurl','ham'],goi:['ext','lun'],lung:['rdl']};
+const AVOID={vai:['ohp'],khuyu:['push','icurl','ham'],goi:['ext','lun'],lung:['rdl','knee','abs']};
 const minutes=s=>s.wm+s.cm+s.x.reduce((a,x)=>a+x[4],0);
 function session(k,p,sp){
  const s=JSON.parse(JSON.stringify(SS[k])),racket=SPORT[p.sport]?.[2],play=sp!=='n';
