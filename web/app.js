@@ -47,13 +47,16 @@ let DOI = Object.fromEntries(Object.entries(get('gym60-doi', {})).filter(([b, v]
 let KO = get('gym60-khong', []); KO = Array.isArray(KO) ? KO.filter(c => EX[c]) : [];
 const has = c => { const t = P?.tb; if (KO.includes(c)) return false; return !t || EQ[c] === 'khong' || t.includes(EQ[c]) }, DOIKHIDAU = { lung: ['rdl', 'knee', 'abs'], goi: ['lun'] };
 const safe = c => !(P?.dau || []).some(d => DOIKHIDAU[d]?.includes(c)) && !(P?.dau || []).some(d => (ALTS[c.slice(2)]?.[4] || '').split(' ').includes(d));
+const GIAY = { 'a_side-plank': '20–40', a_plank: '30–60' };
 const alts = b => (THAY[b] || []).map(i => 'a_' + i).filter(c => has(c) && safe(c));
 function fit(s) {
   const used = new Set(), thieu = [];
   s.x = s.x.map(x => {
     const b = x[0], hom = done['doi-' + cur[0] + '-' + b], ok = c => c && EX[c] && !used.has(c) && (c === b || THAY[b]?.includes(c.slice(2)));
     let c = [hom, DOI[b], b].find(c => ok(c) && has(c) && safe(c)); if (!c) c = alts(b).find(c => !used.has(c)); if (!c) { thieu.push(EX[b].n); return null }
-    used.add(c); return [c, ...x.slice(1), b];
+    used.add(c); const y = [c, ...x.slice(1), b];
+    if (GIAY[c]) y[2] = GIAY[c] + ' giây'; else if (c !== b && EQ[c] === 'khong' && !/bên/.test(y[2])) y[2] = '10–20';
+    return y;
   }).filter(Boolean);
   const sau = done['sau-' + cur[0]] || []; s.x.sort((p, q) => sau.indexOf(p[5]) - sau.indexOf(q[5])); s.thieu = thieu; s.cut = s.cut.filter(t => s.x.some(x => t.includes(EX[x[5]].n))); return s;
 }
@@ -64,8 +67,10 @@ const now = c => LOG[c]?.find(x => x.d === today), last = c => LOG[c]?.filter(x 
 const one = y => y?.[1] ? (y[0] ? so(y[0]) + ' kg × ' : '') + so(y[1]) : '–', topKg = x => Math.max(0, ...x.s.map(y => y[1] ? y[0] || 0 : 0));
 const more = c => +done['more-' + cur[0] + '-' + c] || 0, sets = x => x[1] + more(x[0]), dk = (c, i) => cur[0] + '-' + c + '-' + i, okEx = x => Array.from({ length: sets(x) }, (_, i) => done[dk(x[0], i)]).every(Boolean);
 function hint(c, r) {
-  const l = last(c); if (W.nhe) return 'Tuần tập nhẹ: giữ tạ cũ hoặc giảm 10%.'; if (!l) return 'Lần đầu: chọn tạ nhẹ, ghi lại để lần sau so.';
+  const l = last(c); if (W.nhe) return 'Tuần tập nhẹ: giữ tạ cũ hoặc giảm 10%.'; if (!l) return GIAY[c] ? 'Lần đầu: ghi số giây giữ được.' : EQ[c] === 'khong' ? 'Lần đầu: ghi số rep làm được, ô kg để trống.' : 'Lần đầu: chọn tạ nhẹ, ghi lại để lần sau so.';
   const n = r.match(/\d+/g).map(Number), lo = n[0], hi = n.at(-1), v = l.s.filter(y => y[1]).map(y => y[1]), kg = l.s.some(y => y[0]);
+  if (c === 'a_assisted-pull-ups') return v.every(x => x >= hi) ? 'Lần trước đủ rep: giảm một nấc trợ lực.' : v.some(x => x < lo) ? 'Lần trước hụt rep: tăng một nấc trợ lực.' : 'Giữ mức trợ lực, cố thêm 1 rep.';
+  if (GIAY[c]) return v.every(x => x >= hi) ? 'Lần trước giữ đủ giây: chọn bài khó hơn hoặc thêm 5 giây.' : 'Cố giữ thêm vài giây so với lần trước.';
   return v.every(x => x >= hi) ? kg ? 'Lần trước đủ rep: tăng một nấc tạ nhỏ nhất.' : 'Lần trước đủ rep: làm chậm hơn hoặc thêm tạ.' : v.some(x => x < lo) ? kg ? 'Lần trước hụt rep: giảm tạ 5–10%.' : 'Lần trước hụt rep: cố làm đủ ' + lo + ' rep.' : 'Giữ mức cũ, cố thêm 1 rep.';
 }
 function save(c, i, j, v) { const L = LOG[c] = LOG[c] || []; let t = now(c); if (!t) L.push(t = { d: today, s: [] }); while (t.s.length <= i) t.s.push([null, null]); t.s[i][j] = num(v, j ? 200 : 999); if (t.s.every(y => y[0] === null && y[1] === null)) L.splice(L.indexOf(t), 1); put(LK, LOG) }
@@ -79,7 +84,7 @@ const st = c => `<div>${mo([C[c][2]], C[c][0])}<b>${C[c][0]}</b><p>${C[c][1]}</p
 
 // ---- Màn Hôm nay
 const SHORT = { push: 'Push', pull: 'Pull', light: 'Chân', heavy: 'Chân', mix: 'Gộp', '': 'Nghỉ' };
-const count = () => { let n = 0, k = 0, kg = 0; for (const x of S.x) for (let i = 0; i < sets(x); i++) { n++; if (done[dk(x[0], i)]) { k++; const y = now(x[0])?.s[i]; if (y) kg += (y[0] || 0) * (y[1] || 0) } } return { n, k, kg } };
+const count = () => { let n = 0, k = 0, kg = 0; for (const x of S.x) for (let i = 0; i < sets(x); i++) { n++; if (done[dk(x[0], i)]) { k++; const y = now(x[0])?.s[i]; if (y && x[0] !== 'a_assisted-pull-ups') kg += (y[0] || 0) * (y[1] || 0) } } return { n, k, kg } };
 function home() {
   const [id, name, k, ten] = cur, idx = (d0.getDay() + 6) % 7;
   $('week').innerHTML = DAYS.map((d, i) => `<button data-d="${d[0]}" class="${d[3] !== 'n' ? 'play' : ''} ${i === idx ? 'now' : ''}" aria-pressed="${d[0] === id}" aria-label="${d[1]}: ${d[2] ? SS[d[2]].n : 'nghỉ gym'}${d[3] !== 'n' ? ', có ' + sport() : ''}"><b>${i < 6 ? 'T' + (i + 2) : 'CN'}</b><span>${SHORT[d[2]]}</span><i></i></button>`).join('');
@@ -89,7 +94,7 @@ function home() {
     const q = count(), t = minutes(S);
     top = `<h2>${isToday() ? 'Hôm nay' : name}: ${S.n}</h2><p>${S.vi}${W.nhe ? '. Tuần tập nhẹ' : ''}</p><div class="meta"><div><b>${t}</b>phút</div><div><b>${S.x.length}</b>bài</div><div><b>${q.k}/${q.n}</b>set</div></div>
 <button class="go" data-tap="${q.k ? 1 + Math.max(0, S.x.findIndex(x => !okEx(x))) : 0}">${q.k === 0 ? 'Bắt đầu tập' : q.k < q.n ? 'Tập tiếp' : 'Xem lại buổi tập'}</button><progress max="${q.n}" value="${q.k}" aria-label="Tiến độ">${q.k}/${q.n}</progress>${sel}`;
-    body = `<ul class="list"><li><button data-tap="0">${im(W_[S.w[0]][2].at(-1), '')}<div><b>Khởi động</b><span>${S.wm} phút, ${S.w.length} động tác</span></div></button></li>${S.x.map((x, i) => { const l = last(x[0]); return `<li><button data-tap="${i + 1}">${im(EX[x[0]].b[0], '')}<div><b>${EX[x[0]].n}</b><span>${sets(x)} set × ${x[2]} rep${l ? '. Lần trước ' + one(l.s.find(y => y[1])) : ''}</span></div><i class="tick ${okEx(x) ? 'on' : ''}">${okEx(x) ? IC.tick : ''}</i></button></li>` }).join('')}<li><button data-tap="${S.x.length + 1}">${im(C[S.c[0]][2], '')}<div><b>Giãn cơ</b><span>${S.cm} phút, xem tổng kết buổi</span></div></button></li></ul>
+    body = `<ul class="list"><li><button data-tap="0">${im(W_[S.w[0]][2].at(-1), '')}<div><b>Khởi động</b><span>${S.wm} phút, ${S.w.length} động tác</span></div></button></li>${S.x.map((x, i) => { const l = last(x[0]); return `<li><button data-tap="${i + 1}">${im(EX[x[0]].b[0], '')}<div><b>${EX[x[0]].n}</b><span>${sets(x)} set × ${x[2]}${GIAY[x[0]] ? '' : ' rep'}${l ? '. Lần trước ' + one(l.s.find(y => y[1])) : ''}</span></div><i class="tick ${okEx(x) ? 'on' : ''}">${okEx(x) ? IC.tick : ''}</i></button></li>` }).join('')}<li><button data-tap="${S.x.length + 1}">${im(C[S.c[0]][2], '')}<div><b>Giãn cơ</b><span>${S.cm} phút, xem tổng kết buổi</span></div></button></li></ul>
 <div class="tip gap"><p><b>Mức cố gắng:</b> ${S.rir}.</p>${S.cut.length ? `<p><b>Trễ giờ thì bỏ lần lượt:</b> ${S.cut.join(', ')}.</p>` : ''}${S.off.length ? `<p><b>Đã bỏ vì chỗ đau:</b> ${S.off.join(', ')}.</p>` : ''}${S.thieu.length ? `<p><b>Đã bỏ vì thiếu dụng cụ:</b> ${S.thieu.join(', ')}.</p>` : ''}${ten === 's' ? `<p><b>Sáng đã chơi ${sport()}:</b> gym khoảng 14h30–16h30, cách buổi chơi ít nhất 5 tiếng. Phòng gym thường đông nhất 17h–19h. Tạ thấy nặng hơn mọi khi thì giảm 5–10%.</p>` : ''}</div>`;
   } else {
     top = `<h2>${isToday() ? 'Hôm nay' : name}: ${ten === 'n' ? 'nghỉ hẳn' : 'nghỉ gym'}</h2><p style="margin-top:8px">${ten === 'h' ? 'Hai buổi chơi đã đủ nặng. Giãn cơ sau mỗi buổi, trưa ngủ 20–30 phút, uống nước đều.' : ten === 'n' ? 'Cơ lớn lên trong lúc nghỉ. Đi bộ nhẹ 20–30 phút rồi giãn cơ khoảng 12 phút.' : 'Hôm nay chỉ chơi ' + sport() + '. Nhớ khởi động và giãn cơ.'}</p>${sel}`;
@@ -98,8 +103,9 @@ function home() {
   const two = Object.keys(DI).filter(d => d >= back(10)).sort().slice(-2), tired = two.length === 2 && two.every(d => DI[d] <= 2);
   const score = isToday() && ten !== 'n' ? `<div class="gap"><h3>Hôm nay chơi ${sport()} thấy sao?</h3><p class="note">1 là tay nặng, chân chậm. 5 là rất sung.</p><div class="diem">${[1, 2, 3, 4, 5].map(n => `<button data-diem="${n}" aria-pressed="${DI[today] === n}">${n}</button>`).join('')}</div></div>` : '';
   const light = W.nhe ? `<div class="warnb gap"><p><b>Đang tập nhẹ tuần này:</b> mỗi bài 1 set.</p><div class="row2"><button class="act" data-nhe="0">Tập lại bình thường</button></div></div>` : tired ? `<div class="warnb gap"><p><b>Hai buổi ${sport()} gần nhất đều kém.</b> Giảm mỗi bài còn 1 set tới hết tuần để hồi sức.</p><div class="row2"><button class="act main" data-nhe="1">Tập nhẹ tuần này</button></div></div>` : '';
+  const ease = !W.nhe && !tired && S ? '<div class="gap"><button class="act" data-nhe="1">Mệt? Tập nhẹ tuần này</button></div>' : '';
   const first = P ? '' : `<div class="tip gap"><p><b>Đây là lịch mẫu.</b> Điền hồ sơ để có lịch và khẩu phần riêng.</p><div class="row2"><a class="act main" href="#hoso" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none">Điền hồ sơ</a></div></div>`;
-  $('v-nay').innerHTML = `<div class="hero"><div class="in pad">${top}</div></div><div class="in pad">${light}${body}${score}${first}</div>`;
+  $('v-nay').innerHTML = `<div class="hero"><div class="in pad">${top}</div></div><div class="in pad">${light}${body}${score}${ease}${first}</div>`;
 }
 
 // ---- Chế độ tập từng bài
@@ -110,7 +116,7 @@ function warm(c, b) {
 }
 function table(x) {
   const [c, , , rest] = x, l = last(c), t = now(c);
-  return `<div class="log"><span class="h">Set</span><span class="h">Lần trước${l ? ' ' + dm(l.d) : ''}</span><span class="h">kg</span><span class="h">Rep</span><span></span>${warm(c, x[5])}${Array.from({ length: sets(x) }, (_, i) => `<b>${i + 1}</b><span>${one(l?.s[i])}</span>${[0, 1].map(j => `<input id="lg-${c}-${i}-${j}" data-l="${c}" data-i="${i}" data-j="${j}" type="text" inputmode="${j ? 'numeric' : 'decimal'}" autocomplete="off" maxlength="6" aria-label="Set ${i + 1}, ${j ? 'số rep' : 'số kg'}" value="${t?.s[i]?.[j] != null ? so(t.s[i][j]) : ''}" placeholder="${l?.s[i]?.[j] != null ? so(l.s[i][j]) : ''}">`).join('')}<button data-set="${i}" data-c="${c}" data-r="${rest}" aria-label="Xong set ${i + 1}" aria-pressed="${!!done[dk(c, i)]}">${IC.tick}</button>`).join('')}</div>${more(c) < 2 ? `<button class="them" data-them="${c}">+ Thêm set ${sets(x) + 1}, khi còn sức và còn giờ</button>` : ''}`;
+  return `<div class="log"><span class="h">Set</span><span class="h">Lần trước${l ? ' ' + dm(l.d) : ''}</span><span class="h">kg</span><span class="h">${GIAY[c] ? 'Giây' : 'Rep'}</span><span></span>${warm(c, x[5])}${Array.from({ length: sets(x) }, (_, i) => `<b>${i + 1}</b><span>${one(l?.s[i])}</span>${[0, 1].map(j => `<input id="lg-${c}-${i}-${j}" data-l="${c}" data-i="${i}" data-j="${j}" type="text" inputmode="${j ? 'numeric' : 'decimal'}" autocomplete="off" maxlength="6" aria-label="Set ${i + 1}, ${j ? 'số rep' : 'số kg'}" value="${t?.s[i]?.[j] != null ? so(t.s[i][j]) : ''}" placeholder="${l?.s[i]?.[j] != null ? so(l.s[i][j]) : ''}">`).join('')}<button data-set="${i}" data-c="${c}" data-r="${rest}" aria-label="Xong set ${i + 1}" aria-pressed="${!!done[dk(c, i)]}">${IC.tick}</button>`).join('')}</div>${more(c) < 2 ? `<button class="them" data-them="${c}">+ Thêm set ${sets(x) + 1}, khi còn sức và còn giờ</button>` : ''}`;
 }
 function tap(keep) {
   if (!S) return; const n = total(); page = Math.max(0, Math.min(n - 1, page));
@@ -122,7 +128,7 @@ function tap(keep) {
   else if (page === n - 1) b = `<div class="in pad"><h2>${q.k === q.n ? 'Buổi tập hoàn thành' : 'Còn ' + (q.n - q.k) + ' set chưa xong'}</h2><div class="sum"><div><b>${q.k}/${q.n}</b>set</div><div><b>${vn(q.kg)} kg</b>tổng khối lượng</div></div><h3 class="gap">Giãn cơ ${S.cm} phút</h3><div class="grid">${S.c.map(st).join('')}</div><p class="gap">Ăn trong vòng 1 tiếng sau buổi tập.</p></div>`;
   else {
     const x = S.x[page - 1], [c, , r, rest] = x, g = x[5], e = EX[c], A = ST[c]?.map((q, i) => [...q.slice(0, 2), i, q[2]]).filter(q => !q[3]), al = ST[c]?.length;
-    b = `<div class="in">${clip(c)}<div class="pad" style="padding-top:16px"><h2>${e.n}</h2><p>${e.vi}</p><p class="note">${sets(x)} set × ${r} rep, nghỉ ${mm(rest)}</p><div class="nutdoi"><button class="act" data-mo="${g}">${c === g ? 'Máy bận? Đổi bài' : 'Đổi bài khác'}</button>${page < S.x.length ? `<button class="act" data-sau="${g}">Để tập sau</button>` : ''}</div>${c !== g ? `<p class="note" style="margin-top:8px">Thay cho ${EX[g].n}.</p>` : ''}<p class="goi">${hint(c, r)}</p>${table(x)}
+    b = `<div class="in">${clip(c)}<div class="pad" style="padding-top:16px"><h2>${e.n}</h2><p>${e.vi}</p><p class="note">${sets(x)} set × ${r}${GIAY[c] ? '' : ' rep'}, nghỉ ${mm(rest)}</p><div class="nutdoi"><button class="act" data-mo="${g}">${c === g ? 'Máy bận? Đổi bài' : 'Đổi bài khác'}</button>${page < S.x.length ? `<button class="act" data-sau="${g}">Để tập sau</button>` : ''}</div>${c !== g ? `<p class="note" style="margin-top:8px">Thay cho ${EX[g].n}.</p>` : ''}<p class="goi">${hint(c, r)}</p>${table(x)}
 <label for="gc" style="display:block;margin:18px 0 20px">Ghi chú của bạn<input id="gc" data-gc="${c}" maxlength="200" autocomplete="off" value="${esc(NOTE[c] || '')}" placeholder="Ví dụ: ghế nấc 4, chốt máy nấc 2"></label>
 <details open><summary>Cách làm</summary><div><ol>${e.s.map(t => `<li>${t}</li>`).join('')}</ol>${e.f ? `<p style="margin-top:10px"><b>Cảm giác đúng:</b> ${e.f}</p>` : ''}<div class="tip" style="margin-top:12px"><b>Lưu ý:</b> ${e.t}</div>${e.k ? `<p class="note" style="margin-top:12px"><b>Khác với chữ trên clip:</b> ${e.k}</p>` : ''}</div></details>
 ${e.e ? `<details><summary>Lỗi hay gặp và cách sửa</summary><div><ul class="err">${e.e.map(t => `<li><b>${t[0]}</b>${t[1]}</li>`).join('')}</ul></div></details>` : ''}
@@ -246,7 +252,7 @@ function route() {
   const t = h === 'tap' && S; if (h === 'tap') h = 'nay'; if (!VIEWS.includes(h)) h = 'nay';
   const was = VIEWS.find(v => !$('v-' + v).hidden); VIEWS.forEach(v => $('v-' + v).hidden = v !== h); all('nav a').forEach(a => a.getAttribute('href') === '#' + h ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   $('tap').hidden = !t; $('app').inert = !!t; document.body.classList.toggle('tap', !!t); document.body.style.overflow = t ? 'hidden' : '';
-  if (t) { tap(); $('dong').focus({ preventScroll: true }) } else { $('than').innerHTML = ''; if (was !== h) scrollTo(0, 0) }
+  if (t) { tap(); $('dong').focus({ preventScroll: true }) } else { if ($('nghi').open) $('nghi').close(); if ($('doi').open) $('doi').close(); $('than').innerHTML = ''; if (was !== h) scrollTo(0, 0) }
 }
 addEventListener('hashchange', route);
 let into = false;
@@ -277,7 +283,7 @@ document.addEventListener('input', e => { const d = e.target.dataset; if (d.l) {
 document.addEventListener('change', e => { if ('play' in e.target.dataset) { const t = [...play()]; t[DAYS.indexOf(cur)] = e.target.value; W.t = t; put(wkey, W); plan(); draw() } });
 $('canf').onsubmit = e => { e.preventDefault(); const k = num($('can').value, 250); if (!$('can').value.trim()) delete KG[today]; else if (k >= 30) KG[today] = k; else { $('canm').textContent = 'Số cân chưa đúng.'; return } put('gym60-cannang', KG); $('canm').textContent = 'Đã lưu.'; weigh() };
 // App mở qua đêm thì tải lại để sang ngày mới
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (iso(new Date()) !== today) location.reload(); all('#than video').forEach(v => calm || v.play().catch(() => {})) } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (iso(new Date()) !== today && $('tap').hidden) location.reload(); all('#than video').forEach(v => calm || v.play().catch(() => {})) } });
 
 $('pre').innerHTML = PRE.map(wu).join(''); $('post').innerHTML = POST.map(st).join('');
 plan(); fill(); draw(); route();

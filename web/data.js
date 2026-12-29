@@ -2,8 +2,8 @@
 const V = id => 'https://drive.google.com/file/d/' + id + '/view';
 const EX = {
  flat:{
-  n: "Wide grip flat press",
-  vi: "Đẩy ngực ngang tay rộng, thanh đòn",
+  n: "Đẩy ngực thanh đòn",
+  vi: "Flat bench press",
   m: "Ngực giữa, vai trước, tay sau",
   v: "1miy_PpR_6uCvLKEY0sXkN2r_7qCe8R9Y",
   a: ["bench-press-start","Thanh ở trên ngực, tay gần thẳng"],
@@ -16,8 +16,8 @@ const EX = {
   k: "Clip nắm rộng 2 lần vai, nách mở tới 90°. App dùng tay hẹp hơn để nhẹ khớp vai, nhất là khi còn chơi thể thao dùng tay."
  },
  inc:{
-  n: "Incline press",
-  vi: "Đẩy ngực dốc lên với tạ đơn",
+  n: "Đẩy ngực dốc tạ đơn",
+  vi: "Incline dumbbell press",
   m: "Ngực trên, vai trước",
   v: "1IG1eZIG8hwTf0Wd12KOA3Lg_eeUmFopm",
   a: ["incline-db-press-start","Tay trên cao, hơi về phía đầu"],
@@ -29,8 +29,8 @@ const EX = {
   r: "Đẩy ngực dốc bằng máy Smith"
  },
  ohp:{
-  n: "Shoulder press",
-  vi: "Đẩy vai ngồi với tạ đơn, tay cầm ngang",
+  n: "Đẩy vai tạ đơn",
+  vi: "Shoulder press",
   m: "Vai trước, vai giữa, tay sau",
   v: "1dZxA4JEvosi8RLkMN_S5huXXxGFsiaqT",
   a: ["dumbbell-shoulder-press-start","Cổ tay ngang mắt tới cằm"],
@@ -38,12 +38,12 @@ const EX = {
   s: ["Dựng lưng ghế khoảng 60°, kê chân lên tạ đơn nếu cần.","Lòng bàn tay hướng ra trước, hai tay rộng khoảng 1,75 lần vai.","Lưng tựa sát, không ưỡn, không xoè lồng ngực.","Hạ chậm ít nhất 2 giây tới khi cổ tay ở khoảng giữa mắt và cằm. Dừng nhẹ.","Đẩy thẳng đứng lên, không cần khoá cứng khuỷu tay."],
   f: "Vai trước và vai giữa nóng lên, cổ vẫn thả lỏng.",
   e: [["Hạ quá sâu xuống ngang vai","Dừng khi cổ tay ngang cằm"],["Ưỡn lưng để đẩy","Tựa sát lưng, giảm tạ"],["Đẩy chéo ra trước","Đẩy lên xuống thẳng đứng"]],
-  t: "Giao bóng tennis đã dùng vai rất nhiều, nên bài này chỉ 1 set. Vai nhói thì bỏ hẳn, chuyển sang bài kế tiếp.",
+  t: "Môn dùng vợt đã bắt vai làm nhiều, nên bài này chỉ 1 set. Vai nhói thì bỏ hẳn.",
   r: "Đẩy vai với máy Smith, hoặc máy đẩy vai"
  },
  pec:{
-  n: "Pec deck",
-  vi: "Máy ép ngực",
+  n: "Máy ép ngực",
+  vi: "Pec deck",
   m: "Ngực giữa",
   v: "1ZJ904v5QLYAsKcuo1j1ZpHs6ohXqSNu6",
   a: ["pec-deck-start","Mở tay, ngực căng"],
@@ -51,12 +51,12 @@ const EX = {
   s: ["Chỉnh ghế để khuỷu tay và cổ tay cao ngang vai. Kê chân lên cao nếu lưng dễ ưỡn.","Lưng tựa sát, không ưỡn, không xoè lồng ngực.","Khuỷu tay hơi cong, khoảng 150°, và giữ nguyên góc đó.","Mở ra chậm ít nhất 2 giây tới khi khuỷu tay ngang thân hoặc ra sau một chút. Dừng nhẹ.","Ép vào giữa, không cần khoá cứng tay."],
   f: "Ngực làm hết việc, tay chỉ là cái móc.",
   e: [["Gập duỗi khuỷu tay","Khoá góc khuỷu tay từ đầu tới cuối"],["Khuỷu tay tụt thấp hơn vai","Chỉnh lại chiều cao ghế"],["Mở tay quá sâu ra sau","Chỉnh cữ của máy bớt lại một nấc"]],
-  t: "Mở quá sâu dễ đau trước vai, nhất là khi chiều còn giao bóng.",
+  t: "Mở quá sâu dễ đau trước vai.",
   r: "Ép ngực tạ đơn trên ghế phẳng"
  },
  lat:{
-  n: "Hip cable lateral raise",
-  vi: "Dang vai với cáp, cáp ngang cổ tay",
+  n: "Dang vai với cáp",
+  vi: "Cable lateral raise",
   m: "Vai giữa, giúp vai trông rộng hơn",
   v: "17LfDvsQ1ojPRp9bY6zOb8j7dYchNsmOR",
   a: ["cable-lateral-raise-start","Tay xuôi, cáp chéo trước người"],
@@ -68,8 +68,8 @@ const EX = {
   r: "Dang vai tạ đơn"
  },
  push:{
-  n: "Straight bar pushdown",
-  vi: "Ép cáp tay sau, thanh thẳng",
+  n: "Ép cáp tay sau",
+  vi: "Straight bar pushdown",
   m: "Tay sau",
   v: "1nLIV_uh3_3NRHABpxXYeX9o3IERdSZmw",
   a: ["tricep-pushdown-start","Cẳng tay ngang bụng"],
@@ -82,8 +82,8 @@ const EX = {
   k: "Clip ghi không đi hết biên độ. App đi hết biên độ khi khuỷu tay không đau."
  },
  over:{
-  n: "Overhead extension",
-  vi: "Duỗi tay sau với cáp, dây thừng",
+  n: "Duỗi tay sau với cáp",
+  vi: "Overhead extension",
   m: "Tay sau, đầu dài",
   v: "16lg1ZK4H6Z9bpCynKGNrX1FYs8MEi02L",
   a: ["cable-overhead-tricep-extension-start","Gập khuỷu, tay sau căng"],
@@ -95,8 +95,8 @@ const EX = {
   r: "Duỗi tay sau qua đầu bằng một quả tạ đơn"
  },
  wpd:{
-  n: "Wide grip pulldown",
-  vi: "Kéo xô tay rộng",
+  n: "Kéo xô tay rộng",
+  vi: "Wide grip pulldown",
   m: "Lưng xô, lưng trên",
   v: "15YjKCY4-MLBZNyeWy-ddUc6EXz3VQ0Wy",
   a: ["lat-pulldown-start","Tay thẳng, lưng xô căng"],
@@ -104,13 +104,13 @@ const EX = {
   s: ["Chỉnh đệm chặn sát đùi. Nắm rộng khoảng 1,5 lần vai.","Hơi ngả người ra sau, ngực mở, giữ nguyên tư thế.","Kéo khuỷu tay xuống về phía sườn tới khi thanh ngang xương đòn.","Dừng một nhịp, thả lên 2–3 giây tới khi tay thẳng và lưng xô căng."],
   f: "Hai bên lưng dưới nách làm việc, không phải bắp tay.",
   e: [["Ngả người ra sau để giật","Khoá thân người, giảm tạ"],["Chỉ kéo nửa đường","Giảm tạ để kéo đủ tới xương đòn"],["Kéo thanh ra sau gáy","Luôn kéo trước mặt"],["Nhún vai lên tai khi kéo","Hạ bả vai trước, rồi mới kéo tay"]],
-  t: "Dùng dây kéo (straps) nếu tay mỏi trước lưng. Chiều bạn còn phải cầm vợt.",
+  t: "Tay mỏi trước lưng thì dùng dây kéo (straps), nhất là ngày còn phải cầm vợt.",
   r: "Hít xà tay rộng",
   k: "Clip dừng thanh ở mắt tới cằm và không thả hết lên trên. App cho đi hết biên độ, vì đoạn cơ căng dài có lợi cho tăng cơ."
  },
  cpd:{
-  n: "Close grip pulldown",
-  vi: "Kéo xô tay hẹp",
+  n: "Kéo xô tay hẹp",
+  vi: "Close grip pulldown",
   m: "Lưng xô phần dưới, tay trước",
   v: "1oti3gJL6ZL0BI3-CrpakrROLxwf2aiQN",
   a: ["close-grip-lat-pulldown-start","Tay thẳng, lưng căng"],
@@ -123,8 +123,8 @@ const EX = {
   k: "Clip dừng ở trán tới mắt. App kéo tới ngực trên và thả lên hết tay."
  },
  row:{
-  n: "Wide grip row",
-  vi: "Kéo cáp ngồi tay rộng",
+  n: "Kéo cáp ngồi",
+  vi: "Wide grip row",
   m: "Cơ thang giữa, lưng giữa, vai sau",
   v: "1uHrFKCA8sA77eIAUtgbkrAbKmwl_35qE",
   a: ["wide-grip-seated-cable-row-start","Tay thẳng, lưng thẳng"],
@@ -136,8 +136,8 @@ const EX = {
   r: "Máy kéo lưng tựa ngực"
  },
  kel:{
-  n: "Kelso shrug",
-  vi: "Ép bả vai, nằm sấp trên ghế dốc",
+  n: "Ép bả vai",
+  vi: "Kelso shrug",
   m: "Lưng giữa, cơ thang giữa",
   v: "1zofZRmQDxBgmCCvg7CK8Hpz5WXFKIm1F",
   a: ["chest-supported-dumbbell-shrug-start","Thả bả vai ra trước"],
@@ -145,25 +145,25 @@ const EX = {
   s: ["Nằm sấp trên ghế dốc, đặt trong máy Smith. Nắm thanh rộng khoảng 1,5 lần vai.","Chỉ dùng tạ đơn khi máy Smith đang bận.","Giữ tay thẳng, ép hai bả vai vào nhau.","Đi nhịp ngắn, không cần ép tối đa, rồi thả bả vai ra."],
   f: "Biên độ rất ngắn, chỉ vài phân, nhưng mỏi rõ ở giữa hai bả vai.",
   e: [["Gập khuỷu tay thành động tác kéo","Khoá tay thẳng"],["Nhún vai lên tai","Ép ra sau, không đẩy lên"],["Cố ép hết cỡ nên phải giật","Đi nhịp ngắn, đều"]],
-  t: "Bạn nên xem video của bài này.",
+  t: "Biên độ ngắn, làm chậm.",
   r: "Ép bả vai trên máy kéo tựa ngực"
  },
  rev:{
-  n: "Reverse fly",
-  vi: "Mở vai sau với tạ đơn, nằm sấp trên ghế dốc",
+  n: "Mở vai sau tạ đơn",
+  vi: "Reverse fly",
   m: "Vai sau",
   v: "1RTbW7w74Qy_5ACF6gcBERxRuEkXd-Oj4",
   a: ["dumbbell-reverse-fly-start","Tay thả xuống"],
   b: ["dumbbell-reverse-fly-peak","Mở tay, dừng ngang thân"],
-  s: ["Nằm sấp trên ghế dốc, ngực tựa đệm. Nằm sấp để đỡ mỏi lưng.","Để bả vai hơi đẩy ra trước và giữ như vậy.","Mở tay theo vòng cung chếch khoảng 45° so với thân, không mở ngang hẳn.","Dừng khi tay ngang thân người, không kéo quá.","Hạ chậm ít nhất 2 giây. Khuỷu tay thả lỏng tự nhiên, không cần gồng thẳng."],
+  s: ["Nằm sấp trên ghế dốc khoảng 30–45°, ngực tựa đệm.","Để bả vai hơi đẩy ra trước và giữ như vậy.","Mở tay theo vòng cung chếch khoảng 45° so với thân, không mở ngang hẳn.","Dừng khi tay ngang thân người, không kéo quá.","Hạ chậm ít nhất 2 giây. Khuỷu tay thả lỏng tự nhiên, không cần gồng thẳng."],
   f: "Nóng ở phía sau vai.",
   e: [["Ép hai bả vai vào nhau","Giữ bả vai hơi đẩy ra trước"],["Kéo tay quá thân người","Dừng ngang thân"],["Gồng cứng cánh tay","Để khuỷu tay cong tự nhiên"]],
-  t: "Vai sau hãm cánh tay lại sau cú giao bóng. Có đang trễ giờ cũng nên giữ bài này.",
+  t: "Vai sau hãm cánh tay sau cú giao bóng, cú ném. Trễ giờ cũng nên giữ bài này.",
   r: "Máy ép ngực, ngồi quay mặt vào máy"
  },
  icurl:{
-  n: "Biceps incline supinated curl",
-  vi: "Cuốn tay trước trên ghế dốc",
+  n: "Cuốn tạ đơn ghế dốc",
+  vi: "Incline curl",
   m: "Tay trước, đầu dài",
   v: "1tHMu6ItaZxdwb5Jyijm8bNhTc6acFe3l",
   a: ["incline-db-curl-start","Tay thả thẳng, bắp tay căng"],
@@ -175,8 +175,8 @@ const EX = {
   r: "Cuốn cáp, đứng quay lưng lại máy"
  },
  ham:{
-  n: "Hammer preacher curl",
-  vi: "Cuốn búa trên ghế tựa tay",
+  n: "Cuốn búa ghế tựa",
+  vi: "Hammer preacher curl",
   m: "Cơ dưới bắp tay, cẳng tay",
   v: "1oQukWDGbnWNNA0wAFOp6jDu0TK2BAUuU",
   a: ["preacher-hammer-curl-start","Duỗi gần hết tay"],
@@ -184,12 +184,12 @@ const EX = {
   s: ["Đệm tựa dốc từ 45° trở lên. Bắp tay nằm hết trên đệm.","Tập từng tay một, tay kia vịn vào đệm. Xong cả hai tay là 1 set.","Cầm tạ như cầm búa, ngón cái hướng lên trần.","Cuốn lên, không gập người ra trước.","Hạ chậm ít nhất 2 giây, dừng nhẹ khi tay gần thẳng."],
   f: "Mỏi ở mặt ngoài bắp tay và phía trên cẳng tay.",
   e: [["Vai đổ ra trước hoặc ra sau ở rep nặng","Giữ vững vai, giảm tạ"],["Thả rơi và khoá cứng khuỷu tay ở dưới","Hạ chậm, chừa lại một chút"],["Bẻ cổ tay","Giữ cổ tay thẳng"]],
-  t: "Em bỏ bài Pronated curl trong giáo án gốc để vừa giờ và để cẳng tay đỡ quá tải khi đánh tennis nhiều.",
+  t: "Cổ tay giữ thẳng suốt đường đi.",
   r: "Cuốn búa đứng với tạ đơn"
  },
  lp:{
-  n: "Leg press",
-  vi: "Đạp đùi",
+  n: "Đạp đùi",
+  vi: "Leg press",
   m: "Đùi trước, mông",
   v: "1wlCAFc9UFDqbHZEcMpnIrlS1Y0zsZMS7",
   a: ["leg-press-start","Hạ xuống, gối gập sâu"],
@@ -197,13 +197,13 @@ const EX = {
   s: ["Chân đặt ở nửa dưới bàn đạp, rộng bằng hông. Cả bàn chân, kể cả gót, luôn chạm bàn đạp.","Gót hay nhấc thì đặt chân cao hơn một chút hoặc rộng hơn, mũi chân hơi xoay ra.","Lưng và mông ép sát đệm, tay nắm tay cầm hai bên.","Hạ 2–3 giây, sâu nhất có thể trước khi gót nhấc hoặc mông cuộn lên. Giữ 1 giây.","Đạp lên, chưa khoá thẳng gối. Cài chốt lại rồi mới bước ra."],
   f: "Đùi trước làm chính, mông làm phụ, lưng dưới không mỏi.",
   e: [["Đặt tay lên đùi để đẩy phụ","Tay luôn ở tay cầm hai bên"],["Gót nhấc khỏi bàn đạp","Hạ nông hơn, hoặc đặt chân cao hơn một chút"],["Hông cuộn khỏi đệm","Dừng sớm hơn"],["Khoá thẳng gối ở trên","Để gối hơi cong"]],
-  t: "Thứ 4 dùng tạ nhẹ hơn thứ 7 khoảng 20%, vì chiều còn phải chạy trên sân.",
+  t: "Buổi Chân nhẹ dùng tạ nhẹ hơn buổi Chân nặng khoảng 20%, để còn sức chạy.",
   r: "Squat trong máy Smith",
   k: "Clip đặt chân thấp nhất trên bàn đạp. Chỉ làm vậy khi gót vẫn chạm và gối không khó chịu."
  },
  ext:{
-  n: "Leg extension",
-  vi: "Đá đùi trước",
+  n: "Đá đùi trước",
+  vi: "Leg extension",
   m: "Đùi trước",
   v: "1U1ZC0mxWEUsztQiEH6RFwPVcuIjzUPx1",
   a: ["leg-extension-start","Gối gập"],
@@ -215,8 +215,8 @@ const EX = {
   r: "Squat tạ đơn trước ngực"
  },
  cur:{
-  n: "Leg curl",
-  vi: "Gập đùi sau, nằm sấp",
+  n: "Gập đùi sau",
+  vi: "Lying leg curl",
   m: "Đùi sau",
   v: "1GUxKQWRevxe83xrr62PBb4Mo77jxb4Q1",
   a: ["leg-curl-start","Chân duỗi, đùi sau căng"],
@@ -228,34 +228,34 @@ const EX = {
   r: "Máy gập đùi ngồi: tay đẩy vào đệm phía trước, ép lưng ra sau vào ghế"
  },
  calf:{
-  n: "Straight leg calves raises",
-  vi: "Nhón bắp chân, gối thẳng",
+  n: "Nhón bắp chân",
+  vi: "Calf raise",
   m: "Bắp chân",
   v: "1r4odtI7LMoYdrq9XO5cDpXXj58PU5MMz",
   a: ["smith-machine-calf-raise-start","Hạ gót"],
   b: ["smith-machine-calf-raise-peak","Nhón nửa biên độ là đủ"],
-  s: ["Đặt nửa trước bàn chân lên bục, gót ở ngoài. Trong video có bục.","Đặt thanh Smith trên vai, phía sau cổ.","Hai bàn chân song song, mũi chân hướng thẳng, gối thẳng.","Hạ gót hết cỡ, giữ 1 giây.","Nhón lên nửa biên độ, không cần co hết cỡ, rồi hạ xuống tiếp."],
+  s: ["Đặt nửa trước bàn chân lên bục, gót ở ngoài.","Đặt thanh Smith trên vai, phía sau cổ.","Hai bàn chân song song, mũi chân hướng thẳng, gối thẳng.","Hạ gót hết cỡ, giữ 1 giây.","Nhón lên nửa biên độ, không cần co hết cỡ, rồi hạ xuống tiếp."],
   f: "Bắp chân căng dài ở dưới. Đoạn căng này là phần quan trọng nhất.",
   e: [["Nhún nhanh như lò xo","Giữ đủ 1 giây ở đáy"],["Gập gối","Giữ chân thẳng"],["Không hạ hết gót","Dùng bục cao hơn hoặc giảm tạ"]],
   t: "Gân gót đang đau thì bỏ bài này cho tới khi hết đau.",
   r: "Đạp mũi chân trên máy leg press"
  },
  abs:{
-  n: "Abs crunches",
-  vi: "Gập bụng trên sàn",
+  n: "Gập bụng",
+  vi: "Crunch",
   m: "Cơ bụng",
   v: "1Sw85O91IKZLfvBEPmWVVcv31_PDgprSt",
   a: ["crunches-start","Nằm, hông và chân cố định"],
   b: ["crunches-peak","Cuộn ngực về phía rốn"],
-  s: ["Nằm trên thảm hoặc ghế, gối gập, hai tay để sau đầu.","Hông và chân đứng yên suốt set.","Cuộn người đưa ngực về phía rốn, không phải về phía gối. Thở ra.","Hạ chậm trở lại.","Làm được quá 10 rep dễ dàng thì ôm bánh tạ 2,5–5 kg trước ngực."],
+  s: ["Nằm trên thảm hoặc ghế, gối gập, hai tay để sau đầu.","Hông và chân đứng yên suốt set.","Cuộn người đưa ngực về phía rốn, không phải về phía gối. Thở ra.","Hạ chậm trở lại.","Làm được quá 15 rep dễ dàng thì ôm bánh tạ 2,5–5 kg trước ngực."],
   f: "Bụng co lại như gập một tờ giấy, hông không di chuyển.",
   e: [["Ngồi dậy hẳn","Chỉ cuộn phần thân trên, lưng dưới vẫn chạm sàn"],["Kéo cổ bằng tay","Tay chỉ đỡ đầu"],["Nín thở","Thở ra hết khi gập"]],
   t: "Đau lưng dưới thì cuộn thấp hơn, hoặc bỏ bài này.",
   r: "Gập bụng với cáp, quỳ gối"
  },
  rdl:{
-  n: "RDL",
-  vi: "Gập hông với thanh đòn",
+  n: "RDL thanh đòn",
+  vi: "Romanian deadlift",
   m: "Đùi sau, mông, lưng dưới",
   v: "1CGwuJ_QlIdR2kQcut9IJNpLluZoUVQwa",
   a: ["romanian-deadlift-start","Đứng thẳng, thanh sát đùi"],
@@ -269,7 +269,7 @@ const EX = {
  },
  xr:{
   n: "Xoay vai ngoài với dây",
-  vi: "Bổ trợ tennis: giữ khớp vai khi giao bóng",
+  vi: "Giữ khớp vai khoẻ khi giao bóng, ném",
   m: "Chóp xoay, vai sau",
   a: ["band-shoulder-external-rotation-peak","Cẳng tay sát bụng"],
   b: ["band-shoulder-external-rotation-start","Xoay ra ngoài"],
@@ -280,8 +280,8 @@ const EX = {
   r: "Xoay vai ngoài với cáp nhẹ"
  },
  pal:{
-  n: "Pallof press",
-  vi: "Bổ trợ tennis: giữ thân vững khi vung vợt",
+  n: "Đẩy cáp chống xoay",
+  vi: "Pallof press",
   m: "Cơ bụng chéo, bụng sâu",
   a: ["cable-pallof-press-start","Tay cầm sát ngực"],
   b: ["cable-pallof-press-peak","Đẩy thẳng ra trước"],
@@ -293,7 +293,7 @@ const EX = {
  },
  wri:{
   n: "Hạ cổ tay chậm",
-  vi: "Bổ trợ tennis: ngừa đau khuỷu tay",
+  vi: "Giảm nguy cơ đau khuỷu tay",
   m: "Cơ duỗi cẳng tay",
   a: ["db-reverse-wrist-curl-start","Hạ cổ tay xuống"],
   b: ["db-reverse-wrist-curl-peak","Nâng cổ tay lên"],
@@ -304,8 +304,8 @@ const EX = {
   r: "Dùng dây kháng lực, cùng động tác"
  },
  lun:{
-  n: "Side lunge",
-  vi: "Bổ trợ tennis: bước ngang và đổi hướng",
+  n: "Bước ngang hạ hông",
+  vi: "Side lunge",
   m: "Mông, đùi trong, đùi trước",
   a: ["side-lunge-start","Đứng thẳng"],
   b: ["side-lunge-peak","Bước ngang, hạ hông"],
@@ -317,7 +317,7 @@ const EX = {
  },
  thr:{
   n: "Ném bóng xoay người",
-  vi: "Bổ trợ tennis: lực xoay cho cú thuận và trái tay",
+  vi: "Rotational throw",
   m: "Hông, cơ bụng chéo",
   a: ["medicine-ball-side-throw-start","Xoay lấy đà"],
   b: ["medicine-ball-side-throw-peak","Ném mạnh vào tường"],
@@ -329,7 +329,7 @@ const EX = {
  },
  knee:{
   n: "Nâng gối",
-  vi: "Bụng dưới, tựa tay trên ghế nâng chân",
+  vi: "Knee raise",
   m: "Cơ bụng, phần dưới",
   a: ["captains-chair-knee-raise-start","Chân thả thẳng"],
   b: ["captains-chair-knee-raise-peak","Cuộn hông, gối lên cao"],
@@ -344,19 +344,19 @@ const EX = {
 const SS = {
  push:{n:'Push',vi:'Ngực, vai, tay sau',rir:'2 RIR: dừng khi còn đẩy thêm được 2 cái, để chiều còn sức giao bóng',w:['jj','wg'],wm:10,ramp:'Đẩy ngực: thanh không tạ 12 rep, 50% tạ 8 rep, 75% tạ 4 rep.',
   x:[['flat',3,'6–10',150,10],['inc',2,'6–10',150,7],['ohp',1,'8–12',120,4],['lat',2,'10–15',60,6],['push',2,'8–12',90,5],['xr',2,'15',45,4],['pal',2,'8–10',60,5]],
-  c:['doorway','cross'],cm:4,cut:['Shoulder press','1 set Wide grip flat press','Pallof press']},
+  c:['doorway','cross'],cm:4,cut:['Đẩy vai tạ đơn','1 set Đẩy ngực thanh đòn','Đẩy cáp chống xoay']},
  pull:{n:'Pull',vi:'Lưng, vai sau, tay trước',rir:'2 RIR: dừng khi còn kéo thêm được 2 cái, để cẳng tay còn sức cầm vợt',w:['jj','sp'],wm:9,ramp:'Kéo xô tay rộng: 50% tạ 10 rep, 75% tạ 5 rep.',
   x:[['wpd',3,'6–10',150,10],['cpd',2,'8–12',150,7],['row',3,'6–10',150,10],['rev',1,'10–15',90,3],['icurl',2,'8–12',90,5],['knee',2,'10–15',45,4],['wri',2,'12–15',45,4]],
-  c:['latst','wrist'],cm:4,cut:['1 set Close grip pulldown','1 set Biceps incline supinated curl','1 set Wide grip row','1 set Wide grip pulldown']},
+  c:['latst','wrist'],cm:4,cut:['1 set Kéo xô tay hẹp','1 set Cuốn tạ đơn ghế dốc','1 set Kéo cáp ngồi','1 set Kéo xô tay rộng']},
  light:{n:'Chân nhẹ',vi:'Giữ sức cho tennis chiều nay',rir:'2–3 RIR: dừng khi vẫn còn làm thêm được 2–3 cái',w:['swf','sws','sq'],wm:9,ramp:'Leg press: 50% tạ 10 rep, 75% tạ 5 rep.',
-  x:[['thr',2,'6 mỗi bên',60,4],['lp',1,'8–10',120,5],['cur',1,'8–10',120,4],['lun',2,'8 mỗi bên',60,5],['calf',1,'8–10',120,4],['abs',2,'6–10',90,5]],
-  c:['quad','hams','hipf'],cm:6,cut:['Abs crunches','Leg press']},
+  x:[['thr',2,'6 mỗi bên',60,4],['lp',1,'8–12',120,5],['cur',1,'8–12',120,4],['lun',2,'8 mỗi bên',60,5],['calf',1,'8–15',120,4],['abs',2,'8–15',90,5]],
+  c:['quad','hams','hipf'],cm:6,cut:['Gập bụng','Đạp đùi']},
  mix:{n:'Push + Pull gộp',vi:'Ngực, lưng, vai, tay trong một buổi',rir:'2 RIR: dừng khi còn làm thêm được 2 cái',w:['jj','wg'],wm:9,ramp:'Đẩy ngực: thanh không tạ 12 rep, 60% tạ 6 rep. Kéo xô: 60% tạ 8 rep.',
   x:[['flat',2,'6–10',150,7],['wpd',2,'6–10',150,7],['inc',1,'8–12',120,4],['row',2,'6–10',150,7],['lat',1,'10–15',60,3],['icurl',1,'8–12',90,3],['push',1,'8–12',90,3],['xr',1,'15',45,2],['knee',2,'10–15',45,4]],
-  c:['doorway','latst'],cm:4,cut:['Straight bar pushdown','Biceps incline supinated curl','Incline press','Nâng gối']},
+  c:['doorway','latst'],cm:4,cut:['Ép cáp tay sau','Cuốn tạ đơn ghế dốc','Đẩy ngực dốc tạ đơn','Nâng gối']},
  heavy:{n:'Chân nặng',vi:'Hôm nay không có tennis',rir:'1 RIR. Riêng RDL giữ 2 RIR để an toàn cho lưng',w:['swf','sws','sq'],wm:10,ramp:'Leg press: 40% tạ 10 rep, 60% tạ 6 rep, 80% tạ 3 rep.',
   x:[['lp',3,'6–10',150,11],['rdl',2,'6–10',150,8],['ext',2,'8–12',120,6],['cur',3,'8–12',120,9],['calf',2,'8–15',90,5],['abs',2,'8–15',60,4]],
-  c:['quad','hams','calfst'],cm:5,cut:['1 set Leg extension','1 set Straight leg calves raises','1 set Leg curl','Abs crunches']}
+  c:['quad','hams','calfst'],cm:5,cut:['1 set Đá đùi trước','1 set Nhón bắp chân','1 set Gập đùi sau','Gập bụng']}
 };
 const W = {
  jj:['Bật nhảy tay chân','45 giây × 2, làm nóng người',['jumping-jacks-start','jumping-jacks-peak']],

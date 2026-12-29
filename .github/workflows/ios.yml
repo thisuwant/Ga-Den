@@ -1,6 +1,9 @@
 # Dựng thử app trên máy Mac của GitHub, không cần tài khoản Apple Developer
 name: Dựng thử iOS
-on: [push, workflow_dispatch]
+on:
+  workflow_dispatch:
+  push:
+    paths: ['ios/**', 'src/**', 'scripts/**', 'package*.json', 'capacitor.config.json', '.github/workflows/ios.yml']
 permissions:
   contents: read
 jobs:
