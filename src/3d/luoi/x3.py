@@ -1,7 +1,7 @@
 # ghi ra tệp js: nguoi.js (người, quần áo) và co.js (cơ, xương, ảnh vân)
 import pickle,base64,json,io,sys
 from PIL import Image
-D='./';A,H=pickle.load(open(D+'x1.pkl','rb'))
+D='/tmp/claude-0/s/121665068013/scratchpad/gp/';A,H=pickle.load(open(D+'x1.pkl','rb'))
 def goi(ks,anh,ten,extra):
     b=b'';m={}
     for k in ks:
@@ -12,6 +12,6 @@ def goi(ks,anh,ten,extra):
 def webp(f,s,q=80):
     b=io.BytesIO();Image.open(D+'img/'+f+'.png').resize((s,s),Image.LANCZOS).save(b,'WEBP',quality=q,method=6);return b.getvalue()
 AO='ao' in sys.argv # thêm 'ao' để kèm áo thun
-nguoi=[k for k in A if not k.startswith(('co_','xg_')) and(AO or not k.startswith('ao_') and k!='da_che')];co=[k for k in A if k.startswith(('co_','xg_'))]
-goi(nguoi,{'toc':webp('hair_short02_hair_short02',1024),'mat':webp('base_body_eye',384,88),'may':webp('base_body_eyebrow',384),'mi':webp('base_body_eyelash',256),'giay':webp('clothing_shoes_cloth_shoes_albedo',512)},'NGUOI',{k:H[k] for k in('xuong','cha','J','co','coten','H')})
+nguoi=[k for k in A if not k.startswith(('co_','xg_','dc_')) and(AO or not k.startswith('ao_') and k!='da_che')];co=[k for k in A if k.startswith(('co_','xg_','dc_'))]
+goi(nguoi,{'may':webp('base_body_eyebrow',384),'mi':webp('base_body_eyelash',256),'giay':webp('clothing_shoes_cloth_shoes_albedo',512)},'NGUOI',{k:H[k] for k in('xuong','cha','J','co','coten','sau','H')})
 goi(co,{'nor':open(D+'nor2048_75.webp','rb').read(),'ao':open(D+'ao1024.webp','rb').read()},'CO3D',{})

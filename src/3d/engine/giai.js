@@ -1,6 +1,6 @@
 // Bộ giải tư thế: từ mô tả bài tập ra góc xoay của từng xương
 import {Vector3,Quaternion,Matrix4} from 'three';
-import {XG,CHA,J0,IX} from './than.js';
+import {XG,CHA,J0,IX,degiay} from './than.js';
 export const V=(x=0,y=0,z=0)=>new Vector3(x,y,z),D=Math.PI/180,kep=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
 export const qx=a=>new Quaternion().setFromAxisAngle(V(1),a*D),qy=a=>new Quaternion().setFromAxisAngle(V(0,1),a*D),qz=a=>new Quaternion().setFromAxisAngle(V(0,0,1),a*D),qa=(v,a)=>new Quaternion().setFromAxisAngle(v,a);
 const mul=(...q)=>{const r=q[0].clone();for(let i=1;i<q.length;i++)r.multiply(q[i]);return r},inv=q=>q.clone().invert(),I=new Quaternion();
@@ -9,6 +9,8 @@ const align=(u0,v0,u,v)=>new Quaternion().setFromRotationMatrix(basis(u,v).multi
 const phan=(q,f)=>I.clone().slerp(q.w<0?new Quaternion(-q.x,-q.y,-q.z,-q.w):q,f);
 const goc_quanh=(q,ax)=>{const s=q.x*ax.x+q.y*ax.y+q.z*ax.z;let a=2*Math.atan2(s,q.w);while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a};
 const vung=(a,b)=>new Quaternion().setFromUnitVectors(a.clone().normalize(),b.clone().normalize());
+// ---- nắm tay ôm thanh 28 mm nằm chéo 12 độ trong lòng bàn tay (góc giải bằng tối ưu hoá, độ): khép, ba khớp gập; ngón cái: ba vectơ xoay theo (h,n,k)
+const NGON={2:[8.4,20,34,37],3:[-7.7,30.5,44,46],4:[-17.5,32,34,37],5:[-23.4,14,24,28]},CAI=[[-35,22.3,-7.9],[1.6,-11.9,16],[1.6,-2.9,-28.3]];
 // ---- số đo nghỉ
 export const R0={};export let HONG;
 const TS=['.L','.R'];
@@ -16,7 +18,7 @@ export function do_nghi(){if(R0.L)return;HONG=J0['upperleg01.L'].clone().add(J0[
  for(const s of TS){const j=b=>J0[b+s],sub=(a,b)=>j(a).clone().sub(j(b)),L=s==='.L',u=sub('lowerarm01','upperarm01'),f=sub('wrist','lowerarm01'),h=sub('finger3-1','wrist').normalize();let k=sub('finger2-1','finger5-1');k.addScaledVector(h,-k.dot(h)).normalize();
   const n=h.clone().cross(k);if(n.dot(sub('finger3-3','finger3-1'))<0)n.negate();
   const t=sub('lowerleg01','upperleg01'),c=sub('foot','lowerleg01');
-  R0[s[1]]={s,L,sg:L?1:-1,S:j('upperarm01'),E:j('lowerarm01'),W:j('wrist'),u,f,h,k,n,la:u.length(),lb:f.length(),cr:f.clone().addScaledVector(u,-f.dot(u)/u.lengthSq()).normalize(),hin:null,nam:h.clone().multiplyScalar(.083).addScaledVector(n,.031),H:j('upperleg01'),K:j('lowerleg01'),A:j('foot'),B:j('toe'),t,c,lt:t.length(),lc:c.length(),fr:V(0,0,1)};const r=R0[s[1]];r.hin=u.clone().cross(f).normalize()}
+  R0[s[1]]={s,L,sg:L?1:-1,S:j('upperarm01'),E:j('lowerarm01'),W:j('wrist'),u,f,h,k,n,la:u.length(),lb:f.length(),cr:f.clone().addScaledVector(u,-f.dot(u)/u.lengthSq()).normalize(),hin:null,nam:h.clone().multiplyScalar(.083).addScaledVector(n,.035),gk:k.clone().multiplyScalar(Math.cos(12*D)).addScaledVector(h,Math.sin(12*D)),H:j('upperleg01'),K:j('lowerleg01'),A:j('foot'),B:j('toe'),t,c,lt:t.length(),lc:c.length(),fr:V(0,0,1)};const r=R0[s[1]];r.hin=u.clone().cross(f).normalize()}
 }
 // từ trục vợt R và mặt vợt F suy ra hướng bàn tay h, ngón cái k của tay r
 function tayvot(r,R,F,g,a){const s0=Math.sign(r.h.clone().cross(r.k).dot(r.n)),n=F.clone().applyAxisAngle(R,g*D),q=n.clone().multiplyScalar(-s0).cross(R),k=R.clone().multiplyScalar(Math.cos(a)).addScaledVector(q,-Math.sin(a)),h=R.clone().multiplyScalar(Math.sin(a)).addScaledVector(q,Math.cos(a));return{h,k,n}}
@@ -36,6 +38,7 @@ const ben=(P,k,s)=>{const R=s==='R';if(R&&P[k+'r']!==undefined)return Array.isAr
 // góc xoắn đi liền mạch từ khung trước sang khung sau, không nhảy qua mốc 180°
 export const LM={bat:0,v:{}};const lien=(k,a)=>{if(!LM.bat)return a;const p=LM.v[k];if(p!==undefined)a+=2*Math.PI*Math.round((p-a)/(2*Math.PI));LM.v[k]=a;return a};
 export const SAN=.008;// đế giày
+export const TL=[-.030,-.096];// thanh đòn trên lưng, so với gốc cổ
 export function giai(P,grips){
  const Q={},X={},Tr={},Qp=mul(qy(P.yaw||0),qx(P.pit||0),qy(P.lan||0),qz(P.rol||0)),at=V(...P.at);at.y-=SAN;
  Q.root=Qp;X.root=at.clone().add(J0.root.clone().sub(HONG).applyQuaternion(Qp));
@@ -45,7 +48,16 @@ export function giai(P,grips){
  const o={Q,X,Tr,nam:{},truc:{},long:{},S:{},E:{},W:{},H:{},K:{},A:{},B:{},goc:{}},Cq=Q.spine01,Ci=inv(Cq);
  // cầm vợt: vt = hướng cán tới đầu vợt, vm = hướng mặt vợt đánh tới, gk = kiểu cầm (độ), lt = tay trái đặt trên vợt (0..1), ld = vị trí trên cán
  let vot=null;if(P.vq||P.vt){const[R,Fm]=P.vq?truvot(P.vq):matvot(P);vot={R,F:Fm,...tayvot(R0.R,R,Fm,P.gk||0,(P.ga??38)*D)};if(P.lt>0){const l=tayvot(R0.L,R,Fm.clone().negate(),-(P.gkl??0),(P.gal??38)*D);vot.L=l;vot.Lp=V(...P.hwr).addScaledVector(R,P.ld??.095)}}
- for(const s of['L','R']){const r=R0[s],sg=r.sg,b=k=>k+r.s;let hw=grips?grips[s]:ben(P,'hw',s);let U=ben(P,'u',s),F=ben(P,'f',s);const th=ben(P,'th',s)||V(-sg,0,0),wr=ben(P,'wr',s)||0,el=ben(P,'el',s),pr=ben(P,'pr',s)||0,hd=ben(P,'hd',s);let pole=grips&&grips.ep?grips.ep[s]:ben(P,'ep',s)||V(0,-1,0);let co=null;if(vot){if(s==='R')co=align(r.h,r.k,vot.h,vot.k);else if(vot.L){co=align(r.h,r.k,vot.L.h,vot.L.k);if(P.lt<1&&hw){hw=hw.clone().lerp(vot.Lp,P.lt)}else hw=vot.Lp}}
+ // một chân: từ cổ chân (ft) hoặc hướng đùi, cẳng chân (t,s)
+ const chan=s=>{const r=R0[s],sg=r.sg,H=X.root.clone().add(r.H.clone().sub(J0.root).applyQuaternion(Qp)),ft=s==='R'&&P.tr&&!P.ftr?null:ben(P,'ft',s),kp=ben(P,'kp',s)||V(sg*.12,0,1),fsb=s==='R'?P.fsr??(ft&&P.ftr?0:P.fs):P.fs;let K,A,T,Cg;
+  if(ft){const f2=ft.clone();f2.y-=SAN;
+   // đế giày không lún sàn (hoặc bục be=[cao, mép z]); cs: hở dưới chừng này thì hạ cho chạm
+   if(!fsb&&(P.sy??0)>-5){const Qg=mul(qy(P.fw||0),qy(sg*(ben(P,'fy',s)??8)),qx(ben(P,'fp',s)||0)),Qm=mul(Qg,qx(-(ben(P,'to',s)||0)));let th=-9;for(const[g,p]of degiay()[s]){const v=g?p.clone().sub(r.B).applyQuaternion(Qm).add(r.B.clone().sub(r.A).applyQuaternion(Qg)):p.clone().sub(r.A).applyQuaternion(Qg),nen=P.be?(v.z+f2.z>P.be[1]?P.be[0]:0):P.sy??0;th=Math.max(th,nen-SAN-f2.y-v.y)}if(th>0||P.cs&&th>-P.cs)f2.y+=th}
+   [K,A]=ik(H,f2,r.lt,r.lc,kp);T=K.clone().sub(H).normalize();Cg=A.clone().sub(K).normalize()}else{T=ben(P,'t',s).normalize();Cg=ben(P,'s',s).normalize();K=H.clone().addScaledVector(T,r.lt);A=K.clone().addScaledVector(Cg,r.lc)}
+  return{H,K,A,T,Cg,ft,kp,fsb}};
+ // thanh đòn nằm trong nếp gấp hông: tiếp xúc cả bụng dưới lẫn mặt trước đùi
+ if(P.bam&&P.bam[0]==='hong'){const T=chan('L').T.applyQuaternion(inv(Qp)),f=Math.atan2(T.z,-T.y),R=P.bk??.045,z=.104+R,h2=.080+R,y=f<.12?-.01:kep((h2-z*Math.cos(f))/Math.sin(f),-.012,.15);o.bh=V(0,y,z).applyQuaternion(Qp).add(at)}
+ for(const s of['L','R']){const r=R0[s],sg=r.sg,b=k=>k+r.s;let hw=grips?grips[s]:ben(P,'hw',s);if(P.bam){const[k,x,y,z]=P.bam;hw=k==='hong'?o.bh.clone():k==='vai'?V(0,X.neck01.y+y,z):k==='goi'?(()=>{const c=chan('L'),d=V(0,c.T.y,c.T.z).normalize(),n=V(0,d.z,-d.y);return c.K.clone().addScaledVector(d,-.085+z).addScaledVector(n,.120+y)})():V(0,y??TL[0],z??TL[1]).applyQuaternion(Q.spine01).add(X.neck01);hw.x=sg*x}if(P.bc&&s==='L'){const c=chan('L'),f=c.T.clone().sub(c.Cg);f.addScaledVector(c.Cg,-f.dot(c.Cg)).normalize();hw=c.A.clone().addScaledVector(f,P.bc===1?.062:P.bc).addScaledVector(c.Cg,-.02)}let U=ben(P,'u',s),F=ben(P,'f',s);const th=(P.tt&&ben(P,'th',s)?ben(P,'th',s).applyQuaternion(Q.spine01):ben(P,'th',s))||V(-sg,0,0),wr=ben(P,'wr',s)||0,el=ben(P,'el',s),pr=ben(P,'pr',s)||0,hd=ben(P,'hd',s);if(P.tt){if(U)U.applyQuaternion(Q.spine01);if(F)F.applyQuaternion(Q.spine01)}let pole=grips&&grips.ep?grips.ep[s]:ben(P,'ep',s)||V(0,-1,0);let co=null;if(vot){if(s==='R')co=align(r.h,r.k,vot.h,vot.k);else if(vot.L){co=align(r.h,r.k,vot.L.h,vot.L.k);if(P.lt<1&&hw){hw=hw.clone().lerp(vot.Lp,P.lt)}else hw=vot.Lp}}
   X[b('clavicle')]=X.spine01.clone().add(J0[b('clavicle')].clone().sub(J0.spine01).applyQuaternion(Cq));let Sp,E,W,QH,c;
   for(let it=0;it<(hw?6:2);it++){
    const d=(it||!hw)&&U?U.clone():V(sg*.3,-1,0),lc=d.applyQuaternion(Ci).normalize(),an=Math.acos(kep(-lc.y,-1,1))/D,si=Math.sin(Math.min(an,90)*D),e=(el??0)+Math.max(0,an-25)*.15,fw=kep(lc.z,-1,1)*si*(lc.z>0?11:14)-pr,ra=kep(lc.x*sg,-1,1);
@@ -53,7 +65,7 @@ export function giai(P,grips){
    if(hw){const g=QH?r.nam.clone().applyQuaternion(QH):(F||V(0,1,0)).clone().normalize().multiplyScalar(.09);[E,W]=ik(Sp,hw.clone().sub(g),r.la,r.lb,pole);U=E.clone().sub(Sp).normalize();F=W.clone().sub(E).normalize()}
    else{U=U.clone().normalize();F=F.clone().normalize();E=Sp.clone().addScaledVector(U,r.la);W=E.clone().addScaledVector(F,r.lb)}
    c=F.clone().addScaledVector(U,-F.dot(U));const st=c.length();if(st<.16){const pp=hw?pole.clone().negate():(ben(P,'cr',s)||V(0,0,1));pp.addScaledVector(U,-pp.dot(U)).normalize();c.normalize().multiplyScalar(st/.16).add(pp.multiplyScalar(1-st/.16))}
-   const h1=U.clone().cross(c).normalize(),N=align(r.f,r.hin,F,h1),hv=hd||F,xt=ben(P,'xt',s);if(xt!==undefined)th.copy(r.k).applyQuaternion(N).applyAxisAngle(F,sg*xt*D);QH=align(r.h,r.k,hv,th);if(co)QH=s==='R'?co:QH.slerp(co,P.lt);if(wr)QH=mul(qa(r.k.clone().applyQuaternion(QH),(r.L?-1:1)*wr*D),QH);
+   const h1=U.clone().cross(c).normalize(),N=align(r.f,r.hin,F,h1),hv=hd||F,xt=ben(P,'xt',s);if(xt!==undefined)th.copy(r.k).applyQuaternion(N).applyAxisAngle(F,sg*xt*D);QH=align(r.h,r.k,hv,th);if(!hd&&xt===undefined&&ben(P,'th',s)&&(ben(P,'g',s)??1)>.55){const nn=r.n.clone().applyQuaternion(QH),gk=r.gk.clone().applyQuaternion(QH),tp=th.clone().addScaledVector(nn,-th.dot(nn)).normalize(),de=Math.atan2(nn.dot(gk.clone().cross(tp)),gk.dot(tp));QH=mul(qa(nn,kep(de,-24*D,24*D)),QH)}if(co)QH=s==='R'?co:QH.slerp(co,P.lt);if(wr)QH=mul(qa(r.k.clone().applyQuaternion(QH),(r.L?-1:1)*wr*D),QH);
    const fd=r.f.clone().normalize(),tw=lien('tw'+s,goc_quanh(mul(inv(N),QH),fd));o.goc['xoay'+s]=tw/D*sg;{const Nt=mul(N,qa(fd,tw)),hh=r.h.clone().applyQuaternion(QH),f0=r.h.clone().applyQuaternion(Nt);o.goc['gap'+s]=Math.atan2(hh.dot(r.n.clone().applyQuaternion(Nt)),hh.dot(f0))/D;o.goc['lech'+s]=Math.atan2(hh.dot(r.k.clone().applyQuaternion(Nt)),hh.dot(f0))/D}
    Q[b('lowerarm01')]=mul(N,qa(fd,tw*.25));Q[b('lowerarm02')]=mul(N,qa(fd,tw*.72));Q[b('wrist')]=QH;
    const Qu=align(r.u,r.cr,U,c),rel=mul(inv(qc),Qu),ud=r.u.clone().normalize(),sw=vung(ud,ud.clone().applyQuaternion(rel)),tq=mul(inv(sw),rel),ta=lien('ta'+s,(a=>(a>117?a-360:a<-243?a+360:a)*sg*D)(goc_quanh(tq,ud)*sg/D));o.goc['xoayvai'+s]=ta/D*sg;
@@ -61,19 +73,18 @@ export function giai(P,grips){
   X[b('shoulder01')]=null;Tr[b('shoulder01')]=Sp.clone().sub(r.S.clone().applyQuaternion(Q[b('shoulder01')]));
   X[b('upperarm01')]=Sp;X[b('upperarm02')]=Sp.clone().add(J0[b('upperarm02')].clone().sub(r.S).applyQuaternion(Q[b('upperarm01')]));Tr[b('upperarm02')]=Sp.clone().sub(r.S.clone().applyQuaternion(Q[b('upperarm02')]));
   X[b('lowerarm01')]=E;X[b('lowerarm02')]=E.clone().add(J0[b('lowerarm02')].clone().sub(r.E).applyQuaternion(Q[b('lowerarm01')]));Tr[b('lowerarm02')]=E.clone().sub(r.E.clone().applyQuaternion(Q[b('lowerarm02')]));X[b('wrist')]=W;
-  o.S[s]=Sp;o.E[s]=E;o.W[s]=W;o.nam[s]=W.clone().add(r.nam.clone().applyQuaternion(QH));o.truc[s]=r.k.clone().applyQuaternion(QH);o.long[s]=r.n.clone().applyQuaternion(QH);o.goc['khuyu'+s]=180-U.angleTo(F)/D;o.goc['cotay'+s]=F.angleTo(r.h.clone().applyQuaternion(QH))/D;o.goc['dang'+s]=U.angleTo(V(0,-1,0).applyQuaternion(Cq))/D;
+  o.S[s]=Sp;o.E[s]=E;o.W[s]=W;o.nam[s]=W.clone().add(r.nam.clone().applyQuaternion(QH));o.truc[s]=r.gk.clone().applyQuaternion(QH);o.long[s]=r.n.clone().applyQuaternion(QH);o.goc['khuyu'+s]=180-U.angleTo(F)/D;o.goc['cotay'+s]=F.angleTo(r.h.clone().applyQuaternion(QH))/D;o.goc['dang'+s]=U.angleTo(V(0,-1,0).applyQuaternion(Cq))/D;
   // ngón tay cuộn quanh trục khớp ngón
   const g=ben(P,'g',s)??1,gt=ben(P,'gt',s)??g,cu=new Vector3().crossVectors(r.h,r.n).normalize();
-  for(let i=2;i<=5;i++){let p=b('wrist');[66,84,46].forEach((a,j)=>{const n=b(`finger${i}-${j+1}`);dat(n,p,mul(Q[p],qa(cu,(a*g+(i-3.5)*(j?0:2.5)*g)*D)));p=n})}
-  {let p=b('wrist');const tr=r.h.clone(),op=r.k.clone().multiplyScalar(r.L?-1:1);[[34,18],[8,26],[0,38]].forEach(([a,c],j)=>{const n=b(`finger1-${j+1}`);dat(n,p,mul(Q[p],qa(tr,(r.L?-1:1)*-a*gt*D),qa(cu,c*gt*D)));p=n})}
+  for(let i=2;i<=5;i++){let p=b('wrist');const[kh,...ag]=NGON[i];ag.forEach((a,j)=>{const n=b(`finger${i}-${j+1}`);let q=mul(Q[p],qa(cu,a*g*D));if(!j)q=mul(q,qa(r.n,-r.sg*kh*Math.min(1,g)*D));dat(n,p,q);p=n})}
+  {let p=b('wrist');CAI.forEach((v,j)=>{const n=b(`finger1-${j+1}`),ax=V().addScaledVector(r.h,v[0]).addScaledVector(r.n,v[1]).addScaledVector(r.k,v[2]),L=ax.length();dat(n,p,mul(Q[p],qa(ax.multiplyScalar(1/L),-r.sg*L*Math.min(1.25,gt)*D)));p=n})}
   // chân
-  const H=X.root.clone().add(r.H.clone().sub(J0.root).applyQuaternion(Qp)),ft=s==='R'&&P.tr&&!P.ftr?null:ben(P,'ft',s),kp=ben(P,'kp',s)||V(sg*.12,0,1);let K,A,T,Cg;
-  if(ft){const f2=ft.clone();f2.y-=SAN;[K,A]=ik(H,f2,r.lt,r.lc,kp);T=K.clone().sub(H).normalize();Cg=A.clone().sub(K).normalize()}else{T=ben(P,'t',s).normalize();Cg=ben(P,'s',s).normalize();K=H.clone().addScaledVector(T,r.lt);A=K.clone().addScaledVector(Cg,r.lc)}
+  const{H,K,A,T,Cg,ft,kp,fsb}=chan(s);
   let f=T.clone().sub(Cg);f.addScaledVector(T,-f.dot(T));const bl=f.length();if(bl<.14){const k2=kp.clone().addScaledVector(T,-kp.dot(T)).normalize();f.normalize().multiplyScalar(bl/.14).add(k2.multiplyScalar(1-bl/.14))}
   const Qt=align(r.t,r.fr,T,f),rt=mul(inv(Qp),Qt),td=r.t.clone().normalize(),s1=vung(td,td.clone().applyQuaternion(rt)),t1=lien('t1'+s,goc_quanh(mul(inv(s1),rt),td));
   Q[b('pelvis')]=mul(Qp,phan(s1,.26));Tr[b('pelvis')]=H.clone().sub(r.H.clone().applyQuaternion(Q[b('pelvis')]));X[b('pelvis')]=null;Q[b('upperleg01')]=mul(Qp,s1,qa(td,t1*.4));Q[b('upperleg02')]=mul(Qp,s1,qa(td,t1));X[b('upperleg01')]=H;Tr[b('upperleg02')]=H.clone().sub(r.H.clone().applyQuaternion(Q[b('upperleg02')]));X[b('upperleg02')]=null;
   let f3=T.clone().sub(Cg);f3.addScaledVector(Cg,-f3.dot(Cg));if(f3.length()<.14){const k2=kp.clone().addScaledVector(Cg,-kp.dot(Cg)).normalize();const l=f3.length();f3.normalize().multiplyScalar(l/.14).add(k2.multiplyScalar(1-l/.14))}
-  const Qc=align(r.c,r.fr,Cg,f3),fp=ben(P,'fp',s)||0,fy=ben(P,'fy',s)??8,Qf=P.fs&&!(ft&&s==='R'&&P.ftr)||ben(P,'fs',s)?mul(Qc,qx(fp)):mul(qy(P.fw||0),qy(sg*fy),qx(fp));
+  const Qc=align(r.c,r.fr,Cg,f3),fp=ben(P,'fp',s)||0,fy=ben(P,'fy',s)??8,Qf=fsb?mul(Qc,qx(fp)):mul(qy(P.fw||0),qy(sg*fy),qx(fp));
   Q[b('lowerleg01')]=Qc;Q[b('lowerleg02')]=Qc;X[b('lowerleg01')]=K;X[b('lowerleg02')]=null;Tr[b('lowerleg02')]=K.clone().sub(r.K.clone().applyQuaternion(Qc));Q[b('foot')]=Qf;X[b('foot')]=A;dat(b('toe'),b('foot'),mul(Qf,qx(-(ben(P,'to',s)||0))));
   o.H[s]=H;o.K[s]=K;o.A[s]=A;o.B[s]=X[b('toe')];o.goc['goi'+s]=180-T.angleTo(Cg)/D;o.goc['hong'+s]=T.clone().negate().angleTo(V(0,1,0).applyQuaternion(Qp))/D}
  // trọng tâm
@@ -82,7 +93,7 @@ export function giai(P,grips){
  o.tt=cm;o.at=at;return o}
 // ghi ra mảng: quaternion và tịnh tiến từng xương
 export function xuat(o,q,t){for(let i=0;i<XG.length;i++){const b=XG[i],a=o.Q[b],T=o.Tr[b]||o.X[b].clone().sub(J0[b].clone().applyQuaternion(a));q[i*4]=a.x;q[i*4+1]=a.y;q[i*4+2]=a.z;q[i*4+3]=a.w;t[i*3]=T.x;t[i*3+1]=T.y+SAN;t[i*3+2]=T.z}}
-const num=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>lerp(v,(b||a)[i],t)):typeof a==='number'?lerp(a,b??a,t):a;
+const num=(a,b,t)=>Array.isArray(a)?a.map((v,i)=>typeof v==='number'?lerp(v,(b||a)[i],t):v):typeof a==='number'?lerp(a,b??a,t):a;
 export const tron=(A,Z,t)=>{const o={};for(const k of new Set([...Object.keys(A),...Object.keys(Z)]))o[k]=num(A[k]??(typeof Z[k]==='number'?0:Z[k]),Z[k]??(typeof A[k]==='number'?0:A[k]),t);return o};
 // nội suy nhiều mốc: Hermite đơn điệu theo thời gian, từng thành phần
 function nhieumoc(K,t,vong){const n=K.length;let i=0;while(i<n-2&&t>K[i+1][0])i++;const a=K[i],b=K[i+1],h=b[0]-a[0],x=kep((t-a[0])/h,0,1),keys=new Set(K.flatMap(k=>Object.keys(k[1]))),o={};
