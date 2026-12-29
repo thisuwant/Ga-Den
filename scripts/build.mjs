@@ -16,8 +16,7 @@ let h = fs.readFileSync('www/index.html', 'utf8');
 const sub = (a, b) => { if (!(a instanceof RegExp ? a.test(h) : h.includes(a))) throw new Error('Không thấy: ' + a); h = h.replace(a, () => b); };
 sub(/<link href="https:\/\/fonts\.googleapis[^>]*>/, '');
 sub('initial-scale=1"', 'initial-scale=1,viewport-fit=cover"');
-sub('</style>', css + `header.band{padding-top:calc(env(safe-area-inset-top,0px) + 24px)}#bar{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));-webkit-text-size-adjust:100%}
-</style>`);
+fs.appendFileSync('www/app.css', css + 'body{-webkit-text-size-adjust:100%}\n');
 sub('<script src="data.js">', '<script src="native.js"></script><script src="data.js">');
 fs.writeFileSync('www/index.html', h);
 await build({entryPoints: ['src/native.js'], bundle: true, minify: true, format: 'iife', outfile: 'www/native.js'});

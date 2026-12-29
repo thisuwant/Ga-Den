@@ -43,7 +43,7 @@ Sửa file trong `web/`, rồi chạy lại `npm run sync`. Lệnh này cập nh
 ## Nguồn
 
 - Giáo án, video mẫu và ảnh cắt từ video: nhóm [Foundation](https://web.facebook.com/groups/1064467563337475) (Mai Quang Huy, KA và Tom).
-- Clip lặp: [Workout Free Videos](https://github.com/namnq/workout-free-videos), CC0.
+- Clip động tác: cắt từ video của Foundation. Ba bài bổ trợ dùng [Workout Free Videos](https://github.com/namnq/workout-free-videos), CC0.
 - Hình vẽ: [Exercise data by RepDB (repdb.co)](https://repdb.co).
 
 Nội dung chỉ để tham khảo, không thay lời khuyên y tế.

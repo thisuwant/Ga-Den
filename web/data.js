@@ -60,7 +60,7 @@ const EX = {
   v: "17LfDvsQ1ojPRp9bY6zOb8j7dYchNsmOR",
   a: ["cable-lateral-raise-start","Tay xuôi, cáp chéo trước người"],
   b: ["cable-lateral-raise-peak","Nâng tới ngang vai"],
-  s: ["Dùng vòng đeo cổ tay hoặc tay cầm chữ D. Chỉnh ròng rọc ngang cổ tay khi tay thả xuôi. Hình vẽ ròng rọc thấp hơn.","Đứng cạnh máy, tay xa máy cầm cáp, cáp đi phía trước người, lòng bàn tay úp.","Xoay nhẹ vai và hông về phía tay đang tập. Tập tay phải thì xoay sang phải.","Nâng theo vòng cung hơi chếch ra trước, tới ngang vai.","Hạ chậm ít nhất 2 giây, dừng nhẹ. Xong một bên rồi đổi, hai bên tính là 1 set."],
+  s: ["Dùng vòng đeo cổ tay hoặc tay cầm chữ D. Chỉnh ròng rọc ngang cổ tay khi tay thả xuôi.","Đứng cạnh máy, tay xa máy cầm cáp, cáp đi phía trước người, lòng bàn tay úp.","Xoay nhẹ vai và hông về phía tay đang tập. Tập tay phải thì xoay sang phải.","Nâng theo vòng cung hơi chếch ra trước, tới ngang vai.","Hạ chậm ít nhất 2 giây, dừng nhẹ. Xong một bên rồi đổi, hai bên tính là 1 set."],
   f: "Nóng ở mặt ngoài của vai, không mỏi ở cổ.",
   e: [["Nhấc bả vai và nhún cổ","Chỉ nâng cánh tay, giảm tạ"],["Đưa tay thẳng sang ngang hoặc ra sau","Chếch ra trước một chút"],["Nâng cao quá vai","Dừng ngang vai"]],
   t: "Dùng tạ nhẹ. Bên tay cầm vợt thường mỏi trước: tập bên yếu trước, bên kia làm bằng số rep đó.",
@@ -86,7 +86,7 @@ const EX = {
   v: "16lg1ZK4H6Z9bpCynKGNrX1FYs8MEi02L",
   a: ["cable-overhead-tricep-extension-start","Gập khuỷu, tay sau căng"],
   b: ["cable-overhead-tricep-extension-peak","Duỗi gần thẳng"],
-  s: ["Chỉnh ròng rọc ngang vai, gắn dây thừng. Hình vẽ ròng rọc thấp, bạn làm theo chữ và video.","Quay lưng lại máy, cúi người ra trước, hai tay cầm dây ngang đầu.","Khuỷu tay mở ra hai bên tự nhiên. Khuỷu tay và vai đứng yên, chỉ cẳng tay chạy.","Duỗi ra trước tới khi gần thẳng, không khoá cứng.","Gập lại chậm ít nhất 2 giây, dừng nhẹ khi tay sau căng."],
+  s: ["Chỉnh ròng rọc ngang vai, gắn dây thừng.","Quay lưng lại máy, cúi người ra trước, hai tay cầm dây ngang đầu.","Khuỷu tay mở ra hai bên tự nhiên. Khuỷu tay và vai đứng yên, chỉ cẳng tay chạy.","Duỗi ra trước tới khi gần thẳng, không khoá cứng.","Gập lại chậm ít nhất 2 giây, dừng nhẹ khi tay sau căng."],
   f: "Căng rõ ở mặt sau bắp tay, gần nách.",
   e: [["Cố ép khuỷu tay sát đầu","Để khuỷu tay mở ra hai bên cho thoải mái"],["Vung người lấy đà","Bước chân rộng hơn, giảm tạ"],["Bắp tay chạy theo","Giữ yên bắp tay, chỉ cẳng tay chạy"]],
   t: "Đau khuỷu tay hoặc vai thì bỏ bài này trước tiên.",
@@ -99,7 +99,7 @@ const EX = {
   v: "15YjKCY4-MLBZNyeWy-ddUc6EXz3VQ0Wy",
   a: ["lat-pulldown-start","Tay gần thẳng, chưa thả hết"],
   b: ["lat-pulldown-peak","Khi tập: chỉ tới mắt hoặc cằm"],
-  s: ["Chỉnh đệm chặn sát đùi. Nắm rộng khoảng 2 lần vai.","Hơi ngả người ra sau và giữ nguyên tư thế đó suốt set.","Kéo thanh thẳng xuống đất, không kéo về phía người.","Dừng khi thanh ở khoảng giữa mắt và cằm. Hình vẽ kéo thấp hơn, bạn không cần kéo tới ngực.","Đi lên có kiểm soát, không thả hết cỡ ở trên cùng."],
+  s: ["Chỉnh đệm chặn sát đùi. Nắm rộng khoảng 2 lần vai.","Hơi ngả người ra sau và giữ nguyên tư thế đó suốt set.","Kéo thanh thẳng xuống đất, không kéo về phía người.","Dừng khi thanh ở khoảng giữa mắt và cằm.","Đi lên có kiểm soát, không thả hết cỡ ở trên cùng."],
   f: "Hai bên lưng dưới nách làm việc, không phải bắp tay.",
   e: [["Ngả người ra sau để giật","Khoá thân người, giảm tạ"],["Kéo thanh về phía ngực","Nghĩ tới việc kéo thẳng xuống sàn"],["Rụt cổ, nhún vai lên tai","Hạ vai, giữ cổ dài"]],
   t: "Dùng dây kéo (straps) nếu tay mỏi trước lưng. Chiều bạn còn phải cầm vợt.",
@@ -112,7 +112,7 @@ const EX = {
   v: "1oti3gJL6ZL0BI3-CrpakrROLxwf2aiQN",
   a: ["close-grip-lat-pulldown-start","Tay trên cao, chưa thả hết"],
   b: ["close-grip-lat-pulldown-peak","Khi tập: chỉ tới trán hoặc mắt"],
-  s: ["Tay cầm rộng bằng vai. Trong video dùng hai tay cầm rời, lòng bàn tay hướng vào nhau.","Hơi ngả người ra sau và giữ nguyên.","Kéo thẳng xuống đất, khuỷu tay đi phía trước thân.","Dừng khi tay cầm ở khoảng giữa trán và mắt. Hình vẽ kéo thấp hơn mức cần thiết.","Đi lên chậm, không thả hết cỡ ở trên cùng."],
+  s: ["Tay cầm rộng bằng vai. Trong video dùng hai tay cầm rời, lòng bàn tay hướng vào nhau.","Hơi ngả người ra sau và giữ nguyên.","Kéo thẳng xuống đất, khuỷu tay đi phía trước thân.","Dừng khi tay cầm ở khoảng giữa trán và mắt.","Đi lên chậm, không thả hết cỡ ở trên cùng."],
   f: "Căng dài dọc hai bên sườn khi tay ở trên cao.",
   e: [["Kéo tay cầm về phía ngực","Kéo thẳng xuống đất"],["Rụt cổ, nhún vai","Hạ vai, giữ cổ dài"],["Đung đưa thân người","Giảm tạ, giữ nguyên góc ngả"]],
   t: "Đây là bài kéo thứ hai nên yếu hơn bài đầu là bình thường.",
@@ -138,10 +138,10 @@ const EX = {
   v: "1zofZRmQDxBgmCCvg7CK8Hpz5WXFKIm1F",
   a: ["chest-supported-dumbbell-shrug-start","Thả bả vai ra trước"],
   b: ["chest-supported-dumbbell-shrug-peak","Ép hai bả vai lại"],
-  s: ["Nằm sấp trên ghế dốc, đặt trong máy Smith. Nắm thanh rộng khoảng 1,5 lần vai.","Hình vẽ dùng tạ đơn. Chỉ dùng tạ đơn khi máy Smith đang bận.","Giữ tay thẳng, ép hai bả vai vào nhau.","Đi nhịp ngắn, không cần ép tối đa, rồi thả bả vai ra."],
+  s: ["Nằm sấp trên ghế dốc, đặt trong máy Smith. Nắm thanh rộng khoảng 1,5 lần vai.","Chỉ dùng tạ đơn khi máy Smith đang bận.","Giữ tay thẳng, ép hai bả vai vào nhau.","Đi nhịp ngắn, không cần ép tối đa, rồi thả bả vai ra."],
   f: "Biên độ rất ngắn, chỉ vài phân, nhưng mỏi rõ ở giữa hai bả vai.",
   e: [["Gập khuỷu tay thành động tác kéo","Khoá tay thẳng"],["Nhún vai lên tai","Ép ra sau, không đẩy lên"],["Cố ép hết cỡ nên phải giật","Đi nhịp ngắn, đều"]],
-  t: "Hai hình nhìn khá giống nhau vì động tác ngắn. Bạn nên xem video của bài này.",
+  t: "Bạn nên xem video của bài này.",
   r: "Ép bả vai trên máy kéo tựa ngực"
  },
  rev:{
@@ -177,7 +177,7 @@ const EX = {
   v: "1oQukWDGbnWNNA0wAFOp6jDu0TK2BAUuU",
   a: ["preacher-hammer-curl-start","Duỗi gần hết tay"],
   b: ["preacher-hammer-curl-peak","Cuốn lên, ngón cái hướng lên"],
-  s: ["Đệm tựa dốc từ 45° trở lên. Bắp tay nằm hết trên đệm.","Tập từng tay một, tay kia vịn vào đệm. Clip tập hai tay cùng lúc. Xong cả hai tay là 1 set.","Cầm tạ như cầm búa, ngón cái hướng lên trần.","Cuốn lên, không gập người ra trước.","Hạ chậm ít nhất 2 giây, dừng nhẹ khi tay gần thẳng."],
+  s: ["Đệm tựa dốc từ 45° trở lên. Bắp tay nằm hết trên đệm.","Tập từng tay một, tay kia vịn vào đệm. Xong cả hai tay là 1 set.","Cầm tạ như cầm búa, ngón cái hướng lên trần.","Cuốn lên, không gập người ra trước.","Hạ chậm ít nhất 2 giây, dừng nhẹ khi tay gần thẳng."],
   f: "Mỏi ở mặt ngoài bắp tay và phía trên cẳng tay.",
   e: [["Vai đổ ra trước hoặc ra sau ở rep nặng","Giữ vững vai, giảm tạ"],["Thả rơi và khoá cứng khuỷu tay ở dưới","Hạ chậm, chừa lại một chút"],["Bẻ cổ tay","Giữ cổ tay thẳng"]],
   t: "Em bỏ bài Pronated curl trong giáo án gốc để vừa giờ và để cẳng tay đỡ quá tải khi đánh tennis nhiều.",
@@ -190,7 +190,7 @@ const EX = {
   v: "1wlCAFc9UFDqbHZEcMpnIrlS1Y0zsZMS7",
   a: ["leg-press-start","Hạ xuống, gối gập sâu"],
   b: ["leg-press-peak","Đạp lên, gối chưa khoá"],
-  s: ["Chân đặt ở phần thấp nhất của bàn đạp, song song, rộng bằng hông. Hình vẽ chân đặt cao hơn.","Khó giữ thăng bằng thì mở chân rộng hơn, khoảng 1,5 lần, mũi chân hướng ra ngoài.","Lưng ép sát đệm, tay nắm tay cầm hai bên.","Hạ xuống sâu nhất có thể, dừng trước khi gót nhấc hoặc hông cuộn lên. Giữ 1 giây.","Đạp lên, chưa khoá thẳng gối. Cài chốt lại rồi mới bước ra."],
+  s: ["Chân đặt ở phần thấp nhất của bàn đạp, song song, rộng bằng hông.","Khó giữ thăng bằng thì mở chân rộng hơn, khoảng 1,5 lần, mũi chân hướng ra ngoài.","Lưng ép sát đệm, tay nắm tay cầm hai bên.","Hạ xuống sâu nhất có thể, dừng trước khi gót nhấc hoặc hông cuộn lên. Giữ 1 giây.","Đạp lên, chưa khoá thẳng gối. Cài chốt lại rồi mới bước ra."],
   f: "Đùi trước làm chính, mông làm phụ, lưng dưới không mỏi.",
   e: [["Đặt tay lên đùi để đẩy phụ","Tay luôn ở tay cầm hai bên"],["Gót nhấc khỏi bàn đạp","Hạ nông hơn, hoặc đặt chân cao hơn một chút"],["Hông cuộn khỏi đệm","Dừng sớm hơn"],["Khoá thẳng gối ở trên","Để gối hơi cong"]],
   t: "Thứ 4 dùng tạ nhẹ hơn thứ 7 khoảng 20%, vì chiều còn phải chạy trên sân.",
@@ -229,7 +229,7 @@ const EX = {
   v: "1r4odtI7LMoYdrq9XO5cDpXXj58PU5MMz",
   a: ["smith-machine-calf-raise-start","Hạ gót"],
   b: ["smith-machine-calf-raise-peak","Nhón nửa biên độ là đủ"],
-  s: ["Đặt nửa trước bàn chân lên bục, gót ở ngoài. Trong video có bục, hình không vẽ.","Đặt thanh Smith trên vai, phía sau cổ. Hình vẽ cầm tay, bạn làm theo video.","Hai bàn chân song song, mũi chân hướng thẳng, gối thẳng.","Hạ gót hết cỡ, giữ 1 giây.","Nhón lên nửa biên độ, không cần co hết cỡ, rồi hạ xuống tiếp."],
+  s: ["Đặt nửa trước bàn chân lên bục, gót ở ngoài. Trong video có bục.","Đặt thanh Smith trên vai, phía sau cổ.","Hai bàn chân song song, mũi chân hướng thẳng, gối thẳng.","Hạ gót hết cỡ, giữ 1 giây.","Nhón lên nửa biên độ, không cần co hết cỡ, rồi hạ xuống tiếp."],
   f: "Bắp chân căng dài ở dưới. Phần căng ở đáy mới là phần quan trọng.",
   e: [["Nhún nhanh như lò xo","Giữ đủ 1 giây ở đáy"],["Gập gối","Giữ chân thẳng"],["Không hạ hết gót","Dùng bục cao hơn hoặc giảm tạ"]],
   t: "Gân gót đang đau thì bỏ bài này cho tới khi hết đau.",
@@ -318,9 +318,10 @@ const MEALS={
  n:[['7h30','sang'],['10h15','ga'],['12h30','trua3'],['18h30','toi3'],['21h30','dem']]};
 // Trước trận và sau trận tennis
 const PRE=['hk','swf','sws','wl','wg','bw','er'], POST=['calfst','quad','hipf','add','glu','cross','doorway','wrist'];
-// Clip lặp minh hoạ, lấy từ github.com/namnq/workout-free-videos (CC0). Chỉ gắn khi động tác khớp giáo án
-const CLIP=["flat","inc","ohp","pec","rev","icurl","ham","ext","cur","rdl","xr","wri","lun"];
+// Clip động tác trong dong/: cắt từ video mẫu, riêng CLIPAI lấy từ github.com/namnq/workout-free-videos (CC0)
+const DONG='flat inc ohp pec lat push over wpd cpd row kel rev icurl ham lp ext cur calf abs rdl xr wri lun'.split(' '),CLIPAI=['xr','wri','lun'];
 // Set làm nóng: [phần của tạ chính, rep]. 0 = thanh không tạ
 const NONG={push:{flat:[[0,12],[.5,8],[.75,4]]},pull:{wpd:[[.5,10],[.75,5]]},light:{lp:[[.5,10],[.75,5]]},heavy:{lp:[[.4,10],[.6,6],[.8,3]]},mix:{flat:[[0,12],[.6,6]],wpd:[[.6,8]]}};
 // Mỗi bài giúp gì khi chơi tennis và các môn dùng vợt
 const GIUP={"flat":"Lực đẩy tới cho cú thuận tay và bắt vô lê.","inc":"Đẩy tay lên cao, dùng khi giao bóng.","ohp":"Sức vai khi với bóng cao. Giữ nhẹ vì giao bóng đã dùng vai nhiều.","lat":"Vai khoẻ để đưa vợt lên nhiều giờ không mỏi.","push":"Duỗi nhanh khuỷu tay ở cuối cú giao bóng.","xr":"Hãm cánh tay sau cú giao bóng, bảo vệ khớp vai. Bài đáng giá nhất cho người chơi vợt.","pal":"Giữ thân vững để lực từ chân truyền hết lên vợt.","wpd":"Kéo vợt từ trên cao xuống, tạo lực giao bóng và đập bóng.","cpd":"Kéo tay về gần thân, giúp giao bóng và trái tay.","row":"Kéo vai ra sau cho cú trái tay, cân lại phần ngực.","rev":"Hãm tay sau cú thuận tay, cân bằng vai trước.","icurl":"Giữ khuỷu tay ổn định khi bóng nặng.","wri":"Cẳng tay chịu rung tốt hơn, giảm nguy cơ đau khuỷu tay.","knee":"Bụng khoẻ giúp gập thân khi giao bóng và bứt tốc.","abs":"Gập thân mạnh khi giao bóng, đỡ mỏi lưng.","lp":"Lực đạp đất, gốc của mọi cú đánh.","cur":"Hãm người khi dừng gấp, giảm nguy cơ căng đùi sau.","ext":"Giữ gối vững khi hạ thấp người đón bóng.","calf":"Bật nhón chân trước mỗi cú đánh, chạy nhanh hơn.","lun":"Bước ngang cứu bóng rồi đạp về giữa sân.","thr":"Xoay hông tạo lực cho cú thuận và trái tay.","rdl":"Mông và đùi sau khoẻ để tăng tốc, bật nhảy."};
+window.KD=W;

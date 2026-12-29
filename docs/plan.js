@@ -34,6 +34,7 @@ function session(k,p,sp){
  s.rir=k==='light'&&r===2?'2–3 RIR: dừng khi vẫn còn làm thêm được 2–3 cái':`${r} RIR: dừng khi còn làm thêm được ${r} cái${k==='heavy'&&r===1?'. Riêng RDL giữ 2 RIR để an toàn cho lưng':''}`;
  if(k==='light')s.vi=play?'Giữ sức cho buổi '+SPORT[p.sport][0]:'Chân và bụng, tập vừa sức';
  if(k==='heavy')s.vi='Đùi, mông, bắp chân';
+ if(p.nhe){s.x.forEach(x=>{x[4]=Math.ceil(x[4]/x[1]);x[1]=1});s.cut=[];s.rir='3 RIR: dừng khi còn làm thêm được 3 cái. Tuần này để hồi sức'}
  return s;
 }
 // ---- Ăn uống. [tên, kcal, đạm cho 1 đơn vị, nhóm P/C/F, đơn vị]
@@ -61,7 +62,7 @@ function kcal(p,sp,gym){
  const b=body(p),met=SPORT[p.sport]?.[1]||0,n=sp==='h'?2:sp==='n'?0:1;
  const burn=b.bmr*p.di+3.8*p.nang*(p.dur/60)*gym/7+met*p.nang*p.sh*n;
  const v=b.mt==='tang'?burn+Math.min(300,3.8*p.nang):b.mt==='giam'?Math.max(b.bmr,burn-Math.min(500,burn*.15)):burn;
- return Math.round(v/10)*10;
+ return Math.round(Math.max(v+(p.adj||0),b.bmr)/10)*10;
 }
 function swap(p,[f,q]){const k=p.kieng||[],veg=k.includes('chay');
  if(f==='trung'&&k.includes('trung'))return['dau',q*80];
