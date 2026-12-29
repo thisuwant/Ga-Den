@@ -4,7 +4,7 @@ Kết quả nằm trong `web/`: `nguoi.js` (da, tóc, giày), `co3d.js` (66 nhó
 
 - `engine/`: bộ vẽ. `than.js` dựng người, `giai.js` giải tư thế, `do.js` dụng cụ, `canh.js` cảnh, ánh sáng, máy quay và giao diện `GA3D`.
 - `dong-tac/`: tư thế từng bài. Nhóm đẩy `dt1`, kéo `dt2`, chân, bụng, khởi động, giãn cơ `dt3`, làm nóng và giãn cơ tennis `dt5`.
-- `kiem/`: `kd1.js` đo lún sàn, lún đệm, thanh đòn xuyên người, góc khớp vượt giới hạn. `sheet.js` chụp loạt hình. `anh.js` tạo ảnh đại diện.
+- `kiem/`: `kd1.js` đo lún sàn, lún đệm, thanh đòn xuyên người, góc khớp vượt giới hạn. `muot.js` đo chỗ giật và vòng lặp hở. `sheet.js` chụp loạt hình. `anh.js` tạo ảnh đại diện.
 - `luoi/`: các bước tạo lưới bằng Python (Blender dạng thư viện, bpy 4.5). Thứ tự: xuat, k1, mh, k2, k3, cc, k4, rig, k5, dsco, m0, m2, m3, x2, a1, a2, x1, x3. Chạy trong một thư mục làm việc riêng.
 - `tennis-sau-nay/`: vợt, bóng, áo và các cú đánh tennis. Chưa đưa vào app.
 

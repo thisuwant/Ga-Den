@@ -33,6 +33,8 @@ const ben=(P,k,s)=>{const R=s==='R';if(R&&P[k+'r']!==undefined)return Array.isAr
  u,f: hướng bắp tay, cẳng tay (bên trái; bên phải soi gương hoặc ur,fr)   hw: điểm nắm cố định, ep: hướng khuỷu
  th: hướng ngón cái; hd: hướng bàn tay; wr: gập cổ tay; g: độ nắm; el: nâng vai; pr: đưa bả vai ra sau(+)
  ft: vị trí cổ chân, kp: hướng gối; hoặc t,s: hướng đùi, cẳng chân; fp: chúi mũi chân; fy: xoay mũi chân ra; fs: bàn chân theo cẳng chân; to: gập ngón chân */
+// góc xoắn đi liền mạch từ khung trước sang khung sau, không nhảy qua mốc 180°
+export const LM={bat:0,v:{}};const lien=(k,a)=>{if(!LM.bat)return a;const p=LM.v[k];if(p!==undefined)a+=2*Math.PI*Math.round((p-a)/(2*Math.PI));LM.v[k]=a;return a};
 export const SAN=.008;// đế giày
 export function giai(P,grips){
  const Q={},X={},Tr={},Qp=mul(qy(P.yaw||0),qx(P.pit||0),qy(P.lan||0),qz(P.rol||0)),at=V(...P.at);at.y-=SAN;
@@ -52,9 +54,9 @@ export function giai(P,grips){
    else{U=U.clone().normalize();F=F.clone().normalize();E=Sp.clone().addScaledVector(U,r.la);W=E.clone().addScaledVector(F,r.lb)}
    c=F.clone().addScaledVector(U,-F.dot(U));const st=c.length();if(st<.16){const pp=hw?pole.clone().negate():(ben(P,'cr',s)||V(0,0,1));pp.addScaledVector(U,-pp.dot(U)).normalize();c.normalize().multiplyScalar(st/.16).add(pp.multiplyScalar(1-st/.16))}
    const h1=U.clone().cross(c).normalize(),N=align(r.f,r.hin,F,h1),hv=hd||F,xt=ben(P,'xt',s);if(xt!==undefined)th.copy(r.k).applyQuaternion(N).applyAxisAngle(F,sg*xt*D);QH=align(r.h,r.k,hv,th);if(co)QH=s==='R'?co:QH.slerp(co,P.lt);if(wr)QH=mul(qa(r.k.clone().applyQuaternion(QH),(r.L?-1:1)*wr*D),QH);
-   const fd=r.f.clone().normalize(),tw=goc_quanh(mul(inv(N),QH),fd);o.goc['xoay'+s]=tw/D*sg;{const Nt=mul(N,qa(fd,tw)),hh=r.h.clone().applyQuaternion(QH),f0=r.h.clone().applyQuaternion(Nt);o.goc['gap'+s]=Math.atan2(hh.dot(r.n.clone().applyQuaternion(Nt)),hh.dot(f0))/D;o.goc['lech'+s]=Math.atan2(hh.dot(r.k.clone().applyQuaternion(Nt)),hh.dot(f0))/D}
+   const fd=r.f.clone().normalize(),tw=lien('tw'+s,goc_quanh(mul(inv(N),QH),fd));o.goc['xoay'+s]=tw/D*sg;{const Nt=mul(N,qa(fd,tw)),hh=r.h.clone().applyQuaternion(QH),f0=r.h.clone().applyQuaternion(Nt);o.goc['gap'+s]=Math.atan2(hh.dot(r.n.clone().applyQuaternion(Nt)),hh.dot(f0))/D;o.goc['lech'+s]=Math.atan2(hh.dot(r.k.clone().applyQuaternion(Nt)),hh.dot(f0))/D}
    Q[b('lowerarm01')]=mul(N,qa(fd,tw*.25));Q[b('lowerarm02')]=mul(N,qa(fd,tw*.72));Q[b('wrist')]=QH;
-   const Qu=align(r.u,r.cr,U,c),rel=mul(inv(qc),Qu),ud=r.u.clone().normalize(),sw=vung(ud,ud.clone().applyQuaternion(rel)),tq=mul(inv(sw),rel),ta=(a=>(a>117?a-360:a<-243?a+360:a)*sg*D)(goc_quanh(tq,ud)*sg/D);o.goc['xoayvai'+s]=ta/D*sg;
+   const Qu=align(r.u,r.cr,U,c),rel=mul(inv(qc),Qu),ud=r.u.clone().normalize(),sw=vung(ud,ud.clone().applyQuaternion(rel)),tq=mul(inv(sw),rel),ta=lien('ta'+s,(a=>(a>117?a-360:a<-243?a+360:a)*sg*D)(goc_quanh(tq,ud)*sg/D));o.goc['xoayvai'+s]=ta/D*sg;
    Q[b('shoulder01')]=mul(qc,phan(sw,.34));Q[b('upperarm01')]=mul(qc,sw,qa(ud,ta*.32));Q[b('upperarm02')]=mul(qc,sw,qa(ud,ta))}
   X[b('shoulder01')]=null;Tr[b('shoulder01')]=Sp.clone().sub(r.S.clone().applyQuaternion(Q[b('shoulder01')]));
   X[b('upperarm01')]=Sp;X[b('upperarm02')]=Sp.clone().add(J0[b('upperarm02')].clone().sub(r.S).applyQuaternion(Q[b('upperarm01')]));Tr[b('upperarm02')]=Sp.clone().sub(r.S.clone().applyQuaternion(Q[b('upperarm02')]));
@@ -68,7 +70,7 @@ export function giai(P,grips){
   const H=X.root.clone().add(r.H.clone().sub(J0.root).applyQuaternion(Qp)),ft=s==='R'&&P.tr&&!P.ftr?null:ben(P,'ft',s),kp=ben(P,'kp',s)||V(sg*.12,0,1);let K,A,T,Cg;
   if(ft){const f2=ft.clone();f2.y-=SAN;[K,A]=ik(H,f2,r.lt,r.lc,kp);T=K.clone().sub(H).normalize();Cg=A.clone().sub(K).normalize()}else{T=ben(P,'t',s).normalize();Cg=ben(P,'s',s).normalize();K=H.clone().addScaledVector(T,r.lt);A=K.clone().addScaledVector(Cg,r.lc)}
   let f=T.clone().sub(Cg);f.addScaledVector(T,-f.dot(T));const bl=f.length();if(bl<.14){const k2=kp.clone().addScaledVector(T,-kp.dot(T)).normalize();f.normalize().multiplyScalar(bl/.14).add(k2.multiplyScalar(1-bl/.14))}
-  const Qt=align(r.t,r.fr,T,f),rt=mul(inv(Qp),Qt),td=r.t.clone().normalize(),s1=vung(td,td.clone().applyQuaternion(rt)),t1=goc_quanh(mul(inv(s1),rt),td);
+  const Qt=align(r.t,r.fr,T,f),rt=mul(inv(Qp),Qt),td=r.t.clone().normalize(),s1=vung(td,td.clone().applyQuaternion(rt)),t1=lien('t1'+s,goc_quanh(mul(inv(s1),rt),td));
   Q[b('pelvis')]=mul(Qp,phan(s1,.26));Tr[b('pelvis')]=H.clone().sub(r.H.clone().applyQuaternion(Q[b('pelvis')]));X[b('pelvis')]=null;Q[b('upperleg01')]=mul(Qp,s1,qa(td,t1*.4));Q[b('upperleg02')]=mul(Qp,s1,qa(td,t1));X[b('upperleg01')]=H;Tr[b('upperleg02')]=H.clone().sub(r.H.clone().applyQuaternion(Q[b('upperleg02')]));X[b('upperleg02')]=null;
   let f3=T.clone().sub(Cg);f3.addScaledVector(Cg,-f3.dot(Cg));if(f3.length()<.14){const k2=kp.clone().addScaledVector(Cg,-kp.dot(Cg)).normalize();const l=f3.length();f3.normalize().multiplyScalar(l/.14).add(k2.multiplyScalar(1-l/.14))}
   const Qc=align(r.c,r.fr,Cg,f3),fp=ben(P,'fp',s)||0,fy=ben(P,'fy',s)??8,Qf=P.fs&&!(ft&&s==='R'&&P.ftr)||ben(P,'fs',s)?mul(Qc,qx(fp)):mul(qy(P.fw||0),qy(sg*fy),qx(fp));
@@ -90,7 +92,7 @@ function nhieumoc(K,t,vong){const n=K.length;let i=0;while(i<n-2&&t>K[i+1][0])i+
  for(const[k,q]of[['ft','fp'],['ftr','fpr']]){const A=a[1][k],Z=b[1][k];if(!A||!Z||A[1]>.106||Z[1]>.106)continue;const d=Math.hypot(Z[0]-A[0],Z[2]-A[2]);if(d<.05)continue;const e=kep((x-.12)/.76,0,1),s=e*e*(3-2*e),n=Math.sin(Math.PI*e);o[k]=[lerp(A[0],Z[0],s),lerp(A[1],Z[1],s)+Math.min(.09,.025+d*.16)*n*n,lerp(A[2],Z[2],s)];o[q]=(o[q]||0)+(1-e)*26*n}
  return o}
 // mốc nào thiếu thông số thì lấy giá trị của mốc gần nhất có khai báo
-const dien=K=>{for(const k of new Set(K.flatMap(m=>Object.keys(m[1])))){let i=K.findIndex(m=>m[1][k]!==undefined),v=K[i][1][k];for(const m of K){if(m[1][k]===undefined)m[1]={...m[1],[k]:v};else v=m[1][k]}}
+const dien=K=>{for(const k of new Set(K.flatMap(m=>Object.keys(m[1])))){let i=K.findIndex(m=>m[1][k]!==undefined),v=K[i][1][k];if(i>0&&/^(fpr?|tor?|sp|sb|nk|ny|tw|yaw|rol|pit|lan|pr|wr)$/.test(k))v=0;for(const m of K){if(m[1][k]===undefined)m[1]={...m[1],[k]:v};else v=m[1][k]}}
  if(K[0][1].vq){let p=null;K=K.map(([t,k])=>{let q=k.vq;if(p&&q[0]*p[0]+q[1]*p[1]+q[2]*p[2]+q[3]*p[3]<0)q=q.map(v=>-v);p=q;return[t,{...k,vq:q}]})}return K};
 // chuỗi tư thế mốc của một động tác (đã cộng dồn)
 export const mocs=(X,g)=>{let c=g;return dien(X.khoa.map(([x,k],i)=>{c=k?lap(c,k):{...g};const kq=X.kq&&X.kq[i],m={...c,...(kq||{})};if(m.vt&&!m.vq)m.vq=vq_(c);delete m.vt;delete m.vm;delete m.pm;delete m.uf;return[x,m]}))};
