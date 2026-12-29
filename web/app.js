@@ -28,7 +28,7 @@ function cleanP(p) {
   for (const k in S) { if (!S[k].includes(p[k])) return null; o[k] = p[k] }
   if (!Array.isArray(p.t) || p.t.length !== 7 || p.t.some(x => !PLAY.includes(x))) return null;
   o.t = [...p.t]; o.dau = (p.dau || []).filter(x => AVOID[x]); o.kieng = (p.kieng || []).filter(x => ['bo', 'sua', 'trung', 'hat', 'chay'].includes(x));
-  o.tb = Array.isArray(p.tb) ? p.tb.filter(x => EQN[x] && x !== 'khong') : ['may', 'cap', 'don', 'thanh', 'xa'];
+  o.tran = p.tran == null ? 2500 : [2200, 2500, 2800, 3200].includes(+p.tran) ? +p.tran : 0; o.tb = Array.isArray(p.tb) ? p.tb.filter(x => EQN[x] && x !== 'khong') : ['may', 'cap', 'don', 'thanh', 'xa'];
   if (/^\d{4}-\d\d-\d\d$/.test(p.adjD)) o.adjD = p.adjD;
   return o;
 }
@@ -44,7 +44,8 @@ let DAYS, cur, page = 0, S;
 const plan = id => { DAYS = schedule(play(), +me().g); cur = DAYS.find(d => d[0] === (id || cur?.[0])) || DAYS[(d0.getDay() + 6) % 7]; S = cur[2] ? fit(session(cur[2], me(), cur[3])) : null };
 // Đổi bài: hôm nay (lưu trong done) thắng lựa chọn lâu dài (DOI). x[5] là bài gốc
 let DOI = Object.fromEntries(Object.entries(get('gym60-doi', {})).filter(([b, v]) => THAY[b]?.some(i => 'a_' + i === v)));
-const has = c => { const t = P?.tb; return !t || EQ[c] === 'khong' || t.includes(EQ[c]) }, DOIKHIDAU = { lung: ['rdl', 'knee', 'abs'], goi: ['lun'] };
+let KO = get('gym60-khong', []); KO = Array.isArray(KO) ? KO.filter(c => EX[c]) : [];
+const has = c => { const t = P?.tb; if (KO.includes(c)) return false; return !t || EQ[c] === 'khong' || t.includes(EQ[c]) }, DOIKHIDAU = { lung: ['rdl', 'knee', 'abs'], goi: ['lun'] };
 const safe = c => !(P?.dau || []).some(d => DOIKHIDAU[d]?.includes(c)) && !(P?.dau || []).some(d => (ALTS[c.slice(2)]?.[4] || '').split(' ').includes(d));
 const alts = b => (THAY[b] || []).map(i => 'a_' + i).filter(c => has(c) && safe(c));
 function fit(s) {
@@ -161,7 +162,7 @@ $('cong').onclick = () => { const l = Math.max(0, end - Date.now()) + 15000; end
 function eat() {
   const m = menu(me(), cur[3], DAYS.filter(d => d[2]).length, !!cur[2]);
   $('mh').textContent = 'Thực đơn ' + (isToday() ? 'hôm nay' : cur[1].toLowerCase()) + (P ? '' : ' (mẫu)'); $('k1').textContent = vn(m.K) + ' kcal'; $('k3').textContent = m.D + 'g'; $('k4').textContent = m.T + 'g'; $('k5').textContent = m.B + 'g';
-  $('gao').textContent = `Cơm cả ngày: ${m.com}g cơm chín, nấu từ khoảng ${Math.round(m.com / 25) * 10}g gạo.${m.A ? ` Trong ${m.D}g đạm có ${m.A}g từ thịt, trứng, sữa.` : ''} Thịt cân lúc đã chín. Ăn quán thì rau xào thường nhiều dầu hơn, nên chọn rau luộc.`;
+  $('gao').textContent = `Cơm cả ngày: ${m.com}g cơm chín, tức khoảng ${so(Math.round(m.com / 75) / 2)} chén, nấu từ ${Math.round(m.com / 25) * 10}g gạo.${m.A ? ` Trong ${m.D}g đạm có ${m.A}g từ thịt, trứng, sữa.` : ''} Thịt cân lúc đã chín. Ăn quán thì rau xào thường nhiều dầu hơn, nên chọn rau luộc.`;
   $('meals').innerHTML = m.rows.map(r => `<div class="meal"><b>${r.gio}</b><div><b>${r.ten}</b><br>${r.it.join(', ')}<small>${r.note}</small></div><div class="k">${r.k} kcal<small>${r.d}g đạm</small></div></div>`).join('');
 }
 
@@ -197,12 +198,12 @@ function diary() {
 }
 
 // ---- Hồ sơ
-const IDS = ['ten', 'gt', 'tuoi', 'cao', 'nang', 'mt', 'di', 'kn', 'g', 'dur', 'gio', 'sport', 'sh', 'cd'];
+const IDS = ['ten', 'gt', 'tuoi', 'cao', 'nang', 'mt', 'di', 'kn', 'g', 'dur', 'gio', 'sport', 'sh', 'cd', 'tran'];
 function fill() { if (!P) return; IDS.forEach(i => $(i).value = P[i]); P.t.forEach((v, i) => $('sp' + i).value = v); for (const g of ['dau', 'kieng', 'tb']) all('[id^=' + g + '-]').forEach(c => c.checked = P[g].includes(c.value)); $('benh').checked = P.benh }
 function result() {
   $('kq').hidden = !P; $('chao').textContent = P?.ten ? 'Chào ' + P.ten : 'Giáo án gym 60 phút'; if (!P) return;
   const b = body(P), n = DAYS.filter(d => d[2]).length, ty = [...new Set(DAYS.map(d => d[3]))].filter((t, i, a) => !(t === 's' && a.includes('c'))), L = { c: 'ngày chơi ' + sport(), s: 'ngày chơi ' + sport(), h: 'ngày chơi hai buổi', n: 'ngày không chơi' };
-  $('kq').innerHTML = `<h2>Giáo án của ${P.ten ? esc(P.ten) : 'bạn'}</h2><div class="sum">${ty.map(t => `<div><b>${vn(kcal(P, t, n))}</b>kcal, ${L[t]}</div>`).join('')}<div><b>${Math.round(b.ref * 1.6)}–${Math.round(b.ref * 2.6)}g</b>đạm mỗi ngày</div><div><b>${n} buổi</b>gym tuần này</div></div><p>Mục tiêu: ${{ tang: 'tăng cơ, tăng 0,15–0,35 kg/tuần', giu: 'giữ cân', giam: 'giảm mỡ, giảm 0,3–0,6 kg/tuần' }[b.mt]}.${P.adj ? ` Đã chỉnh ${P.adj > 0 ? '+' : '−'}${Math.abs(P.adj)} kcal theo cân nặng.` : ''}</p>${b.w.length ? `<ul>${b.w.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
+  $('kq').innerHTML = `<h2>Giáo án của ${P.ten ? esc(P.ten) : 'bạn'}</h2><div class="sum">${ty.map(t => `<div><b>${vn(kcal(P, t, n))}</b>kcal, ${L[t]}</div>`).join('')}<div><b>${Math.round(b.ref * 1.6)}–${Math.round(b.ref * 2.2)}g</b>đạm mỗi ngày</div><div><b>${n} buổi</b>gym tuần này</div></div><p>Mục tiêu: ${{ tang: 'tăng cơ, tăng 0,15–0,35 kg/tuần', giu: 'giữ cân', giam: 'giảm mỡ, giảm 0,3–0,6 kg/tuần' }[b.mt]}.${P.adj ? ` Đã chỉnh ${P.adj > 0 ? '+' : '−'}${Math.abs(P.adj)} kcal theo cân nặng.` : ''}</p>${b.w.length ? `<ul>${b.w.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}`;
 }
 $('fm').onsubmit = e => {
   e.preventDefault(); const p = {}; IDS.forEach(i => p[i] = $(i).value.trim()); p.t = DN.map((_, i) => $('sp' + i).value);
@@ -214,14 +215,14 @@ $('fm').onsubmit = e => {
 $('xoa').onclick = () => { P = null; delete W.t; put('gym60-hoso', null); put(wkey, W); $('fm').reset(); $('hsm').textContent = 'Đã xoá hồ sơ. Nhật ký tạ vẫn giữ.'; plan(); draw() };
 
 // ---- Sao lưu
-const pack = () => JSON.stringify({ v: 2, tap: LOG, can: KG, diem: DI, ghichu: NOTE, hoso: P, doi: DOI });
+const pack = () => JSON.stringify({ v: 2, tap: LOG, can: KG, diem: DI, ghichu: NOTE, hoso: P, doi: DOI, khong: KO });
 $('chep').onclick = async () => { const t = pack(); try { await navigator.clipboard.writeText(t); $('nkm').textContent = 'Đã sao chép. Dán vào ghi chú để giữ.' } catch { $('kp').hidden = false; $('dan').value = t; $('dan').select(); $('nkm').textContent = 'Giữ vào ô trên và chọn Sao chép.' } };
 $('moi').onclick = () => { $('kp').hidden = !$('kp').hidden; $('moi').setAttribute('aria-expanded', !$('kp').hidden) };
 $('nap').onclick = () => {
   let o; try { o = JSON.parse($('dan').value) } catch {} const v2 = o?.v === 2, L = cleanL(v2 ? o.tap : o), h = v2 ? cleanP(o.hoso) : null, k = v2 ? cleanD(o.can, 30, 250) : {}, d = v2 ? cleanD(o.diem, 1, 5) : {}, g = v2 ? cleanN(o.ghichu) : {};
   if (!h && ![L, k, d, g].some(x => Object.keys(x).length)) { $('nkm').textContent = 'Bản dán không đúng. Dữ liệu hiện tại vẫn giữ nguyên.'; return }
   for (const c in L) LOG[c] = cleanL({ [c]: [...(LOG[c] || []).filter(x => !L[c].some(y => y.d === x.d)), ...L[c]] })[c];
-  KG = { ...KG, ...k }; DI = { ...DI, ...d }; NOTE = { ...NOTE, ...g }; if (h) P = h;
+  KG = { ...KG, ...k }; DI = { ...DI, ...d }; NOTE = { ...NOTE, ...g }; if (h) P = h; if (v2 && Array.isArray(o.khong)) { KO = o.khong.filter(c => EX[c]); put('gym60-khong', KO) }
   put(LK, LOG); put('gym60-cannang', KG); put('gym60-diem', DI); put('gym60-ghichu', NOTE); put('gym60-hoso', P); $('dan').value = ''; $('nkm').textContent = 'Đã khôi phục.'; fill(); plan(); draw();
 };
 
@@ -231,12 +232,14 @@ let goc = '';
 function chon(b) {
   goc = b; const nay = S.x.find(x => x[5] === b)?.[0], ban = new Set(S.x.map(x => x[0])), L = [b, ...alts(b)].filter(c => c === nay || !ban.has(c)); $('luon').checked = false; $('dn').textContent = 'Thay cho ' + EX[b].n + '. Mức tạ từng bài được nhớ riêng.';
   $('dl').innerHTML = L.map(c => `<li><button data-chon="${c}">${im(EX[c].b[0], '')}<div><b>${EX[c].n}</b><span>${EQN[EQ[c]]}${last(c) ? '. Lần trước ' + one(last(c).s.find(y => y[1])) : ''}</span></div><i class="tick ${c === nay ? 'on' : ''}">${c === nay ? IC.tick : ''}</i></button></li>`).join('');
-  $('doi').showModal();
+  $('kobai').textContent = 'Phòng tập không có: ' + EX[nay].n; $('doi').showModal();
 }
+$('kobai').onclick = () => { const c = S.x.find(x => x[5] === goc)[0]; if (!alts(goc).some(a => a !== c && !S.x.some(x => x[0] === a))) { $('dn').textContent = 'Không còn bài nào khác để thay. Đóng lại và bỏ qua bài này.'; return } KO.push(c); put('gym60-khong', KO); delete done['doi-' + cur[0] + '-' + goc]; put(key, done); if (DOI[goc] === c) { delete DOI[goc]; put('gym60-doi', DOI) } $('doi').close(); plan(); draw() };
+function kolist() { $('ko').innerHTML = KO.length ? '<h2>Phòng tập không có</h2><p class="note">App không xếp các bài này nữa.</p><div class="row2">' + KO.map(c => `<button class="act" data-co="${c}">${EX[c].n}: có lại rồi</button>`).join('') + '</div>' : '' }
 $('dx').onclick = () => $('doi').close();
 
 const VIEWS = ['nay', 'tennis', 'an', 'nhatky', 'hoso'];
-function draw() { home(); eat(); diary(); weigh(); result(); $('vaosan').hidden = !SPORT[me().sport][2]; if (!$('tap').hidden) tap(true) }
+function draw() { kolist(); home(); eat(); diary(); weigh(); result(); $('vaosan').hidden = !SPORT[me().sport][2]; if (!$('tap').hidden) tap(true) }
 function route() {
   let h = location.hash.slice(1); if (h === 'tang' || h === 'dau') h = 'hoso';
   const day = DAYS.find(d => d[0] === h); if (day) { plan(h); draw(); h = 'nay' }
@@ -253,6 +256,7 @@ $('dong').onclick = leave; $('truoc').onclick = () => { page--; tap() }; $('sau'
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.mo) chon(d.mo);
+  else if (d.co) { KO = KO.filter(c => c !== d.co); put('gym60-khong', KO); plan(); draw() }
   else if (d.chon) { done['doi-' + cur[0] + '-' + goc] = d.chon; put(key, done); if ($('luon').checked) { d.chon === goc ? delete DOI[goc] : DOI[goc] = d.chon; put('gym60-doi', DOI) } $('doi').close(); plan(); tap(); home() }
   else if (d.sau) { const k = 'sau-' + cur[0]; done[k] = [...(done[k] || []).filter(x => x !== d.sau), d.sau]; put(key, done); plan(); tap(); home() }
   else if (d.d) location.hash = d.d; else if (d.tap) enter(+d.tap);
