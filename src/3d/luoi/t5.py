@@ -6,7 +6,7 @@ M,D1,D2,W=F['M'].copy(),F['D1'],F['D2'],F['W'];SX,SY,AO=[F[k].astype(np.float32)
 k=W[yy,xx];yy,xx,Pt=yy[k],xx[k],Pt[k];px,py,pz=Pt.T;m=M[yy,xx].astype(int);d1=D1[yy,xx].astype(int);d2=D2[yy,xx].astype(int);n=len(m);print('điểm',n,round(time.time()-t0,1))
 H=.0025;lo=Pt.min(0)-.03;G=np.floor((Pt-lo)/H).astype(np.int32);dim=G.max(0)+14;print('lưới',dim)
 from rig import BN
-w1=pickle.load(open(D+'k5.pkl','rb'))['W1'];ct=np.array([b.startswith(('lowerarm','wrist','finger','upperarm02')) for b in BN]);wt_=(w1[:,ct].sum(1)[P['TT'][t]]*w).sum(1);tayp=(wt_[k]>.5)&(py<1.33);del w1
+w1=pickle.load(open(D+'k5.pkl','rb'))['W1'];ct=np.array([b.startswith(('lowerarm','wrist','finger','upperarm02')) for b in BN]);wt_=(w1[:,ct].sum(1)[P['TT'][t]]*w).sum(1);tayp=(wt_[k]>.5)&(py<1.33);w1_=w1[:,np.array([b.startswith(('upperarm','lowerarm','wrist','finger')) for b in BN])].sum(1);del w1
 def loc(q,sig,le=.02):
     a=loc1(q&~tayp,sig,le,~tayp);b=loc1(q&tayp,sig,le,tayp);return np.r_[a[0],b[0]],np.r_[a[1],b[1]]
 def loc1(q,sig,le,ph):
@@ -25,7 +25,10 @@ u=(kh-co_)/np.linalg.norm(kh-co_);s=((Pt-co_)@u);gan=np.linalg.norm(Pt-co_-s[:,N
 q=gan&(s<.062)&(s>-.05)&np.isin(m,[ix(k) for k in('gap_co_tay','duoi_co_tay','canh_tay_quay','sap_tay')]);print('cổ tay bỏ',q.sum());m[q]=255
 for d in(d1,d2):d[gan&(s<.062)&(s>-.05)]=255
 cotay=(gan&(s<.050)&(s>-.06)).astype(np.float32)
-q=(m==ix('xo'))&(px>.158)&(py>1.22);m[q]=255;print('xô lẫn sang tay',q.sum())
+wu_=(w1_[P['TT'][t]]*w).sum(1)[k];q=(m==ix('xo'))&(wu_>.5);o_=np.nonzero((wu_>.5)&(m!=ix('xo'))&(m<255)&(py>1.15))[0][::2]
+from scipy.spatial import cKDTree
+m[np.nonzero(q)[0]]=m[o_[cKDTree(Pt[o_]).query(Pt[q])[1]]];print('xô lẫn sang tay',q.sum())
+q=(px<.026)&(pz<0)&(py>1.28)&(py<1.475)&np.isin(m,[ix('co_gay'),ix('dung_song'),ix('tram'),ix('nang_vai')]);m[q]=255;print('vệt dọc gáy',q.sum())
 # hông trước: cơ căng mạc đùi từ gai chậu xuống một phần ba trên của đùi, cơ may từ gai chậu chéo vào trong, mông bé không lộ ra ngoài
 ph=np.degrees(np.arctan2(px-.095,pz+.005));q=np.isin(m,[ix('ngang_bung'),ix('cheo_trong')]);m[q]=ix('cheo_ngoai')
 yt=np.clip((.985-py)/.185,0,1);tr_=26+yt*30;sa_=70+yt*24;vg=(py>.80)&(py<1.0)&(px>.085)&(pz>-.07)&~tayp;trong_=vg&(ph>tr_)&(ph<sa_)&(py>.80+.030*np.abs((ph-tr_)/(sa_-tr_)*2-1)**2)&(py<.992-.0006*np.abs(ph-50))
