@@ -23,7 +23,8 @@ final class P: XCTestCase {
     sf.terminate(); sf.launch(); for _ in 0..<3 { XCUIDevice.shared.system.open(URL(string: "http://localhost:8123/dat.html")!); if tim(sf, "DAT XONG", cho: 25) != nil { break } }
     for _ in 0..<3 { if !bam(sf, "xmark.circle.fill|^(close|đóng)\\|", cho: 3) { break }; sleep(1) }
     anh("mo"); bam(sf, "^dán số vừa lấy\\|", cho: 6); sleep(2); anh("bong")
-    if let o = tim(sf, "^(dán|paste)\\|", cho: 6) { print("DA BONG", o.f); nen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: o.f.midX, dy: o.f.midY)).tap() }; sleep(5); anh("sau")
+    // bong bóng Dán do lớp bảo vệ của iPhone vẽ, hỏi cây giao diện thì treo: bấm thẳng theo vị trí đã đo (iOS 26 nằm dưới nút, iOS 18 nằm trên nút)
+    let moi = ProcessInfo.processInfo.operatingSystemVersion.majorVersion >= 26; nen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: moi ? 297 : 293, dy: moi ? 266 : 169)).tap(); print("DA BAM BONG"); sleep(5); anh("sau")
     bam(sf, "^lưu vào nhật ký\\|", cho: 6); sleep(3); anh("luu")
   }
 }
