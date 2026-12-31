@@ -6,8 +6,11 @@ on:
 permissions: { contents: read }
 jobs:
   nut:
-    runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { may: [macos-26, macos-15] } }
+    name: nut-${{ matrix.may }}
+    runs-on: ${{ matrix.may }}
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+      - run: swiftc -O thu/hotro.swift -o ht 2>&1 | grep -E "error" | head; ./ht || true
       - run: bash thu/nut.sh
