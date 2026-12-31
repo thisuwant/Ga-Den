@@ -1,5 +1,8 @@
 # Kiểm app trong Safari thật trên iPhone giả lập (WebDriver). Chạy bằng .github/workflows/safari.yml: python3 kiem-safari.py UDID địa-chỉ
 import json,time,base64,urllib.request,subprocess,sys,os
+_p=print
+def print(*a,**k):
+    _p(*a,**k);k.pop('flush',None);os.makedirs('ra',exist_ok=True);_p(*a,file=open('ra/kq.txt','a'))
 P='http://localhost:5555';U=sys.argv[2];os.makedirs('ra',exist_ok=True);S=None;t0=time.time()
 def g(m,p,b=None,cho=60):
     r=urllib.request.Request(P+p,method=m,data=None if b is None else json.dumps(b).encode(),headers={'content-type':'application/json'})
@@ -35,7 +38,7 @@ dem="window.KH=0;window.T0=performance.now();const f=()=>{KH++;window.KK=request
 js(dem);time.sleep(3);print('khung/giây thân đặc',js("return Math.round(KH/((performance.now()-T0)/1000))"),flush=True)
 def bam(css):
     e=g('POST',f'/session/{S}/element',{'using':'css selector','value':css});e=list(e.values())[0];g('POST',f'/session/{S}/element/{e}/click',{})
-bam('#xem [data-xg]');s=cho("document.querySelector('#xem [data-xg]').getAttribute('aria-pressed')==='true'",30);ok('bật xương',s is not None,f'{s} giây');time.sleep(3);anh('2-xuong')
+js("document.querySelector('#xem [data-xg]').click()");s=cho("document.querySelector('#xem [data-xg]').getAttribute('aria-pressed')==='true'",30);ok('bật xương',s is not None,f'{s} giây');time.sleep(3);anh('2-xuong')
 js(dem);time.sleep(3);print('khung/giây xương',js("return Math.round(KH/((performance.now()-T0)/1000))"),flush=True)
 r=js("const a=document.querySelector('.m3.co').api,k=document.querySelector('#xem .khung'),S=new Set();for(let i=2;i<18;i++)for(let j=3;j<18;j++){const m=a.chon(k.clientWidth*j/20,k.clientHeight*i/20);if(m)S.add(m[0]+':'+a.vai(m[0],m[1]))}return [...S]");ok('chạm vào cơ ra tên',len(r)>5 and any('chinh' in x for x in r),r)
 js("document.querySelector('#xem [data-vt=doi]').click()");time.sleep(1.5);anh('3-doi');js("document.querySelector('#xem [data-vt=doi]').click()")
@@ -45,8 +48,9 @@ bam('#xem .loa');L=[]
 for i in range(9): time.sleep(2);L.append(js("return document.querySelector('#xem .phude').textContent.slice(0,40)"))
 anh('4-nghe');print('chữ chạy',L,flush=True);print('sự kiện',js('return SU'),flush=True);ok('chữ có chạy',len(set(L))>=2);bam('#xem .loa')
 js("document.querySelector('#xx').click()");time.sleep(.6)
-for k,n in (('a_bodyweight-squat','5-squat'),('flat','6-day-nguc'),('rdl','7-rdl')):
+for k,n in (('a_bodyweight-squat','5-squat'),('a_cable-rotation','6-xoay'),('a_single-leg-rdl','7-rdl1'),('a_step-up','7b-buc')):
     js(mo,k);cho("document.querySelector('#xem .chu [data-vt]')",40);time.sleep(3.2);anh(n);js("document.querySelector('#xx').click()");time.sleep(.5)
 js("const n=document.createElement('button');n.dataset.tv='7';document.body.append(n);n.click();n.remove()");time.sleep(1.2);anh('8-thu-vien');ok('mở thư viện không bật bàn phím',js("return document.activeElement.tagName")!='INPUT',js("return document.activeElement.id"))
 L=js('return window.LOI');ok('không lỗi trang',not [x for x in L if 'KHR_parallel' not in x],L[:6])
 g('DELETE',f'/session/{S}')
+sys.exit(1 if HONG else 0)
