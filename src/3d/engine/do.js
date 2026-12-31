@@ -2,7 +2,7 @@
 import {Group,Mesh,MeshStandardMaterial,MeshPhysicalMaterial,MeshBasicMaterial,CylinderGeometry,SphereGeometry,LatheGeometry,ExtrudeGeometry,Shape,Vector2,Vector3,Quaternion,Matrix4,TubeGeometry,CatmullRomCurve3,CanvasTexture,SRGBColorSpace,DoubleSide,TorusGeometry,CapsuleGeometry,Euler,BoxGeometry,LineCurve3,PlaneGeometry} from 'three';
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import {V,D,qx,qy,qz,kep,lerp,TL} from './giai.js';
-const Y=V(0,1,0),t1=V(),t2=V(),t3=V(),tq=new Quaternion(),tm=new Matrix4(),v3=a=>a.isVector3?a:V(...a);
+const Y=V(0,1,0),t1=V(),t2=V(),t3=V(),tq=new Quaternion(),tm=new Matrix4(),XIEN=new Matrix4(),v3=a=>a.isVector3?a:V(...a);
 let M;export const vl=()=>M||(M={
  khung:new MeshStandardMaterial({color:'#4d6078',roughness:.48,metalness:.12}),
  xam:new MeshStandardMaterial({color:'#6d7f92',roughness:.45,metalness:.3}),
@@ -94,7 +94,9 @@ export const DC={
     vong.position.copy(b);c(b,tiep(p,b,nx,f));const L=b.distanceTo(p);tt&&tt.forEach(d=>d.ta&&d.ta(L))}}},
  // cáp tới từng tay (tay nắm chữ D), cheo: bắt chéo
  captay(o){const g=G(),m=vl(),L=[];for(const s of o.mot?[o.mot]:['L','R']){const p=v3(o.p).clone();if(s==='R'&&!o.mot)p.x*=-1;if(o.cheo&&!o.mot)p.x*=-1;const c=ongd(g,o.day?.0065:.0035,o.day?m.day:m.cap,10),nr=o.rx?V(0,0,1):V(1,0,0);if(!o.day)rong(g,p,nr);else{const k=bo(new Mesh(new TorusGeometry(.034,.0065,10,26),m.day));k.rotation.x=Math.PI/2;k.position.copy(p);g.add(k)}const x=G();if(!o.co){const h=bo(new Mesh(new CylinderGeometry(.0165,.0165,.115,18),m.den));h.rotation.z=Math.PI/2;x.add(h);const w=bo(new Mesh(new TubeGeometry(new CatmullRomCurve3([V(-.062,0,0),V(-.054,.07,0),V(0,.125,0),V(.054,.07,0),V(.062,0,0)]),30,.0038,8),o.day?m.day:m.thep));x.add(w)}else{const h=bo(new Mesh(new TorusGeometry(.036,.012,10,28),m.den));h.rotation.y=Math.PI/2;x.add(h)}g.add(x);L.push([s,p,c,x,nr])}
-  const a=V(),e=V(),f=V();return{nhom:g,cap(o2,tt){let d=0;for(const[s,p,c,x,nr]of L){a.copy(o.co?o2.W[s]:o2.nam[s]);e.copy(p).sub(a).normalize();if(o.co)huong(x,a,t1.copy(o2.W[s]).sub(o2.E[s]).clone(),e.clone());else huong(x,a,o2.truc[s],e.clone());if(!o.co){f.set(0,1,0).applyQuaternion(x.quaternion);a.addScaledVector(f,.122)}else a.addScaledVector(e,.04);c(a,o.day?p:tiep(p,a,nr,f));d+=a.distanceTo(p)}tt&&tt.forEach(q=>q.ta&&q.ta(d/L.length))}}},
+  const a=V(),e=V(),f=V();return{nhom:g,cap(o2,tt){let d=0;for(const[s,p,c,x,nr]of L){a.copy(o.co?o2.W[s]:o2.nam[s]);e.copy(p).sub(a).normalize();if(!o.co){// dây chạy gần song song với cẳng tay thì vòng tay nắm lệch ra ngoài, không chui vào cẳng tay
+   const u=f.copy(o2.E[s]).sub(o2.W[s]).normalize(),k=e.dot(u);if(k>.76){const q=t1.copy(e).addScaledVector(u,-k);if(q.lengthSq()<4e-4)q.set(s==='L'?1:-1,0,0).addScaledVector(u,-u.x*(s==='L'?1:-1));q.normalize();e.copy(u).multiplyScalar(.76).addScaledVector(q,.65).normalize()}}if(o.co)huong(x,a,t1.copy(o2.W[s]).sub(o2.E[s]).clone(),e.clone());else huong(x,a,o2.truc[s],e.clone());if(!o.co){f.set(0,1,0).applyQuaternion(x.quaternion);const tx=t1.set(1,0,0).applyQuaternion(x.quaternion),sh=kep(e.dot(tx)/Math.max(.25,e.dot(f)),-.95,.95);// cáp kéo chếch thì đỉnh quai lệch về phía cáp, hai đầu tay nắm đứng yên
+   x.matrixAutoUpdate=false;x.updateMatrix();x.matrix.multiply(XIEN.set(1,sh,0,0,0,1,0,0,0,0,1,0,0,0,0,1));x.matrixWorldNeedsUpdate=true;a.addScaledVector(f,.122).addScaledVector(tx,.122*sh)}else a.addScaledVector(e,.04);c(a,o.day?p:tiep(p,a,nr,f));d+=a.distanceTo(p)}tt&&tt.forEach(q=>q.ta&&q.ta(d/L.length))}}},
  // ---------- tạ
  don(o){const g=G(),T={};for(const s of o.mot?[o.mot]:['L','R'])g.add(T[s]=tadon(o.kg??1));return{nhom:g,cap(p){for(const s in T)huong(T[s],p.nam[s],p.truc[s],t2.copy(p.long[s]))}}},
  thanh(o){const g=G(),b=thanhdon(o);g.add(b);const a=V();return{nhom:g,cap(p){a.copy(p.nam.L).add(p.nam.R).multiplyScalar(.5);b.position.set(0,a.y+(o.o?o.o[1]:0),a.z+(o.o?o.o[2]:0));if(o.dan&&p.dan)p.dan(b)}}},

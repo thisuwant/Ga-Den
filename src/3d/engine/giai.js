@@ -114,7 +114,7 @@ export function khung(X,t,bt){do_nghi();const g=bt?{...X.p,...(bt.p||{})}:X.p;le
  else{const A={...g,...X.a,...(bt?.a||{})},Z={...g,...X.a,...X.b,...(bt?.b||{})};P=tron(A,Z,t);
   if(X.giua){// lồi/lõm giữa đường đi
    const k=4*t*(1-t);for(const n in X.giua){const v=X.giua[n];P[n]=Array.isArray(v)?P[n].map((x,i)=>x+v[i]*k):(P[n]||0)+v*k}}
-  if(X.thang){const a=giai(A),z=giai(Z);gr={L:a.nam.L.lerp(z.nam.L,t),R:a.nam.R.lerp(z.nam.R,t),ep:{}};if(X.cong){const k=4*t*(1-t);for(const s of['L','R']){gr[s].x+=X.cong[0]*k*(s==='L'?1:-1);gr[s].y+=X.cong[1]*k;gr[s].z+=X.cong[2]*k}}for(const s of['L','R']){const p=o=>{const d=o.W[s].clone().sub(o.S[s]).normalize(),e=o.E[s].clone().sub(o.S[s]);return e.addScaledVector(d,-e.dot(d)).normalize()};gr.ep[s]=p(a).lerp(p(z),t).normalize();gr[s].y+=0}}}
+  if(X.thang){const a=giai(A),z=giai(Z);gr={L:a.nam.L.lerp(z.nam.L,t),R:a.nam.R.lerp(z.nam.R,t),ep:{}};const cg=(bt&&bt.cong)||X.cong;if(cg){const k=4*t*(1-t);for(const s of['L','R']){gr[s].x+=cg[0]*k*(s==='L'?1:-1);gr[s].y+=cg[1]*k;gr[s].z+=cg[2]*k}}for(const s of['L','R']){const p=o=>{const d=o.W[s].clone().sub(o.S[s]).normalize(),e=o.E[s].clone().sub(o.S[s]);return e.addScaledVector(d,-e.dot(d)).normalize()};gr.ep[s]=p(a).lerp(p(z),t).normalize();gr[s].y+=0}}}
  let o=giai(P,gr);
  // ghim vai (gS: [y,z]) hoặc khuỷu (gE: [y,z], gEL: [x,y,z]) đứng yên một chỗ
  if(P.gS||P.gE||P.gEL)for(let i=0;i<4;i++){const k=P.gEL?o.E.L:P.gE?o.E.L.clone().lerp(o.E.R,.5):o.S.L.clone().lerp(o.S.R,.5),y=k.y+SAN,d=P.gEL?[P.gEL[0]-k.x,P.gEL[1]-y,P.gEL[2]-k.z]:[0,(P.gE||P.gS)[0]-y,(P.gE||P.gS)[1]-k.z];if(Math.abs(d[0])+Math.abs(d[1])+Math.abs(d[2])<3e-4)break;P.at=P.at.map((v,j)=>v+d[j]);o=giai(P,gr)}
