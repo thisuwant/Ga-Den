@@ -114,7 +114,7 @@ final class P: XCTestCase {
     if !bam(sf, "DownloadsButton|^(downloads|mục tải về|tải về),?.*\\|.*(download|Download)", cho: 3) { bam(sf, "PageFormatMenuButton", cho: 4) }; sleep(3); ghi("menu", sf)
     bam(sf, "^(show downloads|downloads|mục tải về|hiển thị mục tải về|bản tải về|tải về)", cho: 4); sleep(4); ghi("ds", sf); if let o = tim(sf, "GaDenSoDo", tu: 90, cho: 5) { cham(sf, o) }; sleep(9)
     // tấm giới thiệu hiện lên với nút lớn Thêm phím tắt ở dưới, máy chậm nên chờ lâu
-    var them = false; for k in 0..<14 { sleep(9); if let o = cay(pt).last(where: { $0.f.midY > 600 && $0.f.width > 200 && $0.l.range(of: "^(add shortcut|thêm phím tắt)$", options: [.regularExpression, .caseInsensitive]) != nil }) { ghi("gioithieu", pt); cham(pt, o); print("QUYEN DA BAM THEM lan", k); them = true; sleep(6); ghi("sauthem0", pt); sleep(9); ghi("sauthem1", pt); break } }
+    var them = false; for k in 0..<14 { sleep(6); ghi("cho\(k)", pt); if let o = cay(pt).last(where: { $0.f.midY > 600 && $0.f.width > 200 && $0.l.range(of: "^(add shortcut|thêm phím tắt)$", options: [.regularExpression, .caseInsensitive]) != nil }) { ghi("gioithieu", pt); cham(pt, o); print("QUYEN DA BAM THEM lan", k); them = true; sleep(6); ghi("sauthem0", pt); sleep(9); ghi("sauthem1", pt); break } }
     if !them { ghi("khongthaythem", pt); print("KHONG THAY NUT THEM"); return }
     // nếu phím tắt chưa tự mở thì bấm dấu ba chấm trên ô của nó
     if !cay(pt).contains(where: { $0.l.lowercased().hasPrefix("cho phép truy cập") }) { print("QUYEN CHUA TU MO"); bam(pt, "\\|ellipsis.circle.fill$", cho: 8); sleep(6) } else { print("QUYEN TU MO") }; ghi("mo", pt); capquyen()
