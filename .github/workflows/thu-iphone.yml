@@ -3,6 +3,7 @@ name: Thử iPhone
 on:
   push:
     branches: ['claude/thu-iphone']
+    paths: ['thu/ui/**', '.github/workflows/thu-iphone.yml']
 permissions: { contents: write }
 jobs:
   phimtat:
@@ -16,6 +17,9 @@ jobs:
           xcrun simctl boot $U; cd thu/ui; xcodegen -q; xcodebuild build-for-testing -project Thu.xcodeproj -scheme Thu -destination "id=$U" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head
       - run: cd thu/ui; rm -rf ~/ra-ui; xcodebuild test-without-building -project Thu.xcodeproj -scheme Thu -destination "id=$UD" -derivedDataPath dd 2>&1 | grep -E "BUOC|BAM|KHONG|error|passed|failed|DO " | cut -c1-300
         timeout-minutes: 14
+      - if: always()
+        run: |
+          D=~/Library/Developer/CoreSimulator/Devices/$UD/data/Library/Health; ls $D | head; for q in ".tables" "select * from workout_activities" "select data_id,start_date,end_date,data_type from samples order by data_id desc limit 5"; do sqlite3 $D/healthdb_secure.sqlite "$q" 2>&1 | cut -c1-900 | head -12; done
       - if: always()
         run: |
           mkdir -p ra; cp ~/ra-ui/* ra/ 2>/dev/null; cd ra; ls; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
