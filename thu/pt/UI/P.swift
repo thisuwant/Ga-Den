@@ -89,10 +89,10 @@ final class P: XCTestCase {
   func test10Quyen() {
     pt.launch(); sleep(8); bam(pt, qua, cho: 1); bam(pt, "\\|ellipsis.circle.fill$", cho: 12); sleep(8); ghi("soan1", pt)
     // iPhone cho quyền từng loại số đo: bấm lần lượt từng nút, nút nào nằm dưới thanh công cụ thì kéo lên
-    var trong = 0; for k in 0..<12 {
+    var trong = 0; for k in 0..<18 {
       let N = cay(pt).filter { $0.f.midY > 110 && $0.l.range(of: "^(cho phép truy cập|allow access)$", options: [.regularExpression, .caseInsensitive]) != nil }
       if let o = N.first(where: { $0.f.midY < 690 }) { trong = 0; print("BAM QUYEN", o.f); cham(pt, o); sleep(7); if hs.state == .runningForeground { ghi("bangquyen\(k)", hs) }; quyen("q\(k)"); sleep(3) }
-      else { trong += 1; if trong > 3 { print("DA CO QUYEN", k); break }; let c = pt.coordinate(withNormalizedOffset: .zero); c.withOffset(CGVector(dx: 200, dy: 600)).press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 200, dy: 330))); sleep(2) }
+      else { trong += 1; if trong > 9 || (N.isEmpty && tim(pt, "^(sao chép|copy)", tu: 100, cho: 0.3) != nil) { print("DA CO QUYEN", k); break }; let c = pt.coordinate(withNormalizedOffset: .zero); c.withOffset(CGVector(dx: 200, dy: 600)).press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 200, dy: 330))); sleep(2) }
     }; ghi("duquyen", pt)
     for k in 0..<3 { pt.swipeUp(); sleep(1); ghi("xem\(k)", pt) }
   }
