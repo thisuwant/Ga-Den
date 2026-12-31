@@ -12,10 +12,10 @@ jobs:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
       - run: |
-          mkdir -p web; for c in $(cat thu/ban.txt); do mkdir -p web/$c; git archive $c docs | tar x -C web/$c --strip-components 1; rm -f web/$c/sw.js; done; ls web; (cd web && python3 -m http.server 8000 >/dev/null 2>&1 &)
+          mkdir -p web; for c in $(cat thu/ban.txt); do mkdir -p web/$c; git archive $c docs | tar x -C web/$c --strip-components 1; rm -f web/$c/sw.js; done; rm -rf web/moi; cp -r docs web/moi; rm -f web/moi/sw.js; ls web; (cd web && python3 -m http.server 8000 >/dev/null 2>&1 &)
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[(k,x) for k in d if 'iOS' in k for x in d[k] if x['name']=='iPhone 17'];L.sort(key=lambda a:a[0]);print(L[-1][1]['udid'])"); echo "UD=$U" >> $GITHUB_ENV
           xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -1; xcrun simctl openurl $U http://localhost:8000/; sudo safaridriver --enable; (safaridriver -p 5555 > sd.txt 2>&1 &); sleep 15
-      - run: python3 -u thu/bong.py $UD $(cat thu/ban.txt)
+      - run: python3 -u thu/bong.py $UD moi $(cat thu/ban.txt)
         timeout-minutes: 10
       - if: always()
         run: |
