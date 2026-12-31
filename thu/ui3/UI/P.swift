@@ -40,11 +40,10 @@ final class P: XCTestCase {
     for _ in 0..<4 { let e = sf.descendants(matching: .any).matching(NSPredicate(format: hc)).firstMatch; if e.exists && e.isHittable { print("BAM NUT", e.label, e.frame); e.tap(); break }; sf.swipeUp(); sleep(2) }
     sleep(4); ghi("c-them", sf); sleep(9); bam(sf, "^(continue|tiếp tục)\\|", cho: 2); sleep(3); manhinh("c-san"); sf.coordinate(withNormalizedOffset: CGVector(dx: 0.863, dy: 0.126)).tap(); sleep(6); ghi("c-them2", sf); XCUIDevice.shared.press(.home); sleep(3); ghi("c-manhinh", nen)
     for _ in 0..<3 { if let o = tim(nen, "^thu file", cho: 2) { cham(nen, o); break }; nen.swipeLeft(); sleep(2) }
-    sleep(6); manhinh("c-mo"); let web = XCUIApplication(bundleIdentifier: "com.apple.webapp"); print("WEB", web.state.rawValue); let g = web; print("CO TRANG", tim(web, "san sang", cho: 90) != nil); sleep(2); ghi("c-cay", g)
-    bam(g, "^tai blob\\|", cho: 5); sleep(5); manhinh("c-tai"); ghi("c-tai", g); if bamGiua(g, "^(download|tải về|tải xuống)\\|", cho: 3) { sleep(5); ghi("c-tai2", g) }
-    if bam(g, "fitness|thể dục", cho: 2) { sleep(9); manhinh("c-theduc") } else if bam(g, "^(more|khác|thêm).*\\||^(share|chia sẻ)\\|", cho: 2) { sleep(4); ghi("c-tai3", g); if bamNut(g, "label CONTAINS[c] 'fitness' OR label CONTAINS[c] 'thể dục'", cho: 3) { sleep(9); manhinh("c-theduc") } }
-    sleep(3); manhinh("c-cuoi"); tep.launch(); sleep(6); for _ in 0..<2 { if !bam(tep, "^(continue|tiếp tục|not now|để sau)\\|", cho: 2) { break }; sleep(2) }; ghi("c-tep", tep)
-    if tim(tep, "^ga-den-nguc", cho: 3) == nil { bamNut(tep, "label ==[c] 'Duyệt' OR label ==[c] 'Browse'", cho: 3); sleep(3); ghi("c-duyet", tep); bam(tep, "^(downloads|tải về|mục tải về)(,.*)?\\|", cho: 3); sleep(3); ghi("c-taive", tep) }
-    bam(tep, "^ga-den-nguc", cho: 4); for k in 0..<3 { sleep(6); manhinh("c-tep-mo\(k)"); bam(nen, "^(don.t allow|không cho phép|từ chối)\\|", cho: 2) }
+    sleep(100); manhinh("c-mo")
+    // iOS 26 không cho đọc cây giao diện của bản này, nên chạm theo vị trí nút Tai blob
+    func diem(_ x: CGFloat, _ y: CGFloat) { nen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)).tap() }
+    diem(201, 316); for k in 0..<4 { sleep(4); manhinh("c-bam\(k)") }; ghi("c-cay-nen", nen); ghi("c-cay-sf", sf)
+    for y in [578, 590, 566, 602] as [CGFloat] { diem(201, y); sleep(7); manhinh("c-mo-fitness-\(Int(y))"); if td.state == .runningForeground { print("TOI THE DUC", y); break } }; bam(nen, "^(don.t allow|không cho phép|từ chối)\\|", cho: 2); sleep(3); manhinh("c-cuoi")
   }
 }

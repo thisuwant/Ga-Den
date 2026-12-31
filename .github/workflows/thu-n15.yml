@@ -7,7 +7,7 @@ permissions: { contents: write }
 env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
 jobs:
   n15:
-    strategy: { fail-fast: false, matrix: { include: [{ ios: moi, bai: testC_Ngoai, anh: thu-anh3, may: macos-15 }, { ios: moi, bai: testC_Ngoai, anh: thu-anh, may: macos-26 }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ ios: moi, bai: testC_Ngoai, anh: thu-anh3, may: macos-15 }] } }
     name: ${{ matrix.may }}-${{ matrix.bai }}
     runs-on: ${{ matrix.may }}
     timeout-minutes: 25
