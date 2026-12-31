@@ -9,15 +9,15 @@ jobs:
   sk:
     strategy: { fail-fast: false, matrix: { include: [{ bai: testSK, ngu: vi, anh: thu-anh }, { bai: testPT, ngu: en, anh: thu-anh5 }] } }
     name: sk-${{ matrix.bai }}
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 32
     steps:
       - uses: actions/checkout@v4
       - run: |
           (which xcodegen >/dev/null || brew install -q xcodegen) 2>&1 | tail -1
-          P=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=sorted(([int(n) for n in k.split('iOS-')[1].split('-')],x['name'],x['udid']) for k in d if '.iOS-' in k for x in d[k] if x['name']=='iPhone 17');print(L[-1][2])"); echo "P=$P" >> $GITHUB_ENV
-          G=~/Library/Developer/CoreSimulator/Devices/$P/data/Library/Preferences; mkdir -p $G; if [ ${{ matrix.ngu }} = vi ]; then defaults write $G/.GlobalPreferences.plist AppleLanguages -array vi en; defaults write $G/.GlobalPreferences.plist AppleLocale vi_VN; fi
-          xcrun simctl boot $P; cd thu/ui2; xcodegen -q; xcodebuild build-for-testing -project Thu2.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head; xcrun simctl bootstatus $P -b | tail -1
+          P=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=sorted(([int(n) for n in k.split('iOS-')[1].split('-')],x['name'],x['udid']) for k in d if '.iOS-' in k for x in d[k] if x['name'] in('iPhone 17','iPhone 16'));print(L[-1][2])"); echo "P=$P" >> $GITHUB_ENV
+          xcrun simctl boot $P; (cd thu/ui2; xcodegen -q; xcodebuild build-for-testing -project Thu2.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head); xcrun simctl bootstatus $P -b | tail -1
+          if [ ${{ matrix.ngu }} = vi ]; then xcrun simctl spawn $P defaults write -g AppleLanguages -array vi en; xcrun simctl spawn $P defaults write -g AppleLocale vi_VN; xcrun simctl shutdown $P; xcrun simctl boot $P; xcrun simctl bootstatus $P -b | tail -1; fi
       - timeout-minutes: 14
         run: |
           cd thu/ui2; rm -rf ~/ra-ui; xcodebuild test-without-building -project Thu2.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/${{ matrix.bai }} 2>&1 | grep -E "BUOC|BAM|KHONG|error:|passed|failed" | cut -c1-260
