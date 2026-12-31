@@ -28,7 +28,7 @@ final class P: XCTestCase {
   func quyen(_ ma: String) { for k in 0..<4 { var ok = false; for a in [pt, nen] + (hs.state == .runningForeground ? [hs] : []) { if bam(a, "^(turn on all|turn all on|bật tất cả)\\|", cho: 1) { ok = true; sleep(2); ghi(ma + "-bat\(k)", a) }; if bam(a, "^(allow|cho phép|always allow|luôn cho phép|allow once)\\|", cho: 1) { ok = true; sleep(4) } }; if !ok { break } }; ghi(ma + "-sau", pt) }
   // tạo phím tắt ghi buổi tập rồi chạy bằng đường dẫn như trang web
   func testPT() {
-    for k in 0..<5 { pt.terminate(); sleep(1); pt.launch(); sleep(5); bam(pt, qua, cho: 2); bam(pt, "^(create shortcut|new shortcut|add|tạo phím tắt)\\|", cho: 6); sleep(4); if let o = tim(pt, "^(search|tìm kiếm)\\|", cho: 5) { cham(pt, o) }; sleep(5); bam(pt, qua, cho: 2); sleep(3); pt.typeText("Workout"); sleep(5); if tim(pt, "^(log workout|ghi dữ liệu bài tập)", cho: 4) != nil { break }; ghi("tim\(k)", pt) }
+    for k in 0..<3 { pt.terminate(); sleep(1); pt.launch(); sleep(5); bam(pt, qua, cho: 1); bam(pt, "^(create shortcut|new shortcut|add|tạo phím tắt)\\|", cho: 6); sleep(4); if let o = tim(pt, "^(search|tìm kiếm)\\|", cho: 5) { cham(pt, o) }; sleep(4); if bam(pt, qua, cho: 1) { sleep(2) }; sleep(12); pt.typeText("Workout"); if tim(pt, "^(log workout|ghi dữ liệu bài tập)", cho: 50) != nil { break }; ghi("tim\(k)", pt) }
     bam(pt, "^(log workout|ghi dữ liệu bài tập)", cho: 5); sleep(4); ghi("colenh", pt); bam(pt, "^(allow access|cho phép truy cập)\\|", cho: 5); sleep(6); ghi("xinquyen", pt); quyen("q1")
     sleep(2); ghi("saukhichophep", pt)
     // mở loại bài tập
