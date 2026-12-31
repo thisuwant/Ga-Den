@@ -1,0 +1,32 @@
+name: Thử ghép đồng hồ
+on:
+  push:
+    branches: ['claude/thu-iphone']
+    paths: ['.github/workflows/thu-cap.yml']
+permissions: { contents: write }
+env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
+jobs:
+  cap15:
+    runs-on: macos-15
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e; (which xcodegen >/dev/null || brew install -q xcodegen) 2>&1 | tail -1
+          xcrun simctl list pairs -j | python3 -c "
+          import json,subprocess,sys
+          d=json.loads(subprocess.run(['xcrun','simctl','list','devices','-j'],capture_output=True,text=True).stdout)['devices'];R={x['udid']:k.split('SimRuntime.')[-1] for k in d for x in d[k]}
+          key=lambda s:[int(n) for n in s.split('-')[1:]] if '-' in s else [0]
+          L=[(key(R.get(p['phone']['udid'],'')),p['phone']['udid'],p['watch']['udid'],p['phone']['name'],p['watch']['name'],R.get(p['watch']['udid'])) for p in json.load(sys.stdin)['pairs'].values()];L.sort();[print(x,file=sys.stderr) for x in L];b=L[-1];print('P='+b[1]);print('W='+b[2]);print('CHON',b,file=sys.stderr)" >> $GITHUB_ENV
+          true
+      - run: |
+          set +e; xcrun simctl boot $P; (cd thu/ui; xcodegen -q; xcodebuild build-for-testing -project Thu.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head); xcrun simctl bootstatus $P -b | tail -1
+          xcrun simctl spawn $P defaults write -g AppleLanguages -array vi en; xcrun simctl spawn $P defaults write -g AppleLocale vi_VN; xcrun simctl shutdown $P; xcrun simctl boot $W; xcrun simctl boot $P; xcrun simctl bootstatus $P -b | tail -1; xcrun simctl bootstatus $W -b | tail -1; sleep 15; xcrun simctl list pairs | grep -B2 "Booted" | head -6; true
+      - timeout-minutes: 14
+        run: |
+          set +e; cd thu/ui; rm -rf ~/ra-ui; mkdir -p ../../ra; cp ../web/Ga-Den-Nguc.workout /tmp/mot.workout; cp ../web/hai.workout /tmp/hai.workout
+          for f in mot hai; do for k in 1 2 3 4; do xcrun simctl openurl $P file:///tmp/$f.workout && break; echo "mở lại $k"; sleep 8; done; sleep 10; TEST_RUNNER_LAN=$f xcodebuild test-without-building -project Thu.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/test4File 2>&1 | grep -E "BUOC|BAM|KHONG|DA THEM|error:|passed|failed" | cut -c1-260; for d in $P $W; do echo "TIM trong $d"; grep -rlE "Bản thứ hai|Đẩy ngực thanh đòn" ~/Library/Developer/CoreSimulator/Devices/$d/data 2>/dev/null | sed "s#.*$d##" | head -8; done; for x in ~/ra-ui/*; do mv "$x" ../../ra/$f-$(basename "$x"); done; done; true
+      - if: always()
+        run: |
+          set +e; mkdir -p ra; xcrun simctl io $W screenshot ra/w.png; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
+          git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/thu-anh2 --force
