@@ -45,6 +45,9 @@ if BAN in('do','cuoi'):
     m=[]
     for x,ten in(('A','A 90 phut bien'),('B','B 3 gio'),('C','C giua D1 mai'),('D','D giua bounded'),('E','E giua'),('F','F lon nhat'),('G','G nho nhat'),('K','K kcal 90 phut'),('K2','K2 kcal 3 gio'),('O','O oxi')): m+=[('' if not m else '\n')+ten+'\n',bien(I(x),'Value')]
     V+=[chu(m+['\nVAO\n']+[{**ra(I(d),'Dates'),'Aggrandizements':[{'Type':'WFDateFormatVariableAggrandizement','WFDateFormatStyle':'ISO 8601','WFISO8601IncludeTime':True}]} for d in('D1','D2','D3')],I('T')),chep(I('T')),act('nothing',{'UUID':U()})]
+if BAN=='tho':
+    nay=[{'Operator':1002,'Property':'Start Date','Removable':True,'Values':{'Number':7,'Unit':16}}]
+    V=[loc('Heart Rate',a,nay,WFContentItemSortProperty='Start Date',WFContentItemSortOrder='Oldest First'),loc('Active Calories',k,nay,WFHKSampleFilteringGroupBy='Minute',WFHKSampleFilteringFillMissing=False),loc('Oxygen Saturation',o,nay,WFContentItemSortProperty='Start Date',WFContentItemSortOrder='Latest First',WFContentItemLimitEnabled=True,WFContentItemLimitNumber=1),chu(['NHIP\n',bien(a,'Value'),'\nGIO\n',bien(a,'Start Date',True),'\nKCAL\n',bien(k,'Value'),'\nGIOK\n',bien(k,'Start Date',True),'\nOXY\n',bien(o,'Value')],t),chep(t),act('nothing',{'UUID':U()})]
 os.makedirs(os.path.dirname(RA) or '.',exist_ok=True);shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kho/goc.sqlite'),RA)
 c=sqlite3.connect(RA);TR=[tuple(r) for r in c.execute("select name,sql from sqlite_master where type='trigger'")]
 for n,_ in TR: c.execute(f'drop trigger "{n}"')

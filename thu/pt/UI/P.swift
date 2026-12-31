@@ -96,4 +96,11 @@ final class P: XCTestCase {
     }; ghi("duquyen", pt)
     for k in 0..<3 { pt.swipeUp(); sleep(1); ghi("xem\(k)", pt) }
   }
+  // bật công tắc cho phép phím tắt chia sẻ nhiều dữ liệu trong Cài đặt
+  func test11CaiDat() {
+    let cd = XCUIApplication(bundleIdentifier: "com.apple.Preferences"); cd.launch(); sleep(5); ghi("cd0", cd)
+    func toi(_ mau: String, _ lan: Int) -> Bool { for _ in 0..<lan { if let o = tim(cd, mau, tu: 90, cho: 1), o.f.midY < 790 { cham(cd, o); sleep(3); return true }; let c = cd.coordinate(withNormalizedOffset: .zero); c.withOffset(CGVector(dx: 200, dy: 650)).press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 200, dy: 300))); sleep(1) }; print("KHONG TOI", mau); return false }
+    _ = toi("^(ứng dụng|apps)\\|", 9); ghi("cd1", cd); _ = toi("^(phím tắt|shortcuts)\\|", 14); ghi("cd2", cd); _ = toi("^(nâng cao|advanced)\\|", 5); ghi("cd3", cd)
+    if let o = tim(cd, "lượng lớn|large amount|nhiều dữ liệu", tu: 90, cho: 5) { print("DONG CONG TAC", o.l, o.f); cd.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 345, dy: o.f.midY)).tap(); sleep(3); ghi("cd4", cd); for a in [cd, nen] { bam(a, "^(cho phép|allow|bật|turn on|ok|tiếp tục|continue)\\|", cho: 2) }; sleep(2); ghi("cd5", cd) } else { print("DONG", cay(cd).map(\.l).filter { !$0.isEmpty }.joined(separator: " ; ").prefix(900)) }
+  }
 }

@@ -7,7 +7,7 @@ permissions: { contents: write }
 env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
 jobs:
   pt:
-    strategy: { fail-fast: false, matrix: { include: [{ ban: do, may: macos-26, anh: thu-anh5 }, { ban: do, may: macos-15, anh: thu-anh4 }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ ban: tho, may: macos-26, anh: thu-anh5 }, { ban: tho, may: macos-15, anh: thu-anh4 }] } }
     name: pt-${{ matrix.ban }}-${{ matrix.may }}
     runs-on: ${{ matrix.may }}
     timeout-minutes: 32
@@ -23,7 +23,7 @@ jobs:
         run: |
           set +e; cd thu/pt; mkdir -p ../../ra; T() { rm -rf ~/ra-ui; xcodebuild test-without-building -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/$1 2>&1 | grep -E "BAM|DA BAT|CHO PHEP|KET QUA|QUYEN|HS |NUT|BANG NHO|KHONG|DONG|DS |CHAY XONG|error:|passed|failed" | grep -v "Test Suite" | cut -c1-1000; for x in ~/ra-ui/*; do mv "$x" "../../ra/$1-$(basename "$x" | tr ' ' '_')"; done; }
           DAN() { for i in 1 2 3 4 5; do xcrun simctl pbpaste $P > ../../ra/dan$1.txt; [ -s ../../ra/dan$1.txt ] && break; sleep 4; done; echo "DAN$1 $(wc -c < ../../ra/dan$1.txt)"; head -c 700 ../../ra/dan$1.txt; echo; }
-          echo ${{ matrix.ban }} > ~/ban.txt; T test1Nap; T test10Quyen; T test8Chay; DAN 1; true
+          echo ${{ matrix.ban }} > ~/ban.txt; T test1Nap; T test11CaiDat; T test10Quyen; T test8Chay; DAN 1; true
       - if: always()
         run: |
           set +e; mkdir -p ra; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
