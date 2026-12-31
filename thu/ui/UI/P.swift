@@ -18,21 +18,24 @@ final class P: XCTestCase {
     print("KHONG THAY", ten); return nil
   }
   @discardableResult func bam(_ a: XCUIApplication, _ ten: [String], chua: Bool = false, cho: TimeInterval = 6) -> Bool { guard let e = tim(a, ten, chua: chua, cho: cho) else { return false }; print("BAM", e.label.prefix(60), e.frame); cham(e); return true }
-  func testTao() {
-    continueAfterFailure = true
-    pt.launch(); sleep(5); bam(pt, ["Continue", "Get Started"], cho: 3); bam(pt, ["Create Shortcut", "New Shortcut"], cho: 6)
-    let o = pt.searchFields.firstMatch; _ = o.waitForExistence(timeout: 10); sleep(2); cham(o); sleep(2); bam(pt, ["Continue"], cho: 4); if !pt.keyboards.firstMatch.exists { cham(o); sleep(1) }; var thay = false
-    for chu in ["Workout", "Log", "Health", "Workout", "Workout", "Workout"] { o.typeText(chu); if tim(pt, ["Log Workout"], cho: 25) != nil { thay = true; break }; if let x = tim(pt, ["Clear text"], cho: 1) { cham(x) } else { o.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12)) }; sleep(1) }
-    print("BUOC thay lenh", thay, Date()); ghi("tim"); bam(pt, ["Log Workout"], cho: 5); sleep(4); ghi("co-lenh")
-    bam(pt, ["Show More", "Expand", "Show Options", "More", "disclosure", "chevron.right.circle"], cho: 3); sleep(2); ghi("mo-rong")
-    // loại bài tập
-    if bam(pt, ["Running", "Workout Type", "Type", "Walking", "Cycling", "Activity"], cho: 3) { sleep(3); ghi("loai"); let f = pt.searchFields.firstMatch; if f.exists { cham(f); f.typeText("Traditional"); sleep(2) } else { for _ in 0..<14 { if tim(pt, ["Traditional Strength Training"], cho: 0.5) != nil { break }; pt.swipeUp() } }; bam(pt, ["Traditional Strength Training"], chua: true, cho: 4); sleep(2); ghi("da-chon-loai") }
+  func moSoan() -> XCUIElement { pt.terminate(); sleep(2); pt.launch(); sleep(6); bam(pt, ["Continue", "Get Started"], cho: 2); if !pt.searchFields.firstMatch.exists || tim(pt, ["Create Shortcut"], cho: 2) != nil { bam(pt, ["Create Shortcut", "New Shortcut"], cho: 4) }; sleep(3); return pt.searchFields.firstMatch }
+  func testA_Tao() {
+    continueAfterFailure = true; var co_ = false
+    for k in 0..<5 { let o = moSoan(); cham(o); sleep(2); bam(pt, ["Continue"], cho: 2); sleep(20); let n = pt.tables.cells.count + pt.collectionViews.cells.count; print("BUOC lan", k, "so o", n); if n > 0 { co_ = true; if !pt.keyboards.firstMatch.exists { cham(o); sleep(1) }; pt.typeText("Workout"); sleep(5); ghi("tim"); break } }
+    guard co_ else { bam(pt, ["Cancel"], cho: 2); sleep(1); bam(pt, ["Back"], cho: 3); sleep(2); ghi("khong-nap"); return }
+    bam(pt, ["Log Workout"], chua: true, cho: 20); sleep(4); ghi("co-lenh")
+    for b in pt.buttons.allElementsBoundByIndex.prefix(40) { print("BUOC nut", b.label.prefix(50), b.identifier.prefix(40), b.frame) }
+    bam(pt, ["Show More", "Expand", "Show Options", "More", "disclosure"], cho: 2); sleep(2); ghi("mo-rong")
+    if bam(pt, ["Workout Type", "Type", "Running", "Walking"], cho: 3) { sleep(3); ghi("loai"); let f = pt.searchFields.firstMatch; if f.exists { cham(f); f.typeText("Traditional"); sleep(2) }; bam(pt, ["Traditional Strength Training"], chua: true, cho: 6); sleep(2); ghi("da-chon-loai") }
     if bam(pt, ["Duration", "30"], cho: 3) { sleep(2); ghi("thoi-luong"); bam(pt, ["Shortcut Input"], cho: 4); sleep(2); ghi("dau-vao") }
-    // đổi tên
     if bam(pt, ["Actions Menu"], chua: true, cho: 3) { sleep(2); ghi("menu"); bam(pt, ["Rename"], cho: 4); sleep(1); pt.typeText("Ga Den\n"); sleep(2); ghi("doi-ten") }
     bam(pt, ["Done", "Back"], cho: 3); sleep(3); ghi("xong")
-    // chạy bằng đường dẫn như app sẽ gọi
-    XCUIDevice.shared.system.open(URL(string: "shortcuts://run-shortcut?name=Ga%20Den&input=text&text=55")!); sleep(6); ghi("chay")
-    for k in 0..<4 { let a = [pt, nen, XCUIApplication(bundleIdentifier: "com.apple.Health"), XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")]; var ok = false; for x in a where x.exists { if bam(x, ["Turn On All", "Turn All On"], cho: 1) { ok = true; sleep(1) }; if bam(x, ["Always Allow", "Allow", "OK"], cho: 1) { ok = true; sleep(3) } }; ghi("quyen-\(k)", nen); if !ok { break } }
+  }
+  func testB_Chay() {
+    continueAfterFailure = true; so = 40; pt.launch(); sleep(6); bam(pt, ["Continue"], cho: 2); ghi("truoc-chay")
+    for lan in 0..<2 {
+      XCUIDevice.shared.system.open(URL(string: "shortcuts://run-shortcut?name=Ga%20Den&input=text&text=55")!); sleep(7); ghi("chay-\(lan)")
+      for k in 0..<6 { var ok = false; for x in [pt, nen, XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService"), XCUIApplication(bundleIdentifier: "com.apple.shortcuts.runtime"), XCUIApplication(bundleIdentifier: "com.apple.ShortcutsUI")] where x.state == .runningForeground || x.exists { if bam(x, ["Turn On All", "Turn All On"], cho: 1) { ok = true; sleep(1) }; if bam(x, ["Always Allow", "Allow", "Allow Once", "Run", "OK", "Done"], cho: 1) { ok = true; sleep(4) } }; ghi("quyen-\(lan)-\(k)", nen); if !ok { break } }
+    }
   }
 }
