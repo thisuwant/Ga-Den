@@ -1,0 +1,28 @@
+name: Thử C26
+on:
+  push:
+    branches: ['claude/thu-iphone']
+    paths: ['.github/workflows/thu-c26.yml']
+permissions: { contents: write }
+env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
+jobs:
+  c26:
+    strategy: { fail-fast: false, matrix: { include: [{ ios: moi, bai: testC_Ngoai, anh: thu-anh }] } }
+    name: c26-${{ matrix.ios }}-${{ matrix.bai }}
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          (cd thu/web && python3 -m http.server 8000 >/dev/null 2>&1 &)
+          (which xcodegen >/dev/null || brew install -q xcodegen) 2>&1 | tail -1
+          P=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=sorted(([int(n) for n in k.split('iOS-')[1].split('-')],x['name'],x['udid']) for k in d if '.iOS-' in k for x in d[k] if x['name'] in('iPhone 17','iPhone 16'));print([(x[0],x[1]) for x in L],file=sys.stderr);L=[x for x in L if x[0][0]<26] or L[:1] if '${{ matrix.ios }}'=='cu' else L;print(L[-1][2]);print('CHON',L[-1],file=sys.stderr)"); echo "P=$P" >> $GITHUB_ENV
+          xcrun simctl boot $P; (cd thu/ui3; xcodegen -q; xcodebuild build-for-testing -project Thu3.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head); xcrun simctl bootstatus $P -b | tail -1
+          xcrun simctl spawn $P defaults write -g AppleLanguages -array vi en; xcrun simctl spawn $P defaults write -g AppleLocale vi_VN; xcrun simctl shutdown $P; xcrun simctl boot $P; xcrun simctl bootstatus $P -b | tail -1
+      - timeout-minutes: 12
+        run: |
+          cd thu/ui3; rm -rf ~/ra-ui; xcodebuild test-without-building -project Thu3.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/${{ matrix.bai }} 2>&1 | grep -E "BUOC|BAM|KHONG|TOI|TRANG|DA THEM|error:|passed|failed" | cut -c1-260
+      - if: always()
+        run: |
+          mkdir -p ra; cp ~/ra-ui/* ra/ 2>/dev/null || true; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
+          git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/${{ matrix.anh }} --force
