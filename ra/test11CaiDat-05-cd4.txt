@@ -1,0 +1,18 @@
+0,62,402,54 [Nâng cao] 
+16,62,44,44 [BackButton] Phím tắt
+163,72,75,22 [] Nâng cao
+20,133,362,55 [WFScriptingActionEnabledKey] 
+36,147,330,28 [WFScriptingActionEnabledKey] Cho phép chạy tập lệnh
+36,149,180,22 [WFScriptingActionEnabledKey] Cho phép chạy tập lệnh
+0,188,402,70 [Khi được bật, bạn có thể chạy các tác vụ “Chạy JavaScript trên trang web” và “Chạy tập lệnh SSH qua SSH”.] 
+20,188,362,70 [] Khi được bật, bạn có thể chạy các tác vụ “Chạy JavaScript trên trang web” và “Chạy tập lệnh SSH qua SSH”.
+20,276,362,55 [WFAllowSharingLargeAmountsOfDataKey] 
+36,290,330,28 [WFAllowSharingLargeAmountsOfDataKey] Cho phép chia sẻ lượng dữ liệu lớn
+36,292,261,22 [WFAllowSharingLargeAmountsOfDataKey] Cho phép chia sẻ lượng dữ liệu lớn
+20,366,362,77 [WFAllowDeletingWithoutConfirmationKey] 
+36,381,330,46 [WFAllowDeletingWithoutConfirmationKey] Cho phép xóa mà không cần xác nhận
+36,381,220,46 [WFAllowDeletingWithoutConfirmationKey] Cho phép xóa mà không cần xác nhận
+20,443,362,55 [WFAllowDeletingLargeAmountsOfDataKey] 
+36,457,330,28 [WFAllowDeletingLargeAmountsOfDataKey] Cho phép xóa lượng dữ liệu lớn
+36,459,234,22 [WFAllowDeletingLargeAmountsOfDataKey] Cho phép xóa lượng dữ liệu lớn
+62,841,278,30 [] Thanh cuộn ngang, 1 trang

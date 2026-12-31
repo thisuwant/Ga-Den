@@ -1,0 +1,35 @@
+0,62,402,54 [Ứng dụng] 
+16,62,44,44 [BackButton] Cài đặt
+162,72,76,22 [] Ứng dụng
+16,151,370,72 [com.apple.Settings.Apps.DefaultApps] Ứng dụng mặc định, Quản lý ứng dụng mặc định trên iPhone
+72,166,148,22 [] Ứng dụng mặc định
+72,192,223,16 [] Quản lý ứng dụng mặc định trên iPhone
+360,181,7,11 [chevron.forward] 
+16,241,370,42 [] A
+16,283,370,54 [com.apple.mobileslideshow] Ảnh
+29,296,72,29 [] Ảnh
+360,304,7,12 [chevron.forward] 
+16,355,370,42 [] B
+16,397,370,54 [com.apple.Maps] Bản đồ
+29,410,96,29 [] Bản đồ
+360,418,7,12 [chevron.forward] 
+16,469,370,42 [] D
+16,511,370,53 [com.apple.MobileAddressBook] Danh bạ
+29,524,105,29 [] Danh bạ
+360,532,7,12 [chevron.forward] 
+16,582,370,42 [] F
+16,625,370,54 [com.apple.Fitness] Fitness
+29,637,97,29 [] Fitness
+360,646,7,12 [chevron.forward] 
+16,696,370,42 [] L
+16,739,370,54 [com.apple.mobilecal] Lịch
+29,751,74,29 [] Lịch
+360,760,7,12 [chevron.forward] 
+16,793,370,54 [com.apple.reminders] Lời nhắc
+29,805,106,29 [] Lời nhắc
+360,814,7,12 [chevron.forward] 
+0,788,402,86 [Toolbar] Thanh công cụ
+32,803,336,38 [] Tìm kiếm ứng dụng
+335,811,17,22 [Dictate] Đọc chính tả
+45,812,20,18 [magnifyingglass] Tìm kiếm
+335,811,17,22 [Dictate] Đọc chính tả
