@@ -1,0 +1,19 @@
+8,602,386,263 [PageFormatMenu] 
+23,618,355,51 [Scribble] Ẩn các mục gây sao lãng
+77,633,185,21 [] Ẩn các mục gây sao lãng
+37,633,24,19 [eye.slash.fill] ẩn
+23,670,355,51 [Translate Website] Dịch trang web…
+77,685,126,21 [] Dịch trang web…
+35,685,29,21 [translate] Dịch thuật
+23,737,355,51 [ShowDownloads] Tải về
+77,752,42,21 [] Tải về
+40,753,19,19 [arrow.down.circle] Hình tròn chứa mũi tên xuống
+23,804,46,46 [FindOnPage] tìm kiếm tài liệu
+77,804,247,46 [] Cỡ chữ
+77,804,123,46 [Decrement] textformat.size.smaller
+201,804,123,46 [Increment] textformat.size.larger
+332,804,46,46 [MoreMenuItem] Thêm
+362,639,28,175 [] Thanh cuộn dọc, 1 trang
+58,834,284,28 [] Thanh cuộn ngang, 1 trang
+362,639,28,175 [] Thanh cuộn dọc, 1 trang
+58,834,284,28 [] Thanh cuộn ngang, 1 trang

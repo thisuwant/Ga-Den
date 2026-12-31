@@ -1,0 +1,26 @@
+0,62,402,54 [Phím tắt] 
+16,62,44,44 [BackButton] Ứng dụng
+167,72,66,22 [] Phím tắt
+0,116,402,55 [Ngôn ngữ ưu tiên] 
+20,116,362,55 [] Ngôn ngữ ưu tiên
+20,171,362,55 [PREFERRED_LANGUAGE] Ngôn ngữ, Tiếng Việt
+34,185,309,28 [PREFERRED_LANGUAGE] Ngôn ngữ, Tiếng Việt
+76,187,75,22 [] Ngôn ngữ
+266,187,77,22 [] Tiếng Việt
+351,191,10,14 [] chevron
+20,261,362,55 [WFCloudKitSyncEnabled] 
+36,275,330,28 [WFCloudKitSyncEnabled] Đồng bộ hóa iCloud
+36,277,151,22 [WFCloudKitSyncEnabled] Đồng bộ hóa iCloud
+20,351,362,55 [Chia sẻ riêng tư] 
+36,365,330,28 [Chia sẻ riêng tư] Chia sẻ riêng tư
+36,367,119,22 [Chia sẻ riêng tư] Chia sẻ riêng tư
+36,414,330,80 [] Cho phép nhận phím tắt trực tiếp từ những người trong danh bạ của bạn. Apple không thể xác minh tính xác thực của các phím tắt được chia sẻ riêng tư. Chia sẻ phím tắt & Quyền riêng tư…
+36,454,323,40 [] Chia sẻ phím tắt & Quyền riêng tư…
+36,461,330,30 [] Thanh cuộn ngang, 1 trang
+20,519,362,55 [ShortcutsAdvancedSettings] Nâng cao
+36,536,72,22 [] Nâng cao
+351,539,10,14 [] chevron
+20,609,362,55 [ShortcutsLegalNotices] Thông báo pháp lý
+36,626,141,22 [] Thông báo pháp lý
+351,629,10,14 [] chevron
+62,841,278,30 [] Thanh cuộn ngang, 1 trang

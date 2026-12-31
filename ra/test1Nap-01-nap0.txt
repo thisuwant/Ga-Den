@@ -1,0 +1,48 @@
+0,16,402,54 [Truy cập sức khỏe] 
+128,26,144,22 [] Truy cập sức khỏe
+38,94,326,82 [healthauthorization_icon_large] 
+38,216,326,28 [] Sức khỏe
+38,246,326,91 [] “Nap” muốn truy cập và cập nhật dữ liệu Sức khỏe của bạn.
+
+22,373,358,54 [UIA.Health.AuthSheet.AllCategoryButton] 
+38,373,326,54 [] Bật tất cả
+0,444,402,38 [] Cho phép “Nap” ghi
+22,482,358,53 [UIA.Health.Write.Nănglượnghoạtđộng.SwitchCell] Năng lượng hoạt động
+38,494,21,27 [flame.fill] Ngọn lửa
+77,482,219,53 [UIA.Health.Ôxitrongmáu.SwitchCell.TitleText] Năng lượng hoạt động
+301,495,63,27 [UIA.Health.Ôxitrongmáu.SwitchCell.Switch] Năng lượng hoạt động
+22,535,358,53 [UIA.Health.Write.Nhịptim.SwitchCell] Nhịp tim
+36,550,26,23 [heart.fill] yêu thích
+78,535,217,53 [UIA.Health.Nhịptim.SwitchCell.TitleText] Nhịp tim
+301,548,63,28 [UIA.Health.Nhịptim.SwitchCell.Switch] Nhịp tim
+22,588,358,53 [UIA.Health.Write.Ôxitrongmáu.SwitchCell] Ôxi trong máu
+35,603,33,24 [lungs.fill] lungs.fill
+81,588,214,53 [UIA.Health.Nhịptim.SwitchCell.TitleText] Ôxi trong máu
+301,601,63,28 [UIA.Health.Nhịptim.SwitchCell.Switch] Ôxi trong máu
+0,542,402,50 [] Giải thích ứng dụng: Ghi nhip tim va calo mau de kiem tra phim tat
+0,692,402,45 [] Cho phép “Nap” đọc
+22,737,358,53 [UIA.Health.Read.Nănglượnghoạtđộng.SwitchCell] Năng lượng hoạt động
+38,749,21,27 [flame.fill] Ngọn lửa
+77,737,219,53 [UIA.Health.Nănglượnghoạtđộng.SwitchCell.TitleText] Năng lượng hoạt động
+301,750,63,28 [UIA.Health.Nănglượnghoạtđộng.SwitchCell.Switch] Năng lượng hoạt động
+22,790,358,53 [UIA.Health.Read.Nhịptim.SwitchCell] Nhịp tim
+36,805,26,23 [heart.fill] yêu thích
+78,790,217,53 [UIA.Health.Ôxitrongmáu.SwitchCell.TitleText] Nhịp tim
+301,803,63,28 [UIA.Health.Ôxitrongmáu.SwitchCell.Switch] Nhịp tim
+22,844,358,53 [UIA.Health.Read.Ôxitrongmáu.SwitchCell] Ôxi trong máu
+35,858,33,24 [lungs.fill] lungs.fill
+81,844,214,53 [UIA.Health.Nănglượnghoạtđộng.SwitchCell.TitleText] Ôxi trong máu
+301,857,63,28 [UIA.Health.Nănglượnghoạtđộng.SwitchCell.Switch] Ôxi trong máu
+0,737,402,50 [] Giải thích ứng dụng: Doc nhip tim va calo mau de kiem tra phim tat
+369,70,30,522 [] Thanh cuộn dọc, 2 trang
+0,559,402,30 [] Thanh cuộn ngang, 1 trang
+22,444,358,38 [] Cho phép “Nap” ghi
+22,642,358,50 [] Giải thích ứng dụng: Ghi nhip tim va calo mau de kiem tra phim tat
+22,692,358,45 [] Cho phép “Nap” đọc
+38,216,326,28 [] Sức khỏe
+38,246,326,91 [] “Nap” muốn truy cập và cập nhật dữ liệu Sức khỏe của bạn.
+
+38,650,326,52 [UIA.Health.Allow.Button] Cho phép
+162,665,76,20 [] Cho phép
+38,712,326,52 [UIA.Health.DoNotAllow.Button] Từ chối
+172,727,58,20 [] Từ chối
