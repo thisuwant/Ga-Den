@@ -2,7 +2,7 @@ name: Thử nút
 on:
   push:
     branches: ['claude/thu-iphone']
-    paths: ['thu/nut.sh', '.github/workflows/thu-nut.yml']
+    paths: ['thu/hotro.swift', 'thu/nut.sh', '.github/workflows/thu-nut.yml']
 permissions: { contents: read }
 jobs:
   nut:
