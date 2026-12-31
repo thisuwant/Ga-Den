@@ -3,7 +3,7 @@ name: Thử iPhone
 on:
   push:
     branches: ['claude/thu-iphone']
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   safari:
     runs-on: macos-26
@@ -17,6 +17,7 @@ jobs:
         timeout-minutes: 15
       - run: mkdir -p ra; xcrun simctl io $UD screenshot ra/may.png; date
         if: always()
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: safari, path: ra }
+      - if: always()
+        run: |
+          cd ra; for f in *.png; do sips -Z 1400 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
+          git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/thu-anh --force
