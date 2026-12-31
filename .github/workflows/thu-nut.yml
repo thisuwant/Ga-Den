@@ -6,7 +6,7 @@ on:
 permissions: { contents: read }
 jobs:
   nut:
-    runs-on: macos-26
+    runs-on: macos-15
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
