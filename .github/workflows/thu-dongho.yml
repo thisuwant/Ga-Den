@@ -15,7 +15,7 @@ jobs:
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[(k,x) for k in d if 'watchOS' in k for x in d[k]];L.sort(key=lambda a:a[0]);print('\n'.join(k+' '+x['name'] for k,x in L),file=sys.stderr);S=[x for k,x in L if '46mm' in x['name'] or '45mm' in x['name']] or [x for k,x in L];print(S[-1]['udid'])"); echo "UD=$U" >> $GITHUB_ENV
           xcrun simctl boot $U; cd thu/dongho; xcodegen -q; xcodebuild -project DongHo.xcodeproj -scheme GaDen -sdk watchsimulator -destination "id=$U" -derivedDataPath dd build 2>&1 | grep -E "error|warning: |BUILD" | head -20
           xcrun simctl bootstatus $U -b | tail -1; xcrun simctl install $U dd/Build/Products/Debug-watchsimulator/GaDen.app; cd ../..; mkdir -p ra
-          for m in 0 1 2; do xcrun simctl terminate $U vn.thu.gaden 2>/dev/null; xcrun simctl launch $U vn.thu.gaden -man $m; sleep 14; xcrun simctl io $U screenshot ra/dh$m.png 2>&1 | tail -1; done
+          for m in 0 1 2; do xcrun simctl terminate $U vn.thu.gaden 2>/dev/null || true; xcrun simctl launch $U vn.thu.gaden -man $m; sleep 14; xcrun simctl io $U screenshot ra/dh$m.png 2>&1 | tail -1; done
       - if: always()
         run: |
-          git config user.name thu; git config user.email thu@users.noreply.github.com; git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/thu-anh4 --force
+          git config user.name thu; git config user.email thu@users.noreply.github.com; git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; ls ra; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/thu-anh4 --force
