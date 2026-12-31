@@ -7,23 +7,23 @@ permissions: { contents: write }
 env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
 jobs:
   pt:
-    strategy: { fail-fast: false, matrix: { include: [{ ban: tho, may: macos-26, anh: thu-anh5 }, { ban: tho, may: macos-15, anh: thu-anh4 }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ ban: that, may: macos-26, anh: thu-anh6 }, { ban: that, may: macos-15, anh: thu-anh7 }] } }
     name: pt-${{ matrix.ban }}-${{ matrix.may }}
     runs-on: ${{ matrix.may }}
-    timeout-minutes: 32
+    timeout-minutes: 36
     steps:
       - uses: actions/checkout@v4
       - run: |
           set +e; (which xcodegen >/dev/null || brew install -q xcodegen) 2>&1 | tail -1
           P=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=sorted(([int(n) for n in k.split('iOS-')[1].split('-')],x['name'],x['udid']) for k in d if '.iOS-' in k for x in d[k] if x['name'] in('iPhone 17','iPhone 16'));L=[x for x in L if x[0]==[26,2]] or L;print(L[-1][2]);print('CHON',L[-1],file=sys.stderr)"); echo "P=$P" >> $GITHUB_ENV
-          D=~/Library/Developer/CoreSimulator/Devices/$P/data; mkdir -p "$D/Library/Preferences" "$D/Library/Shortcuts"; python3 thu/pt/dung.py ${{ matrix.ban }} "$D/Library/Shortcuts/Shortcuts.sqlite"
+          D=~/Library/Developer/CoreSimulator/Devices/$P/data; mkdir -p "$D/Library/Preferences" "$D/Library/Shortcuts"; [ ${{ matrix.ban }} = that ] || python3 thu/pt/dung.py ${{ matrix.ban }} "$D/Library/Shortcuts/Shortcuts.sqlite"; python3 thu/pt/soi.py thu/pt/web/GaDenSoDo.shortcut thu/pt/web/goc.plist
           python3 -c "import plistlib,sys;plistlib.dump({'AppleLanguages':['vi-VN','en-US'],'AppleLocale':'vi_VN','AppleTemperatureUnit':'Celsius'},open(sys.argv[1],'wb'))" "$D/Library/Preferences/.GlobalPreferences.plist"
           xcrun simctl boot $P; (cd thu/pt; xcodegen -q; xcodebuild build-for-testing -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd 2>&1 | grep -E "error|BUILD" | head); xcrun simctl bootstatus $P -b | tail -1; xcrun simctl install $P thu/pt/dd/Build/Products/Debug-iphonesimulator/Nap.app; ls -la "$D/Library/Shortcuts" | tail -4; true
-      - timeout-minutes: 20
+      - timeout-minutes: 24
         run: |
           set +e; cd thu/pt; mkdir -p ../../ra; T() { rm -rf ~/ra-ui; xcodebuild test-without-building -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/$1 2>&1 | grep -E "BAM|DA BAT|CHO PHEP|KET QUA|QUYEN|HS |NUT|BANG NHO|KHONG|DONG|DS |CHAY XONG|error:|passed|failed" | grep -v "Test Suite" | cut -c1-1000; for x in ~/ra-ui/*; do mv "$x" "../../ra/$1-$(basename "$x" | tr ' ' '_')"; done; }
           DAN() { for i in 1 2 3 4 5; do xcrun simctl pbpaste $P > ../../ra/dan$1.txt; [ -s ../../ra/dan$1.txt ] && break; sleep 4; done; echo "DAN$1 $(wc -c < ../../ra/dan$1.txt)"; head -c 700 ../../ra/dan$1.txt; echo; }
-          echo ${{ matrix.ban }} > ~/ban.txt; T test1Nap; T test11CaiDat; T test10Quyen; T test8Chay; DAN 1; true
+          echo ${{ matrix.ban }} > ~/ban.txt; (cd web; python3 -c "import http.server as h;H=h.SimpleHTTPRequestHandler;H.extensions_map={'.html':'text/html','':'application/octet-stream'};h.ThreadingHTTPServer(('',8123),H).serve_forever()" >/dev/null 2>&1 &); sleep 1; T test1Nap; T test12Them; T test11CaiDat; T test8Chay; DAN 1; true
       - if: always()
         run: |
           set +e; mkdir -p ra; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com

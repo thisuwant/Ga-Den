@@ -70,7 +70,7 @@ final class P: XCTestCase {
   // chạy phím tắt, theo dõi tới khi xong: ô phím tắt hiện lại nút ba chấm là đã chạy xong
   func test8Chay() {
     pt.launch(); sleep(6); bam(pt, qua, cho: 1); ghi("truoc", pt); let t0 = Date(); let ban = (try? String(contentsOf: thu.deletingLastPathComponent().appendingPathComponent("ban.txt"), encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "", F = DateFormatter(); F.locale = Locale(identifier: "en_US_POSIX"); F.dateFormat = "yyyy-MM-dd HH:mm"
-    let vao = ban == "do" ? "90|" + F.string(from: Date().addingTimeInterval(-5400)) + "|" + F.string(from: Date().addingTimeInterval(60)) + "|" + F.string(from: Date().addingTimeInterval(86400)) : ban == "phut" ? "90,0" : ban == "ngay" ? F.string(from: Date().addingTimeInterval(-5400)) + "|" + F.string(from: Date().addingTimeInterval(60)) : ""; let duoi = vao.isEmpty ? "" : "&input=text&text=" + vao.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!; print("KHONG", ban, vao); XCUIDevice.shared.system.open(URL(string: "shortcuts://run-shortcut?name=Ga%20Den" + duoi)!); sleep(4)
+    let vao = ban == "do" ? "90|" + F.string(from: Date().addingTimeInterval(-5400)) + "|" + F.string(from: Date().addingTimeInterval(60)) + "|" + F.string(from: Date().addingTimeInterval(86400)) : ban == "phut" ? "90,0" : ban == "ngay" ? F.string(from: Date().addingTimeInterval(-5400)) + "|" + F.string(from: Date().addingTimeInterval(60)) : ""; let duoi = vao.isEmpty ? "" : "&input=text&text=" + vao.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!; print("KHONG", ban, vao); XCUIDevice.shared.system.open(URL(string: "shortcuts://run-shortcut?name=" + (ban == "that" ? "GaDenSoDo" : "Ga%20Den") + duoi)!); sleep(4)
     var xong = 0; for k in 0..<22 {
       if hs.state == .runningForeground { ghi("quyen\(k)", hs); quyen("sauquyen\(k)"); xong = 0; continue }
       for a in [pt, nen] { if let o = tim(a, "^(allow|cho phép|always allow|luôn cho phép|allow once|cho phép một lần|run|chạy|ok)\\|", cho: 0.4) { ghi("hoi\(k)", a); cham(a, o); xong = 0; sleep(2) } }
@@ -88,12 +88,7 @@ final class P: XCTestCase {
   // như người dùng: mở phím tắt, cho quyền đọc Sức khỏe, rồi bấm nút chạy trong màn soạn
   func test10Quyen() {
     pt.launch(); sleep(8); bam(pt, qua, cho: 1); bam(pt, "\\|ellipsis.circle.fill$", cho: 12); sleep(8); ghi("soan1", pt)
-    // iPhone cho quyền từng loại số đo: bấm lần lượt từng nút, nút nào nằm dưới thanh công cụ thì kéo lên
-    var trong = 0; for k in 0..<18 {
-      let N = cay(pt).filter { $0.f.midY > 110 && $0.l.range(of: "^(cho phép truy cập|allow access)$", options: [.regularExpression, .caseInsensitive]) != nil }
-      if let o = N.first(where: { $0.f.midY < 690 }) { trong = 0; print("BAM QUYEN", o.f); cham(pt, o); sleep(7); if hs.state == .runningForeground { ghi("bangquyen\(k)", hs) }; quyen("q\(k)"); sleep(3) }
-      else { trong += 1; if trong > 9 || (N.isEmpty && tim(pt, "^(sao chép|copy)", tu: 100, cho: 0.3) != nil) { print("DA CO QUYEN", k); break }; let c = pt.coordinate(withNormalizedOffset: .zero); c.withOffset(CGVector(dx: 394, dy: 600)).press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 394, dy: 330))); sleep(2) }
-    }; ghi("duquyen", pt)
+    capquyen()
     for k in 0..<3 { pt.swipeUp(); sleep(1); ghi("xem\(k)", pt) }
   }
   // bật công tắc cho phép phím tắt chia sẻ nhiều dữ liệu trong Cài đặt
@@ -102,5 +97,23 @@ final class P: XCTestCase {
     func toi(_ mau: String, _ lan: Int) -> Bool { for _ in 0..<lan { if let o = tim(cd, mau, tu: 90, cho: 1), o.f.midY < 790 { cham(cd, o); sleep(3); return true }; let c = cd.coordinate(withNormalizedOffset: .zero); c.withOffset(CGVector(dx: 200, dy: 650)).press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 200, dy: 300))); sleep(1) }; print("KHONG TOI", mau); return false }
     _ = toi("^(ứng dụng|apps)\\|", 9); ghi("cd1", cd); _ = toi("^(phím tắt|shortcuts)\\|", 14); ghi("cd2", cd); _ = toi("^(nâng cao|advanced)\\|", 5); ghi("cd3", cd)
     if let o = tim(cd, "^(cho phép chia sẻ lượng dữ liệu lớn|allow sharing large amounts of data)", tu: 90, cho: 5) { print("DONG CONG TAC", o.l, o.f); cd.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 345, dy: o.f.midY)).tap(); sleep(3); ghi("cd4", cd); for a in [cd, nen] { bam(a, "^(cho phép|allow|bật|turn on|ok|tiếp tục|continue)\\|", cho: 2) }; sleep(2); ghi("cd5", cd) } else { print("DONG", cay(cd).map(\.l).filter { !$0.isEmpty }.joined(separator: " ; ").prefix(900)) }
+  }
+  func capquyen() {
+    // iPhone cho quyền từng loại số đo: bấm lần lượt từng nút, nút nào nằm dưới thanh công cụ thì kéo lên
+    var trong = 0; for k in 0..<18 {
+      let N = cay(pt).filter { $0.f.midY > 110 && $0.l.range(of: "^(cho phép truy cập|allow access)$", options: [.regularExpression, .caseInsensitive]) != nil }
+      if let o = N.first(where: { $0.f.midY < 690 }) { trong = 0; print("BAM QUYEN", o.f); cham(pt, o); sleep(7); if hs.state == .runningForeground { ghi("bangquyen\(k)", hs) }; quyen("q\(k)"); sleep(3) }
+      else { trong += 1; if trong > 9 || (N.isEmpty && tim(pt, "^(sao chép|copy)", tu: 100, cho: 0.3) != nil) { print("DA CO QUYEN", k); break }; let c = pt.coordinate(withNormalizedOffset: .zero); c.withOffset(CGVector(dx: 394, dy: 600)).press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 394, dy: 330))); sleep(2) }
+    }; ghi("duquyen", pt)
+  }
+  // như người dùng: mở trang, tải phím tắt, mở file, bấm Thêm phím tắt, cho quyền ngay trong màn vừa mở
+  func test12Them() {
+    sf.terminate(); sf.launch(); for _ in 0..<3 { XCUIDevice.shared.system.open(URL(string: "http://localhost:8123/tai.html")!); if tim(sf, "^tải phím tắt\\|", cho: 25) != nil { break } }
+    for _ in 0..<3 { if !bam(sf, "xmark.circle.fill|^(close|đóng)\\|", cho: 3) { break }; sleep(1) }
+    bam(sf, "^tải phím tắt\\|"); sleep(4); ghi("hoi", sf); if let o = tim(sf, "^(download|tải về|tải xuống)\\|", tu: 170, cho: 8) { cham(sf, o) }; sleep(6); ghi("tai", sf)
+    if !bam(sf, "DownloadsButton|^(downloads|mục tải về|tải về),?.*\\|.*(download|Download)", cho: 3) { bam(sf, "PageFormatMenuButton", cho: 4) }; sleep(3); ghi("menu", sf)
+    bam(sf, "^(show downloads|downloads|mục tải về|hiển thị mục tải về|bản tải về|tải về)", cho: 4); sleep(4); ghi("ds", sf); if let o = tim(sf, "GaDenSoDo", tu: 90, cho: 5) { cham(sf, o) }; sleep(9)
+    for k in 0..<4 { ghi("pt\(k)", pt); if bam(pt, "^(add shortcut|thêm phím tắt|set up shortcut|thiết lập phím tắt|continue|tiếp tục|add anyway|vẫn thêm)\\|", cho: 6) { print("QUYEN DA BAM THEM"); sleep(6) } else { break } }
+    ghi("dathem", pt); if cay(pt).contains(where: { $0.l.lowercased().hasPrefix("cho phép truy cập") }) == false { bam(pt, "\\|ellipsis.circle.fill$", cho: 6); sleep(6) }; capquyen()
   }
 }
