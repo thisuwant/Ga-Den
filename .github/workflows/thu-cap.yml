@@ -27,15 +27,15 @@ jobs:
           true
       - run: |
           set +e; xcrun simctl boot $P; (cd thu/ui4; xcodegen -q; xcodebuild build-for-testing -project Thu4.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head); xcrun simctl bootstatus $P -b | tail -1
-          xcrun simctl spawn $P defaults write -g AppleLanguages -array vi en; xcrun simctl spawn $P defaults write -g AppleLocale vi_VN; xcrun simctl shutdown $P; xcrun simctl boot $W; xcrun simctl boot $P; xcrun simctl bootstatus $P -b | tail -1; xcrun simctl bootstatus $W -b | tail -1; sleep 15; xcrun simctl list pairs | grep -B2 "Booted" | head -6; true
+          xcrun simctl spawn $P defaults write -g AppleLanguages -array vi en; xcrun simctl spawn $P defaults write -g AppleLocale vi_VN; xcrun simctl shutdown $P; xcrun simctl boot $P; xcrun simctl bootstatus $P -b | tail -1; xcrun simctl list pairs | grep -B2 "Booted" | head -6; true
       - timeout-minutes: 12
         run: |
           set +e; (cd thu/web && python3 -m http.server 8000 >/dev/null 2>&1 &)
           cd thu/ui4; rm -rf ~/ra-ui; xcodebuild test-without-building -project Thu4.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/testA_Tai 2>&1 | grep -E "BUOC|BAM|KHONG|DA THEM|TRANG|error:|passed|failed" | cut -c1-260; true
       - timeout-minutes: 2
         run: |
-          set +e; for d in $P $W; do echo "TIM trong $d"; find ~/Library/Developer/CoreSimulator/Devices/$d/data -type f -size -3M -mmin -15 2>/dev/null | xargs -I{} grep -lE "Gà Đen|Đẩy ngực thanh đòn" "{}" 2>/dev/null | sed "s#.*$d##" | head -8; done; true
+          set +e; for d in $P; do echo "TIM trong $d"; find ~/Library/Developer/CoreSimulator/Devices/$d/data -type f -size -3M -mmin -15 2>/dev/null | xargs -I{} grep -lE "Gà Đen|Đẩy ngực thanh đòn" "{}" 2>/dev/null | sed "s#.*$d##" | head -8; done; true
       - if: always()
         run: |
-          set +e; mkdir -p ra; cp ~/ra-ui/* ra/; xcrun simctl io $W screenshot ra/w.png; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
+          set +e; mkdir -p ra; cp ~/ra-ui/* ra/; true; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
           git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/thu-anh2 --force
