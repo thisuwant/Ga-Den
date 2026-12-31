@@ -134,9 +134,9 @@ const nhomcua = c => NHOM[c] || NHOM[Object.keys(THAY).find(b => THAY[b].some(i 
 let khu = 0;
 function thuvien(i) {
   khu = i; const ks = KHU[i][1].split(' '), L = Object.keys(EX).filter(c => chinhcua(c).some(k => ks.includes(k)));
-  $('tvc').innerHTML = KHU.map((k, j) => `<button data-tv="${j}" aria-pressed="${j === i}">${k[0]}</button>`).join(''); $('tvc').querySelector('[aria-pressed=true]').scrollIntoView({ inline: 'center', block: 'nearest' });
+  $('tvc').innerHTML = KHU.map((k, j) => `<button data-tv="${j}" aria-pressed="${j === i}">${k[0]}</button>`).join('');
   $('tvl').innerHTML = L.map(c => `<li><button data-xembai="${c}">${im(k3(c))}<div><b>${EX[c].n}</b><span>${EQN[EQ[c]]}. ${chinhcua(c).map((k, j) => j ? MUC[k][0].toLowerCase() : MUC[k][0]).join(', ')}</span></div><i class="xem3">3D</i></button></li>`).join('');
-  if (!$('tv').open) $('tv').showModal(); $('tv').scrollTop = 0; ngu3();
+  if (!$('tv').open) $('tv').showModal(); $('tv').scrollTop = 0; { const o = $('tvc'), b = o.querySelector('[aria-pressed=true]'); o.scrollLeft = b.offsetLeft - (o.clientWidth - b.offsetWidth) / 2 } ngu3();
 }
 function xembai(c) {
   const e = EX[c], l = last(c), K = kt(c); $('xn').textContent = e.n; $('xt').textContent = `${EQN[EQ[c]]}${l ? '. Lần trước ' + muc(c, MUCTA.co(l.s)[0]) : ''}`; $('xb').innerHTML = m3(k3(c), e.n, '');
@@ -300,6 +300,7 @@ const nhap = {}, dau0 = { thanh: 20, don: 5, may: 10, cap: 5, xa: 0, khong: 0 };
 const bai = () => S && page > 0 && page < total() - 1 ? S.x[page - 1] : null;
 const dangghi = (x, i, g = goi(x)) => { const c = x[0], z = nhap[dk(c, i)], t = now(c)?.s[i]; return [0, 1].map(j => z?.[j] ?? t?.[j] ?? g.ds[i][j]) };
 function ghi() {
+  if (S) $('luc').textContent = page === total() - 1 ? '' : 'Xong ' + gio(Date.now() + conlai() * 6e4);
   const h = $('ghi'), x = bai(); h.hidden = !x; if (!x) { $('sau').classList.remove('nhe'); return }
   const c = x[0], n = sets(x), i = setnay(x), g = goi(x), w = nong(x), k = Math.min(w.length, +done[knong(c)] || 0), sec = !!GIAY[c]; $('sau').classList.toggle('nhe', i >= 0);
   if (i < 0) { h.innerHTML = `<div class="gn du"><strong>${IC.tick} Đủ ${n} set</strong>${more(c) < 2 ? `<button data-them="${c}">+ Thêm set</button>` : ''}</div>`; return }
@@ -327,7 +328,7 @@ function tongket(q) {
 function tap(keep) {
   if (!S) return; const n = total(); page = Math.max(0, Math.min(n - 1, page)); try { sessionStorage.setItem('gym60-trang', cur[0] + ' ' + page) } catch {}
   const y = $('than').scrollTop, q = count();
-  $('buoc').textContent = page === 0 ? 'Khởi động' : page === n - 1 ? 'Giãn cơ' : `Bài ${page}/${S.x.length}`; $('luc').textContent = page === n - 1 ? '' : 'Xong ' + gio(Date.now() + conlai() * 6e4);
+  $('buoc').textContent = page === 0 ? 'Khởi động' : page === n - 1 ? 'Giãn cơ' : `Bài ${page}/${S.x.length}`;
   $('vach').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i === page ? 'nay' : i > 0 && i < n - 1 ? okEx(S.x[i - 1]) ? 'on' : '' : i < page ? 'on' : ''}"></i>`).join('');
   let b;
   if (page === 0) b = `<div class="in pad"><h2>Khởi động ${S.wm} phút</h2><p style="margin-top:8px">Làm lần lượt, rồi vào set làm nóng của bài đầu tiên.</p><button class="go" data-dan="gymw" style="margin-top:16px">Tập theo hình</button><div class="grid">${S.w.map(wu).join('')}</div></div>`;
@@ -488,11 +489,13 @@ function khoiphuc(txt) {
 
 // ---- Đưa app ra màn hình chính. Ở đó app chạy toàn màn hình, và không bị Safari xoá dữ liệu khi lâu không mở
 const WEB = !!document.querySelector('link[rel=manifest]') && self === top, DACAI = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+const TRONG = (navigator.userAgent.match(/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i) || [''])[0]; // trình duyệt nằm trong app khác, dữ liệu ở đó tách riêng
 let timthay = null;
 function caidat() {
+  if (WEB && TRONG) return `<div class="warnb" style="margin-bottom:16px"><p><b>Đang mở trong ${/zalo/i.test(TRONG) ? 'Zalo' : /insta/i.test(TRONG) ? 'Instagram' : /line/i.test(TRONG) ? 'Line' : 'Facebook'}.</b> Những gì ghi ở đây sẽ không có khi bạn mở bằng ${IOS ? 'Safari' : 'Chrome'}. Bấm nút ba chấm ở góc, chọn mở bằng trình duyệt rồi hãy điền hồ sơ.</p></div>`;
   if (!codl() && timthay) return `<div class="tip" style="margin-bottom:16px"><p><b>Tìm thấy dữ liệu đã lưu trên máy này:</b> ${timthay.n} bài đã ghi.</p><div class="row2"><button class="act main" data-tim="1">Khôi phục</button><button class="act" data-tim="0">Bỏ qua</button></div></div>`;
   if (!codl() && WEB && DACAI) return `<div class="tip" style="margin-bottom:16px"><p><b>Đã dùng Gà Đen trên Safari?</b> App ngoài màn hình chính lưu riêng. Bấm Sao chép dữ liệu bên Safari rồi quay lại đây dán vào.</p><div class="row2"><button class="act main" data-danbo="1">Dán dữ liệu</button></div><p class="note" id="danm" role="status"></p></div>`;
-  if (WEB && !DACAI && IOS && P && !get('gym60-cai2', 0)) return `<div class="tip" style="margin-bottom:16px"><p><b>Đưa Gà Đen ra màn hình chính.</b> Mất thanh địa chỉ nên hình to hơn, và Safari không tự xoá nhật ký khi bạn lâu không mở.</p><ol style="margin-top:8px"><li>Bấm <b>Sao chép dữ liệu</b> ở dưới.</li><li>Mở menu <b>Chia sẻ</b> của Safari, chọn <b>Thêm vào MH chính</b>. Không thấy nút Chia sẻ thì bấm nút ba chấm hoặc nút ở đầu thanh địa chỉ.</li><li>Mở Gà Đen ngoài màn hình chính, bấm <b>Dán dữ liệu</b>.</li></ol><div class="row2"><button class="act main" data-cai="chep">Sao chép dữ liệu</button><button class="act" data-cai="thoi">Không cần</button></div><p class="note" id="caim" role="status"></p></div>`;
+  if (WEB && !DACAI && IOS && P && !get('gym60-cai2', 0)) return `<div class="tip" style="margin-bottom:16px"><p><b>Đưa Gà Đen ra màn hình chính.</b> Không còn thanh địa chỉ nên hình to hơn, và Safari không tự xoá nhật ký khi bạn lâu không mở.</p><ol style="margin-top:8px"><li>Bấm <b>Sao chép dữ liệu</b> ở dưới.</li><li>Mở menu <b>Chia sẻ</b> của Safari, chọn <b>Thêm vào MH chính</b>. Không thấy nút Chia sẻ thì bấm nút ba chấm hoặc nút ở đầu thanh địa chỉ.</li><li>Mở Gà Đen ngoài màn hình chính, bấm <b>Dán dữ liệu</b>.</li></ol><div class="row2"><button class="act main" data-cai="chep">Sao chép dữ liệu</button><button class="act" data-cai="thoi">Không cần</button></div><p class="note" id="caim" role="status"></p></div>`;
   return '';
 }
 if (!codl()) (async () => { try { const r = await (await caches.open('gym60-dulieu')).match('dulieu.json'); if (!r) return; const t = await r.text(), o = JSON.parse(t); timthay = { t, n: Object.keys(o.tap || {}).length }; home() } catch {} })();
@@ -591,9 +594,9 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // Để yên hai phút thì ngừng vẽ 3D cho đỡ hao pin, chạm vào là chạy tiếp
 let cham = Date.now(), ngung = null;
-for (const k of ['pointerdown', 'keydown', 'scroll']) addEventListener(k, () => { cham = Date.now(); if (ngung) { const b = ngung; ngung = null; if (b.isConnected && b.api?.song() && !b.api.dang()) { b.api.chay(true); b.ve?.() } } }, { capture: true, passive: true });
+for (const k of ['pointerdown', 'keydown', 'scroll']) addEventListener(k, e => { cham = Date.now(); if (ngung) { const b = ngung; ngung = null; if (e.target.closest?.('[data-chay]')) return; if (b.isConnected && b.api?.song() && !b.api.dang()) { b.api.chay(true); b.ve?.() } } }, { capture: true, passive: true });
 setInterval(() => { if (ngung || DA || document.hidden || Date.now() - cham < 12e4) return; const b = all('.m3.co,.san.co').find(b => b.api?.song() && b.api.dang()); if (b) { b.api.chay(false); b.ve?.(); ngung = b } }, 5e3);
-if (window.visualViewport) { const v = visualViewport, f = () => { const t = $('tap'), mo = !t.hidden && innerHeight - v.height > 130; t.classList.toggle('phim', mo); t.style.height = mo ? v.height + 'px' : ''; t.style.top = mo ? v.offsetTop + 'px' : '' }; v.addEventListener('resize', f); v.addEventListener('scroll', f) }
+if (window.visualViewport) { const v = visualViewport, f = () => { const t = $('tap'), mo = !t.hidden && v.scale < 1.05 && innerHeight - v.height > 130 && !!document.activeElement?.closest('#tap input,#tap textarea'); t.classList.toggle('phim', mo); t.style.height = mo ? v.height + 'px' : ''; t.style.top = mo ? v.offsetTop + 'px' : '' }; v.addEventListener('resize', f); v.addEventListener('scroll', f) }
 
 $('nen').innerHTML = NEN.map(x => `<details><summary>${x[0]}</summary><div>${x[1]}</div></details>`).join('');
 // iPhone hay tự tải lại trang khi thoát ra vào lại: về đúng bài đang tập và chạy tiếp giờ nghỉ còn dở
