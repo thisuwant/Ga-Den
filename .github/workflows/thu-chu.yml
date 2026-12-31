@@ -1,0 +1,13 @@
+name: Thử chữ
+on:
+  push:
+    branches: ['claude/thu-iphone']
+    paths: ['thu/chu.sh', '.github/workflows/thu-chu.yml']
+permissions: { contents: read }
+jobs:
+  chu:
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash thu/chu.sh
