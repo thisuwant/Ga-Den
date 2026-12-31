@@ -1,0 +1,12 @@
+41,373,320,156 [] Tệp không tồn tại.
+71,396,260,22 [] Tệp không tồn tại.
+71,426,260,20 [] Không thể tìm thấy phím tắt “Ga Den”.
+328,373,30,76 [] Thanh cuộn dọc, 2 trang
+41,416,320,30 [] Thanh cuộn ngang, 1 trang
+328,373,30,76 [] Thanh cuộn dọc, 2 trang
+41,416,320,30 [] Thanh cuộn ngang, 1 trang
+57,465,288,48 [] OK
+328,449,30,80 [] Thanh cuộn dọc, 1 trang
+41,496,320,30 [] Thanh cuộn ngang, 1 trang
+328,449,30,80 [] Thanh cuộn dọc, 1 trang
+41,496,320,30 [] Thanh cuộn ngang, 1 trang
