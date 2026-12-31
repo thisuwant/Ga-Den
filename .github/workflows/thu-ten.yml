@@ -1,0 +1,15 @@
+name: Thử tên số đo
+on:
+  push:
+    branches: ['claude/thu-iphone']
+    paths: ['thu/ten/**', '.github/workflows/thu-ten.yml']
+permissions: { contents: write }
+jobs:
+  ten:
+    strategy: { fail-fast: false, matrix: { may: [macos-15, macos-14] } }
+    runs-on: ${{ matrix.may }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e; xcrun simctl runtime list 2>/dev/null | grep iOS | head -6; python3 thu/ten/ten.py | sort -u | head -400
