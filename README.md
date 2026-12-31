@@ -28,6 +28,14 @@ Cần máy Mac có Xcode 26 trở lên, Node.js 22 trở lên, iPhone từ iOS 1
 
 Apple ID miễn phí: app hết hạn sau 7 ngày, phải bấm Run lại. Tài khoản Apple Developer trả phí: gửi cho bạn bè qua TestFlight hoặc đưa lên App Store.
 
+## Apple Watch
+
+Trang web không chạy trên đồng hồ. Thư mục `apple-watch` là bản dựng thử bằng SwiftUI: danh sách bài, ghi set bằng núm xoay, đếm giờ nghỉ rung cổ tay. Bản này đã chạy trên Apple Watch giả lập, còn dùng số liệu mẫu, chưa nối với app trên iPhone và chưa ghi vào app Sức khỏe. Muốn cài lên đồng hồ của bạn bè thì cần tài khoản Apple Developer trả phí và TestFlight.
+
+## Kiểm trong Safari thật
+
+Mục **Actions**, chọn **Kiểm Safari iPhone**, bấm Run workflow: mở app trong Safari của iPhone giả lập, đi hết một buổi tập và chụp ảnh từng màn.
+
 ## Trước khi đưa lên App Store
 
 - Xin nhóm Foundation đồng ý bằng văn bản cho dùng giáo án, video và ảnh cắt từ video.

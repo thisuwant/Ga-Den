@@ -1,0 +1,9 @@
+name: DongHo
+options: { bundleIdPrefix: vn.giaoan, deploymentTarget: { watchOS: "10.0" } }
+targets:
+  GaDen:
+    type: application
+    platform: watchOS
+    sources: [W]
+    settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0", PRODUCT_BUNDLE_IDENTIFIER: vn.giaoan.gym60.dongho, INFOPLIST_KEY_WKWatchOnly: YES, INFOPLIST_KEY_WKApplication: YES, INFOPLIST_KEY_CFBundleDisplayName: "Gà Đen", CODE_SIGNING_ALLOWED: NO }
+schemes: { GaDen: { build: { targets: { GaDen: all } } } }
