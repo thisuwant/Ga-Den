@@ -7,6 +7,8 @@ permissions: { contents: write }
 env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
 jobs:
   cap15:
+    strategy: { fail-fast: false, matrix: { include: [{ ios: 18, anh: thu-anh2 }, { ios: 26, anh: thu-anh7 }] } }
+    name: cap-${{ matrix.ios }}
     runs-on: macos-15
     timeout-minutes: 32
     steps:
@@ -18,7 +20,7 @@ jobs:
           import json,subprocess,sys
           d=json.loads(subprocess.run(['xcrun','simctl','list','devices','available','-j'],capture_output=True,text=True).stdout)['devices'];key=lambda k:[int(n) for n in k.split('SimRuntime.')[-1].split('-')[1:]]
           L=lambda h:sorted((key(k),x['name'],x['udid']) for k in d if '.'+h+'-' in k for x in d[k])
-          I=[x for x in L('iOS') if x[1] in('iPhone 17','iPhone 16')];O=[x for x in L('watchOS') if 'mm' in x[1]];print([(x[0],x[1]) for x in I],[(x[0],x[1]) for x in O],file=sys.stderr);p=I[-1];w=O[-1]
+          I=[x for x in L('iOS') if x[1] in('iPhone 17','iPhone 16')];O=[x for x in L('watchOS') if 'mm' in x[1]];print([(x[0],x[1]) for x in I],[(x[0],x[1]) for x in O],file=sys.stderr);v=${{ matrix.ios }};I=[x for x in I if x[0][0]==v];O=[x for x in O if x[0][0]==(11 if v==18 else 26)];p=I[-1];w=O[-1]
           pr=json.loads(subprocess.run(['xcrun','simctl','list','pairs','-j'],capture_output=True,text=True).stdout)['pairs'];co=[v for v in pr.values() if v['phone']['udid']==p[2]]
           W=co[0]['watch']['udid'] if co else w[2]
           if not co: print('GHEP',subprocess.run(['xcrun','simctl','pair',w[2],p[2]],capture_output=True,text=True),file=sys.stderr)
@@ -38,4 +40,4 @@ jobs:
       - if: always()
         run: |
           set +e; mkdir -p ra; cp ~/ra-ui/* ra/; true; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
-          git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/thu-anh2 --force
+          git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/${{ matrix.anh }} --force

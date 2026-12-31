@@ -25,20 +25,11 @@ final class P: XCTestCase {
   func manhinh(_ ten: String) { P.so += 1; try? XCUIScreen.main.screenshot().pngRepresentation.write(to: thu.appendingPathComponent(String(format: "%02d-", P.so) + ten + ".png")); print("BUOC", ten) }
   // Safari: tải về, bấm file trong danh sách, chờ app Thể dục hiện buổi tập
   func testA_Tai() {
-    print("TRANG", trang()); dong(); bam(sf, "^tai blob\\|"); bamGiua(sf, "^(download|tải về|tải xuống)\\|", cho: 8); sleep(4); ghi("a-xong", sf)
-    if !bam(sf, "DownloadsButton|^(downloads|mục tải về|tải về),?.*\\|.*(download|Download)", cho: 3) { bam(sf, "PageFormatMenuButton", cho: 4) }
-    sleep(3); ghi("a-menu", sf); if tim(sf, "^ga-den-nguc", tu: 90, cho: 2) == nil { bam(sf, "^(show downloads|downloads|mục tải về|hiển thị mục tải về|bản tải về|tải về)", cho: 4); sleep(3); ghi("a-ds", sf) }
-    bamGiua(sf, "^ga-den-nguc", tu: 90, cho: 4); for k in 0..<4 { sleep(6); manhinh("a-mo\(k)"); bam(nen, "^(don.t allow|không cho phép|từ chối)\\|", cho: 2) }; ghi("a-theduc", td); bam(td, "^(continue|tiếp tục)\\|", cho: 2); sleep(2); if bam(td, "add to.*watch|thêm vào.*watch|^(add|thêm)\\|", cho: 4) { sleep(8); manhinh("a-dathem"); ghi("a-dathem", td) } else { td.swipeUp(); td.swipeUp(); sleep(2); ghi("a-cuoi", td); if bam(td, "add to.*watch|thêm vào.*watch", cho: 3) { sleep(8); ghi("a-dathem", td) } }
-  }
-  // Bản đưa ra màn hình chính: bấm tải và bấm chia sẻ
-  func testC_Ngoai() {
-    print("TRANG", trang()); dong(); bam(sf, "MoreButton|MoreMenuButton|^(more|khác|thêm)\\|$", cho: 4); bam(sf, "^(share|chia sẻ)", cho: 4); sleep(4); ghi("c-chiase", sf)
-    for _ in 0..<4 { if let o = tim(sf, "^(add to home screen|thêm vào màn hình chính|thêm vào mh chính)", cho: 2), o.f.midY < 850 { cham(sf, o); break }; if !bam(sf, "^(more|khác|thêm)\\|actionGroupCell|^(view more|xem thêm|more|khác|thêm)\\|", cho: 2) { sf.swipeUp() }; sleep(2) }
-    sleep(3); ghi("c-them", sf); bamGiua(sf, "^(add|thêm|xong)\\|", tu: 40, cho: 6); sleep(5); XCUIDevice.shared.press(.home); sleep(3); ghi("c-manhinh", nen)
-    for _ in 0..<3 { if let o = tim(nen, "^thu file", cho: 2) { cham(nen, o); break }; nen.swipeLeft(); sleep(2) }
-    sleep(9); manhinh("c-mo"); let web = XCUIApplication(bundleIdentifier: "com.apple.webapp"); print("WEB", web.state.rawValue); ghi("c-cay", web)
-    bam(web, "^tai blob\\|", cho: 5); sleep(5); manhinh("c-tai"); ghi("c-tai", web); if bamGiua(web, "^(download|tải về|tải xuống)\\|", cho: 3) { sleep(4); ghi("c-tai2", web) }
-    if bam(web, "fitness|thể dục", cho: 2) { sleep(9); manhinh("c-theduc") } else if bam(web, "^(more|khác|thêm).*\\||^(share|chia sẻ)\\|", cho: 2) { sleep(4); ghi("c-tai3", web); if bam(web, "fitness|thể dục", cho: 3) { sleep(9); manhinh("c-theduc") } }
-    for k in 0..<2 { sleep(5); manhinh("c-cuoi\(k)") }
+    // làm quen app Thể dục trước, như máy của người đã dùng Apple Watch
+    td.launch(); sleep(8); for k in 0..<9 { bam(nen, "^(don.t allow|không cho phép|từ chối)\\|", cho: 1); if !bam(td, "^(continue|tiếp tục|not now|để sau|skip|bỏ qua|done|xong|get started)\\|", cho: 3) { break }; sleep(3); if k == 8 { print("CON DAI") } }; ghi("a-lamquen", td)
+    print("TRANG", trang()); dong(); bam(sf, "^tai blob\\|"); bamGiua(sf, "^(download|tải về|tải xuống)\\|", cho: 8); sleep(4); bam(sf, "PageFormatMenuButton", cho: 4); sleep(3)
+    if tim(sf, "^ga-den-nguc", tu: 90, cho: 2) == nil { bam(sf, "^(show downloads|downloads|mục tải về|hiển thị mục tải về|bản tải về|tải về)", cho: 4); sleep(3) }
+    ghi("a-ds", sf); bamGiua(sf, "^ga-den-nguc", tu: 90, cho: 4); sleep(9); manhinh("a-mo"); bam(nen, "^(don.t allow|không cho phép|từ chối)\\|", cho: 2); sleep(2); ghi("a-theduc", td)
+    if bam(td, "add to.*watch|thêm vào.*watch", cho: 5) { sleep(8); manhinh("a-dathem"); ghi("a-dathem", td); print("DA THEM") } else { td.swipeUp(); td.swipeUp(); td.swipeUp(); sleep(2); ghi("a-cuoi", td); if bam(td, "add to.*watch|thêm vào.*watch", cho: 3) { sleep(8); ghi("a-dathem", td); print("DA THEM") } }
   }
 }
