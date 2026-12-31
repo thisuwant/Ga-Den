@@ -30,15 +30,21 @@ final class P: XCTestCase {
     sleep(3); ghi("a-menu", sf); if tim(sf, "^ga-den-nguc", tu: 90, cho: 2) == nil { bam(sf, "^(show downloads|downloads|mục tải về|hiển thị mục tải về|bản tải về|tải về)", cho: 4); sleep(3); ghi("a-ds", sf) }
     bamGiua(sf, "^ga-den-nguc", tu: 90, cho: 4); for k in 0..<4 { sleep(6); manhinh("a-mo\(k)"); bam(nen, "^(don.t allow|không cho phép|từ chối)\\|", cho: 2) }; ghi("a-theduc", td); td.swipeUp(); td.swipeUp(); sleep(2); ghi("a-cuoi", td)
   }
+  // nút trong bảng Chia sẻ do tiến trình khác vẽ, phải để XCUITest tự tính chỗ bấm
+  @discardableResult func bamNut(_ a: XCUIApplication, _ f: String, cho: TimeInterval = 6) -> Bool { let e = a.descendants(matching: .any).matching(NSPredicate(format: f)).firstMatch; guard e.waitForExistence(timeout: cho) else { print("KHONG THAY", f); return false }; print("BAM NUT", e.label.prefix(50), e.frame); e.tap(); return true }
   // Bản đưa ra màn hình chính: bấm tải và bấm chia sẻ
   func testC_Ngoai() {
-    print("TRANG", trang()); dong(); bam(sf, "MoreButton|MoreMenuButton|^(more|khác|thêm)\\|$", cho: 4); bam(sf, "^(share|chia sẻ)", cho: 4); sleep(4); ghi("c-chiase", sf)
-    for _ in 0..<4 { if let o = tim(sf, "^(add to home screen|thêm vào màn hình chính|thêm vào mh chính)", cho: 2), o.f.midY < 850 { cham(sf, o); break }; if !bam(sf, "^(more|khác|thêm)\\|actionGroupCell|^(view more|xem thêm|more|khác|thêm)\\|", cho: 2) { sf.swipeUp() }; sleep(2) }
-    sleep(3); ghi("c-them", sf); bamGiua(sf, "^(add|thêm|xong)\\|", tu: 40, cho: 6); sleep(5); XCUIDevice.shared.press(.home); sleep(3); ghi("c-manhinh", nen)
+    print("TRANG", trang()); dong(); if tim(sf, "ShareButton|^(share|chia sẻ)\\|", tu: 700, cho: 2) != nil, bam(sf, "ShareButton|^(share|chia sẻ)\\|", cho: 2) {} else { bam(sf, "MoreButton|MoreMenuButton|^(more|khác|thêm)\\|$", cho: 4); bam(sf, "^(share|chia sẻ)", cho: 4) }
+    sleep(5); ghi("c-chiase", sf); let hc = "label BEGINSWITH[c] 'Thêm vào Màn hình chính' OR label BEGINSWITH[c] 'Thêm vào MH chính' OR label BEGINSWITH[c] 'Add to Home Screen'"
+    if !sf.descendants(matching: .any).matching(NSPredicate(format: hc)).firstMatch.exists { bamNut(sf, "identifier == 'actionGroupCell' AND (label ==[c] 'Thêm' OR label ==[c] 'More' OR label ==[c] 'Xem thêm' OR label ==[c] 'View More')", cho: 3); sleep(3); ghi("c-mo-rong", sf) }
+    for _ in 0..<4 { let e = sf.descendants(matching: .any).matching(NSPredicate(format: hc)).firstMatch; if e.exists && e.isHittable { print("BAM NUT", e.label, e.frame); e.tap(); break }; sf.swipeUp(); sleep(2) }
+    sleep(4); ghi("c-them", sf); bamNut(sf, "(label ==[c] 'Thêm' OR label ==[c] 'Add') AND (identifier CONTAINS 'Add' OR elementType == 9)", cho: 5); sleep(5); XCUIDevice.shared.press(.home); sleep(3); ghi("c-manhinh", nen)
     for _ in 0..<3 { if let o = tim(nen, "^thu file", cho: 2) { cham(nen, o); break }; nen.swipeLeft(); sleep(2) }
-    sleep(9); manhinh("c-mo"); let web = XCUIApplication(bundleIdentifier: "com.apple.webapp"); print("WEB", web.state.rawValue); ghi("c-cay", web)
-    bam(web, "^tai blob\\|", cho: 5); sleep(5); manhinh("c-tai"); ghi("c-tai", web); if bamGiua(web, "^(download|tải về|tải xuống)\\|", cho: 3) { sleep(4); ghi("c-tai2", web) }
-    if bam(web, "fitness|thể dục", cho: 2) { sleep(9); manhinh("c-theduc") } else if bam(web, "^(more|khác|thêm).*\\||^(share|chia sẻ)\\|", cho: 2) { sleep(4); ghi("c-tai3", web); if bam(web, "fitness|thể dục", cho: 3) { sleep(9); manhinh("c-theduc") } }
-    for k in 0..<2 { sleep(5); manhinh("c-cuoi\(k)") }
+    sleep(9); manhinh("c-mo"); let web = XCUIApplication(bundleIdentifier: "com.apple.webapp"); print("WEB", web.state.rawValue); let g = web.state == .runningForeground ? web : sf; ghi("c-cay", g)
+    bam(g, "^tai blob\\|", cho: 5); sleep(5); manhinh("c-tai"); ghi("c-tai", g); if bamGiua(g, "^(download|tải về|tải xuống)\\|", cho: 3) { sleep(5); ghi("c-tai2", g) }
+    if bam(g, "fitness|thể dục", cho: 2) { sleep(9); manhinh("c-theduc") } else if bam(g, "^(more|khác|thêm).*\\||^(share|chia sẻ)\\|", cho: 2) { sleep(4); ghi("c-tai3", g); if bamNut(g, "label CONTAINS[c] 'fitness' OR label CONTAINS[c] 'thể dục'", cho: 3) { sleep(9); manhinh("c-theduc") } }
+    sleep(3); manhinh("c-cuoi"); tep.launch(); sleep(6); for _ in 0..<2 { if !bam(tep, "^(continue|tiếp tục|not now|để sau)\\|", cho: 2) { break }; sleep(2) }; ghi("c-tep", tep)
+    if tim(tep, "^ga-den-nguc", cho: 3) == nil { bamNut(tep, "label ==[c] 'Duyệt' OR label ==[c] 'Browse'", cho: 3); sleep(3); ghi("c-duyet", tep); bam(tep, "^(downloads|tải về|mục tải về)(,.*)?\\|", cho: 3); sleep(3); ghi("c-taive", tep) }
+    bam(tep, "^ga-den-nguc", cho: 4); for k in 0..<3 { sleep(6); manhinh("c-tep-mo\(k)"); bam(nen, "^(don.t allow|không cho phép|từ chối)\\|", cho: 2) }
   }
 }
