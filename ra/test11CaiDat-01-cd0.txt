@@ -1,0 +1,40 @@
+0,62,402,109 [Cài đặt] 
+16,120,112,46 [] Cài đặt
+-120,738,642,271 [AdditionalDimmingOverlay] 
+16,171,370,116 [com.apple.settings.primaryAppleAccount] Tài khoản Apple, Đăng nhập để truy cập dữ liệu iCloud của bạn, App Store, các dịch vụ của Apple, v.v.
+32,200,60,60 [apple.id] apple.id
+100,186,145,26 [] Tài khoản Apple
+100,215,228,57 [] Đăng nhập để truy cập dữ liệu iCloud của bạn, App Store, các dịch vụ của Apple, v.v.
+360,224,7,12 [chevron.forward] 
+16,323,370,54 [com.apple.settings.general] Cài đặt chung
+29,335,148,29 [] Cài đặt chung
+360,344,7,12 [chevron.forward] 
+16,377,370,54 [com.apple.settings.accessibility] Trợ năng
+29,389,109,29 [] Trợ năng
+360,398,7,12 [chevron.forward] 
+16,431,370,54 [com.apple.settings.siri] Apple Intelligence & Siri
+29,443,222,29 [] Apple Intelligence & Siri
+360,452,7,12 [chevron.forward] 
+16,485,370,54 [com.apple.settings.camera] Camera
+29,497,101,28 [] Camera
+360,506,7,12 [chevron.forward] 
+16,539,370,54 [com.apple.settings.standBy] Chế độ chờ
+29,551,129,29 [] Chế độ chờ
+360,560,7,12 [chevron.forward] 
+16,593,370,76 [com.apple.settings.homeScreen] Màn hình chính & Thư viện ứng dụng
+29,608,248,46 [] Màn hình chính & Thư viện ứng dụng
+360,625,7,12 [chevron.forward] 
+16,669,370,54 [com.apple.settings.actionButton] Nút Tác vụ
+29,682,123,29 [] Nút Tác vụ
+360,690,7,12 [chevron.forward] 
+16,723,370,54 [com.apple.settings.search] Tìm kiếm
+29,736,111,29 [] Tìm kiếm
+360,744,7,12 [chevron.forward] 
+16,812,370,54 [com.apple.settings.screenTime] Thời gian sử dụng
+29,825,178,29 [] Thời gian sử dụng
+360,833,7,12 [chevron.forward] 
+0,788,402,86 [Toolbar] Thanh công cụ
+32,803,336,38 [] Tìm kiếm
+335,811,17,22 [Dictate] Đọc chính tả
+45,812,20,18 [magnifyingglass] Tìm kiếm
+335,811,17,22 [Dictate] Đọc chính tả

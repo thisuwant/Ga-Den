@@ -1,0 +1,55 @@
+0,62,402,54 [‌        ‌Ga Den] 
+16,62,44,44 [BackButton] Quay lại
+145,72,86,22 [] ‌        ‌Ga Den, Menu Tác vụ
+16,21,370,43 [] Thêm bộ lọc
+33,34,17,17 [plus.circle] Thêm
+59,32,94,22 [] Thêm bộ lọc
+16,65,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFHKSampleFilteringUnit] 
+32,76,48,22 [] Đơn vị
+354,70,15,34 [] %
+354,76,16,23 [] %
+16,110,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFHKSampleFilteringGroupBy] 
+32,121,84,22 [] Nhóm theo
+297,115,72,34 [] Không có
+297,120,73,23 [] Không có
+16,154,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemSortProperty] 
+32,165,99,22 [] Sắp xếp theo
+268,159,102,34 [] Ngày bắt đầu
+268,165,102,23 [] Ngày bắt đầu
+16,198,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemSortOrder] 
+32,209,50,22 [] Thứ tự
+259,203,110,34 [] Mới nhất trước
+259,209,111,23 [] Mới nhất trước
+16,243,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemLimitEnabled] 
+16,243,370,43 [] Giới hạn
+16,287,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemLimitNumber] 
+32,298,76,22 [] Lấy 1 mục
+276,293,47,32 [Decrement] Mức giảm
+323,293,47,32 [Increment] Mức tăng
+16,364,370,33 [] Văn bản
+32,369,23,23 [] Tùy chọn tác vụ
+333,363,49,34 [] Xóa tác vụ
+16,411,370,246 [editor.action.is.workflow.actions.gettext.WFTextActionText] 
+353,411,30,223 [] Thanh cuộn dọc, 2 trang
+38,624,325,30 [] Thanh cuộn ngang, 1 trang
+353,411,30,223 [] Thanh cuộn dọc, 1 trang
+38,624,325,30 [] Thanh cuộn ngang, 1 trang
+353,411,30,223 [] Thanh cuộn dọc, 1 trang
+38,624,325,30 [] Thanh cuộn ngang, 1 trang
+16,680,370,65 [] Sao chép , Nội dung,  vào bảng nhớ tạm
+32,685,23,23 [] Tùy chọn tác vụ
+333,679,49,34 [] Xóa tác vụ
+16,788,370,33 [] Không có
+32,792,23,23 [] Tùy chọn tác vụ
+333,787,49,34 [] Xóa tác vụ
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+40,747,322,44 [] Tìm kiếm tác vụ
+328,758,17,22 [Dictate] Đọc chính tả
+52,759,20,19 [magnifyingglass] Tìm kiếm
+328,758,17,22 [Dictate] Đọc chính tả
+39,792,50,50 [] hoàn tác
+107,792,50,50 [] làm lại
+176,794,50,50 [] thông tin
+245,791,50,50 [] Chia sẻ
+313,794,50,50 [] phát

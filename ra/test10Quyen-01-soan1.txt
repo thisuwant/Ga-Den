@@ -1,0 +1,32 @@
+0,62,402,54 [‌        ‌Ga Den] 
+16,62,44,44 [BackButton] Quay lại
+145,72,86,22 [] ‌        ‌Ga Den, Menu Tác vụ
+16,143,370,33 [] Tìm mẫu sức khỏe khi
+32,148,23,23 [] Tùy chọn tác vụ
+333,142,49,34 [] Xóa tác vụ
+55,230,291,46 [] Phím tắt không có quyền truy cập vào dữ liệu Nhịp tim của bạn.
+128,292,146,22 [] Cho phép truy cập
+16,364,370,33 [] Tìm mẫu sức khỏe khi
+32,368,23,23 [] Tùy chọn tác vụ
+333,363,49,34 [] Xóa tác vụ
+53,450,294,46 [] Phím tắt không có quyền truy cập vào dữ liệu Năng lượng hoạt động của bạn.
+128,513,146,22 [] Cho phép truy cập
+16,584,370,33 [] Tìm mẫu sức khỏe khi
+32,589,23,23 [] Tùy chọn tác vụ
+333,583,49,34 [] Xóa tác vụ
+55,671,291,46 [] Phím tắt không có quyền truy cập vào dữ liệu Ôxi trong máu của bạn.
+128,733,146,22 [] Cho phép truy cập
+16,805,370,33 [] Văn bản
+32,810,23,23 [] Tùy chọn tác vụ
+333,804,49,34 [] Xóa tác vụ
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+40,747,322,44 [] Tìm kiếm tác vụ
+328,758,17,22 [Dictate] Đọc chính tả
+52,759,20,19 [magnifyingglass] Tìm kiếm
+328,758,17,22 [Dictate] Đọc chính tả
+39,792,50,50 [] hoàn tác
+107,792,50,50 [] làm lại
+176,794,50,50 [] thông tin
+245,791,50,50 [] Chia sẻ
+313,794,50,50 [] phát

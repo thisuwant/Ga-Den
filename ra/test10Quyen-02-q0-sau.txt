@@ -1,0 +1,50 @@
+0,62,402,54 [‌        ‌Ga Den] 
+16,62,44,44 [BackButton] Quay lại
+145,72,86,22 [] ‌        ‌Ga Den, Menu Tác vụ
+16,143,370,65 [] Tìm , Mẫu sức khỏe,  thỏa mãn , Tất cả,  điều kiện sau đây
+32,148,23,23 [] Tùy chọn tác vụ
+333,142,49,34 [] Xóa tác vụ
+16,221,370,133 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemFilter] 
+24,227,346,33 [] Loại , là,  , Heart Rate
+24,271,314,33 [] Ngày bắt đầu,  , hôm nay
+346,272,31,31 [minus.circle] Xóa
+16,310,370,43 [] Thêm bộ lọc
+33,324,17,17 [plus.circle] Thêm
+59,321,94,22 [] Thêm bộ lọc
+16,355,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFHKSampleFilteringUnit] 
+32,365,48,22 [] Đơn vị
+308,360,62,34 [] lần/phút
+308,365,62,23 [] lần/phút
+16,399,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFHKSampleFilteringGroupBy] 
+32,410,84,22 [] Nhóm theo
+297,404,72,34 [] Không có
+297,410,73,23 [] Không có
+16,443,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemSortProperty] 
+32,454,99,22 [] Sắp xếp theo
+268,448,102,34 [] Ngày bắt đầu
+268,454,102,23 [] Ngày bắt đầu
+16,488,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemSortOrder] 
+32,498,50,22 [] Thứ tự
+266,493,103,34 [] Cũ nhất trước
+266,498,104,23 [] Cũ nhất trước
+16,532,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemLimitEnabled] 
+16,532,370,44 [] Giới hạn
+16,609,370,33 [] Tìm mẫu sức khỏe khi
+32,614,23,23 [] Tùy chọn tác vụ
+333,608,49,34 [] Xóa tác vụ
+53,696,294,46 [] Phím tắt không có quyền truy cập vào dữ liệu Năng lượng hoạt động của bạn.
+128,758,146,22 [] Cho phép truy cập
+16,830,370,33 [] Tìm mẫu sức khỏe khi
+32,835,23,23 [] Tùy chọn tác vụ
+333,829,49,34 [] Xóa tác vụ
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+40,747,322,44 [] Tìm kiếm tác vụ
+328,758,17,22 [Dictate] Đọc chính tả
+52,759,20,19 [magnifyingglass] Tìm kiếm
+328,758,17,22 [Dictate] Đọc chính tả
+39,792,50,50 [] hoàn tác
+107,792,50,50 [] làm lại
+176,794,50,50 [] thông tin
+245,791,50,50 [] Chia sẻ
+313,794,50,50 [] phát

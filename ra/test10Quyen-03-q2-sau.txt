@@ -1,0 +1,55 @@
+0,62,402,54 [‌        ‌Ga Den] 
+16,62,44,44 [BackButton] Quay lại
+145,72,86,22 [] ‌        ‌Ga Den, Menu Tác vụ
+16,35,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemSortProperty] 
+32,45,99,22 [] Sắp xếp theo
+268,40,102,34 [] Ngày bắt đầu
+268,45,102,23 [] Ngày bắt đầu
+16,79,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemSortOrder] 
+32,90,50,22 [] Thứ tự
+266,84,103,34 [] Cũ nhất trước
+266,90,104,23 [] Cũ nhất trước
+16,123,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemLimitEnabled] 
+16,123,370,44 [] Giới hạn
+16,200,370,65 [] Tìm , Mẫu sức khỏe,  thỏa mãn , Tất cả,  điều kiện sau đây
+32,205,23,23 [] Tùy chọn tác vụ
+333,199,49,34 [] Xóa tác vụ
+16,279,370,133 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemFilter] 
+24,284,346,33 [] Loại , là,  , Active Calories
+24,329,314,33 [] Ngày bắt đầu,  , hôm nay
+346,330,31,31 [minus.circle] Xóa
+16,368,370,43 [] Thêm bộ lọc
+33,381,17,17 [plus.circle] Thêm
+59,378,94,22 [] Thêm bộ lọc
+16,412,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFHKSampleFilteringUnit] 
+32,423,48,22 [] Đơn vị
+339,417,30,34 [] kcal
+339,423,31,23 [] kcal
+16,456,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFHKSampleFilteringGroupBy] 
+32,467,84,22 [] Nhóm theo
+334,461,35,34 [] Phút
+334,467,36,23 [] Phút
+16,501,370,43 [editor.action.is.workflow.actions.filter.health.quantity.WFHKSampleFilteringFillMissing] 
+16,501,370,44 [] Điền phần thiếu
+16,545,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemSortProperty] 
+32,556,99,22 [] Sắp xếp theo
+297,550,72,34 [] Không có
+297,556,73,23 [] Không có
+16,589,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemLimitEnabled] 
+16,589,370,44 [] Giới hạn
+16,667,370,33 [] Tìm mẫu sức khỏe khi
+32,671,23,23 [] Tùy chọn tác vụ
+333,666,49,34 [] Xóa tác vụ
+55,753,291,46 [] Phím tắt không có quyền truy cập vào dữ liệu Ôxi trong máu của bạn.
+128,816,146,22 [] Cho phép truy cập
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+40,747,322,44 [] Tìm kiếm tác vụ
+328,758,17,22 [Dictate] Đọc chính tả
+52,759,20,19 [magnifyingglass] Tìm kiếm
+328,758,17,22 [Dictate] Đọc chính tả
+39,792,50,50 [] hoàn tác
+107,792,50,50 [] làm lại
+176,794,50,50 [] thông tin
+245,791,50,50 [] Chia sẻ
+313,794,50,50 [] phát
