@@ -23,17 +23,20 @@ final class P: XCTestCase {
     for _ in 0..<14 { if let o = tim(sk, "^(luyện tập thể lực truyền thống|traditional strength training)\\|", cho: 1), o.f.midY < 800 { cham(sk, o); break }; sk.swipeUp(); usleep(500_000) }
     sleep(3); ghi("sk-daloai", sk); bam(sk, "^(thêm|add|xong|done|lưu|save)\\|", cho: 4); sleep(4); ghi("sk-xong", sk)
   }
+  let hs = XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")
+  // bảng quyền Sức khỏe do tiến trình khác vẽ: chỉ hỏi khi nó đang hiện, gọi bừa thì nó tự mở màn đen
+  func quyen(_ ma: String) { for k in 0..<4 { var ok = false; for a in [pt, nen] + (hs.state == .runningForeground ? [hs] : []) { if bam(a, "^(turn on all|turn all on|bật tất cả)\\|", cho: 1) { ok = true; sleep(2); ghi(ma + "-bat\(k)", a) }; if bam(a, "^(allow|cho phép|always allow|luôn cho phép|allow once)\\|", cho: 1) { ok = true; sleep(4) } }; if !ok { break } }; ghi(ma + "-sau", pt) }
   // tạo phím tắt ghi buổi tập rồi chạy bằng đường dẫn như trang web
   func testPT() {
-    var n = 0
-    for k in 0..<6 { pt.terminate(); sleep(1); pt.launch(); sleep(6); bam(pt, qua, cho: 2); bam(pt, "^(create shortcut|new shortcut|add|tạo phím tắt)\\|", cho: 6); sleep(4); if let o = tim(pt, "search actions|tìm kiếm tác vụ|search", cho: 5) { cham(pt, o) }; sleep(14); n = cay(pt).count; print("BUOC lan", k, "so o", n); ghi("pt\(k)", pt); pt.typeText("Workout"); sleep(6); ghi("pt-tim\(k)", pt); if tim(pt, "^log workout", cho: 4) != nil { break } }
-    bam(pt, "^log workout", cho: 5); sleep(5); ghi("pt-colenh", pt); bam(pt, "show more|disclosure|expand|chevron|show options", cho: 3); sleep(3); ghi("pt-morong", pt)
-    if bam(pt, "^(running|walking|workout type|type|workout)\\|", cho: 3) { sleep(3); ghi("pt-loai", pt); if let f = tim(pt, "^search\\|", cho: 2) { cham(pt, f); pt.typeText("Traditional"); sleep(2) }; bam(pt, "^traditional strength training", cho: 5); sleep(3); ghi("pt-daloai", pt) }
-    bam(pt, "^(duration|30|minutes|30 min)\\|", cho: 3); sleep(3); ghi("pt-luong", pt); bam(pt, "^shortcut input\\|", cho: 5); sleep(3); ghi("pt-dauvao", pt)
-    if bam(pt, "actions menu|shortcut actions|menu", cho: 3) { sleep(2); ghi("pt-menu", pt); bam(pt, "^rename\\|", cho: 4); sleep(2); pt.typeText("Ga Den\n"); sleep(3); ghi("pt-ten", pt) }
-    bam(pt, "^(done|back|close)\\|", cho: 4); sleep(4); ghi("pt-xong", pt)
-    XCUIDevice.shared.system.open(URL(string: "shortcuts://run-shortcut?name=Ga%20Den&input=text&text=55")!); sleep(9); ghi("pt-chay", pt)
-    let hs = XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")
-    for k in 0..<6 { var ok = false; for a in [hs, pt, nen] where a.exists { if bam(a, "^(turn on all|turn all on)\\|", cho: 1) { ok = true; sleep(2) }; if bam(a, "^(always allow|allow|allow once|run|ok)\\|", cho: 1) { ok = true; sleep(5) } }; ghi("pt-quyen\(k)", nen); if !ok { break } }
+    for k in 0..<5 { pt.terminate(); sleep(1); pt.launch(); sleep(5); bam(pt, qua, cho: 2); bam(pt, "^(create shortcut|new shortcut|add|tạo phím tắt)\\|", cho: 6); sleep(4); if let o = tim(pt, "^(search|tìm kiếm)\\|", cho: 5) { cham(pt, o) }; sleep(5); bam(pt, qua, cho: 2); sleep(3); pt.typeText("Workout"); sleep(5); if tim(pt, "^(log workout|ghi dữ liệu bài tập)", cho: 4) != nil { break }; ghi("tim\(k)", pt) }
+    bam(pt, "^(log workout|ghi dữ liệu bài tập)", cho: 5); sleep(4); ghi("colenh", pt); bam(pt, "^(allow access|cho phép truy cập)\\|", cho: 5); sleep(6); ghi("xinquyen", pt); quyen("q1")
+    sleep(2); ghi("saukhichophep", pt)
+    // mở loại bài tập
+    if bam(pt, "^(workout type|type|running|walking|loại.*|kiểu.*|chạy bộ|đi bộ|workout|bài tập)\\|", cho: 4) { sleep(3); ghi("loai", pt); if let f = tim(pt, "^(search|tìm kiếm)\\|", cho: 2) { cham(pt, f); sleep(1); pt.typeText("Traditional"); sleep(2); ghi("loai-tim", pt) }; bam(pt, "^(traditional strength training|luyện tập thể lực truyền thống)", cho: 5); sleep(3); ghi("daloai", pt) }
+    if bam(pt, "show more|disclosure|expand|chevron|show options|hiện thêm|mũi tên", cho: 3) { sleep(3); ghi("morong", pt) }
+    if bam(pt, "^(duration|thời lượng|30|0|minutes|min|phút)\\|", cho: 3) { sleep(3); ghi("luong", pt); bam(pt, "^(shortcut input|đầu vào phím tắt)\\|", cho: 5); sleep(3); ghi("dauvao", pt) }
+    if bam(pt, "actions menu|menu tác vụ", cho: 3) { sleep(2); bam(pt, "^(rename|đổi tên)\\|", cho: 4); sleep(2); pt.typeText("Ga Den\n"); sleep(3); ghi("ten", pt) }
+    bam(pt, "^(back|quay lại|trở lại)\\||BackButton", cho: 4); sleep(4); ghi("xong", pt)
+    for l in 0..<2 { XCUIDevice.shared.system.open(URL(string: "shortcuts://run-shortcut?name=Ga%20Den&input=text&text=55")!); sleep(7); ghi("chay\(l)", pt); quyen("q2\(l)"); if bam(pt, "^(run|chạy|ok|done|xong)\\|", cho: 2) { sleep(3); ghi("chay\(l)-ok", pt) } }
   }
 }

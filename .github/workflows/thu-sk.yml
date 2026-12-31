@@ -7,7 +7,7 @@ permissions: { contents: write }
 env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
 jobs:
   sk:
-    strategy: { fail-fast: false, matrix: { include: [{ bai: testSK, ngu: vi, anh: thu-anh }, { bai: testPT, ngu: en, anh: thu-anh5 }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ bai: testPT, ngu: en, anh: thu-anh5 }] } }
     name: sk-${{ matrix.bai }}
     runs-on: macos-15
     timeout-minutes: 32
