@@ -1,13 +1,22 @@
-# nhánh thử tạm: tên lệnh tiếng Việt trong app Phím tắt
+# nhánh thử tạm: app trong Safari của iPhone giả lập
 name: Thử iPhone
 on:
   push:
     branches: ['claude/thu-iphone']
 permissions: { contents: read }
 jobs:
-  chu:
+  safari:
     runs-on: macos-26
-    timeout-minutes: 8
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: bash thu/chu.sh
+      - run: |
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[(k,x) for k in d if 'iOS' in k for x in d[k] if 'iPhone' in x['name']];L.sort(key=lambda a:a[0]);print(next(x['udid'] for k,x in reversed(L) if x['name'] in('iPhone 17','iPhone 16','iPhone 16e')))"); echo "UD=$U" >> $GITHUB_ENV
+          date; xcrun simctl boot $U; (sudo safaridriver --enable && (safaridriver -p 5555 > sd.txt 2>&1 &)); sleep 60; date
+      - run: python3 -u thu/safari.py $UD
+        timeout-minutes: 15
+      - run: mkdir -p ra; xcrun simctl io $UD screenshot ra/may.png; date
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: safari, path: ra }
