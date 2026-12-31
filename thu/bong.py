@@ -19,10 +19,11 @@ for lan in range(5):
     v=g('POST','/session',{'capabilities':{'alwaysMatch':{'platformName':'iOS','browserName':'Safari','safari:useSimulator':True,'safari:deviceUDID':sys.argv[1]}}},300);S=v['sessionId'];break
   except Exception as e: print('thử lại',lan,str(e)[:120],flush=True);time.sleep(15)
 print('đạt  GPU',js("const g=document.createElement('canvas').getContext('webgl2');const e=g&&g.getExtension('WEBGL_debug_renderer_info');return g?[g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER),g.getParameter(g.VERSION)]:'không có webgl2'"),flush=True)
-for b in sys.argv[2:]:
-    try:
-        g('POST',f'/session/{S}/url',{'url':f'http://localhost:8000/{b}/index.html#t5'});cho("document.querySelector('.hero .go')");js("document.querySelector('.hero .go').click();document.querySelector('#sau').click()");s=cho("document.querySelector('#than .co canvas')");time.sleep(6);anh('b-'+b);os.system('xcrun simctl io '+sys.argv[1]+' screenshot ra/m-'+b+'.png >/dev/null 2>&1');print('đạt ',b,'hình sau',s,'kiểu bóng',js('return window.GA3D&&GA3D.bong?GA3D.bong():null'),flush=True)
-        if b=='moi':
-            g('POST',f'/session/{S}/url',{'url':f'http://localhost:8000/{b}/index.html#t4'});g('POST',f'/session/{S}/refresh',{});cho("document.querySelector('.san canvas')");time.sleep(5);os.system('xcrun simctl io '+sys.argv[1]+' screenshot ra/m-nha.png >/dev/null 2>&1');js('scrollTo(0,99999)');time.sleep(1);os.system('xcrun simctl io '+sys.argv[1]+' screenshot ra/m-nha-cuoi.png >/dev/null 2>&1')
-    except Exception as e: print('HỎNG',b,str(e)[:200],flush=True)
+may=lambda n:os.system('xcrun simctl io '+sys.argv[1]+' screenshot ra/m-'+n+'.png >/dev/null 2>&1')
+U='http://localhost:8000/moi/index.html';di=lambda h:(g('POST',f'/session/{S}/url',{'url':U+h}),g('POST',f'/session/{S}/refresh',{}))
+H={'ten':'','gt':'nam','tuoi':30,'cao':170,'nang':65,'mt':'tang','di':1.4,'kn':'cu','g':5,'dur':60,'gio':'s','sport':'tennis','sh':2,'t':['c','c','c','c','c','n','n'],'nghi':['5','6'],'nhau':[],'dau':[],'kieng':[],'benh':False,'cd':'vua','tran':2500}
+di('#t5');cho("document.querySelector('.hero .go')");js("localStorage.setItem('gym60-hoso',JSON.stringify(arguments[0]));localStorage.setItem('gym60-ban','4')",H)
+di('#t5');cho("document.querySelector('.san canvas')");time.sleep(4);may('nha');js('scrollTo(0,900)');time.sleep(1.2);may('nha-keo')
+di('#hoso');time.sleep(1.5);js("scrollTo(0,document.querySelector('#nen').getBoundingClientRect().top+scrollY-300)");time.sleep(1.2);may('hoso')
+di('#tennis');time.sleep(2);js("document.querySelector('[data-dan=truoc]').click()");s=cho("document.querySelector('#dkhung canvas')");time.sleep(9);may('theo');print('đạt  tập theo hình',s,flush=True)
 g('DELETE',f'/session/{S}')

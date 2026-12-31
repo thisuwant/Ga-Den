@@ -321,11 +321,11 @@ function sosanh() {
     return { c, A, B, kl: a.some(y => MUCTA.kyluc(c, LOG[c], today, y)), x: !B ? 0 : u > v * 1.004 ? 1 : u < v * .97 ? -1 : 0 };
   }).filter(Boolean);
 }
-// Trang web không được ghi thẳng vào app Sức khoẻ, nên nhờ phím tắt tên "Ga Den" trong app Phím tắt của iPhone làm giúp
+// Trang web không được ghi thẳng vào app Sức khỏe, nên nhờ phím tắt tên "Ga Den" trong app Phím tắt của iPhone làm giúp
 const phutbuoi = () => { const t = Math.round((done['kt-' + cur[0]] - done['bd-' + cur[0]]) / 6e4); return t >= 10 && t < 240 ? t : Math.round(minutes(S) - S.cm) };
 function ghisk() {
-  if (!get('gym60-skhoe', 0) || !S.x.some(x => done[dk(x[0], 0)])) return ''; const t = phutbuoi(), da = done['sk-' + cur[0]];
-  return `<h3 class="gap">App Sức khoẻ</h3><div class="row2"><a class="act${da ? '' : ' main'}" id="ghisk" href="shortcuts://run-shortcut?name=Ga%20Den&input=text&text=${t}">${da ? 'Ghi lại lần nữa' : 'Ghi vào Sức khoẻ'}: ${t} phút</a></div><p class="note" style="margin-top:8px">${da ? 'Đã gửi sang app Phím tắt. ' : ''}Buổi này đã đo bằng Apple Watch thì đừng bấm, kẻo bị ghi hai lần.</p>`;
+  if (!NOISK || !get('gym60-skhoe', 0) || !S.x.some(x => done[dk(x[0], 0)])) return ''; const t = phutbuoi(), da = done['sk-' + cur[0]];
+  return `<h3 class="gap">App Sức khỏe</h3><div class="row2"><a class="act${da ? '' : ' main'}" id="ghisk" href="shortcuts://run-shortcut?name=Ga%20Den&input=text&text=${t}">${da ? 'Ghi lại lần nữa' : 'Ghi vào Sức khỏe'}: ${t} phút</a></div><p class="note" style="margin-top:8px">${da ? 'Đã gửi sang app Phím tắt. ' : ''}Buổi này đã đo bằng Apple Watch thì đừng bấm, kẻo bị ghi hai lần.</p>`;
 }
 function tongket(q) {
   const R = sosanh(), t = Math.round((done['kt-' + cur[0]] - done['bd-' + cur[0]]) / 6e4), hon = R.filter(z => z.x > 0).length, kl = R.filter(z => z.kl).length;
@@ -496,6 +496,14 @@ function khoiphuc(txt) {
 // ---- Đưa app ra màn hình chính. Ở đó app chạy toàn màn hình, và không bị Safari xoá dữ liệu khi lâu không mở
 const WEB = !!document.querySelector('link[rel=manifest]') && self === top, DACAI = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const TRONG = (navigator.userAgent.match(/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i) || [''])[0]; // trình duyệt nằm trong app khác, dữ liệu ở đó tách riêng
+// Chỉ bản web mở trên iPhone mới cần đi vòng qua app Phím tắt
+const NOISK = WEB && !TRONG && /iPhone/.test(navigator.userAgent);
+function skhoe() {
+  const h = $('skhoe'); if (!NOISK) return; h.hidden = false; const bat = !!get('gym60-skhoe', 0);
+  h.innerHTML = `<h2 style="margin-bottom:10px">Sức khỏe và Apple Watch</h2>
+<details><summary>Có Apple Watch</summary><div><ul><li>Trước khi tập, mở app <b>Bài tập</b> trên đồng hồ, chọn <b>Luyện tập thể lực truyền thống</b>. Đồng hồ đo nhịp tim, calo rồi tự lưu vào app Sức khỏe.</li><li>Chơi tennis thì chọn <b>Quần vợt</b>.</li><li>Gà Đen là trang web nên chưa chạy thẳng trên đồng hồ được.</li></ul></div></details>
+<details${bat ? ' open' : ''}><summary>Không có đồng hồ: ghi buổi tập vào app Sức khỏe</summary><div><p>Trang web không được ghi thẳng vào Sức khỏe, nên nhờ app <b>Phím tắt</b> có sẵn trên iPhone. Làm một lần, khoảng 1 phút:</p><ol style="margin-top:8px"><li>Mở app <b>Phím tắt</b>, bấm dấu <b>+</b>, tìm <b>Ghi dữ liệu bài tập</b> rồi bấm vào.</li><li>Chọn loại <b>Luyện tập thể lực truyền thống</b>. Ở ô <b>Thời lượng</b>, chọn <b>Đầu vào phím tắt</b>.</li><li>Bấm vào tên ở trên cùng, đổi tên thành <b>Ga Den</b>.</li></ol><label class="ck" style="margin-top:6px"><input type="checkbox" id="skbat" ${bat ? 'checked' : ''}>Đã tạo xong phím tắt Ga Den</label><p class="note">${bat ? 'Tập xong, màn tổng kết sẽ có nút Ghi vào Sức khỏe. Lần đầu iPhone hỏi quyền, bấm cho phép.' : 'Bật lên thì màn tổng kết buổi tập có thêm nút ghi vào Sức khỏe.'}</p></div></details>`;
+}
 let timthay = null;
 function caidat() {
   if (WEB && TRONG) return `<div class="warnb" style="margin-bottom:16px"><p><b>Đang mở trong ${/zalo/i.test(TRONG) ? 'Zalo' : /insta/i.test(TRONG) ? 'Instagram' : /line/i.test(TRONG) ? 'Line' : 'Facebook'}.</b> Những gì ghi ở đây sẽ không có khi bạn mở bằng ${IOS ? 'Safari' : 'Chrome'}. Bấm nút ba chấm ở góc, chọn mở bằng trình duyệt rồi hãy điền hồ sơ.</p></div>`;
@@ -519,7 +527,7 @@ function kolist() { $('ko').innerHTML = KO.length ? '<h2>Phòng tập không có
 $('dx').onclick = () => $('doi').close(); $('tvx').onclick = () => $('tv').close(); $('xx').onclick = () => $('xem').close(); $('xem').onclose = () => { $('xb').innerHTML = $('xc').innerHTML = ''; lap() };
 
 const VIEWS = ['nay', 'tennis', 'an', 'nhatky', 'hoso'];
-function draw() { kolist(); home(); monve(); eat(); diary(); weigh(); result(); if (!$('tap').hidden) tap(true) }
+function draw() { kolist(); skhoe(); home(); monve(); eat(); diary(); weigh(); result(); if (!$('tap').hidden) tap(true) }
 function route() {
   let h = location.hash.slice(1); if (h === 'tang' || h === 'dau') h = 'hoso';
   const day = DAYS.find(d => d[0] === h); if (day) { plan(h); draw(); h = 'nay' }
@@ -543,6 +551,7 @@ $('dong').onclick = leave; $('truoc').onclick = () => { page--; tap() }; $('sau'
 
 const hien3 = M => M.querySelector('.khung').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
 document.addEventListener('click', e => {
+  if (e.target.closest('#ghisk')) { done['sk-' + cur[0]] = 1; put(key, done); setTimeout(() => tap(true), 1500); return }
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   const M = cha3(b);
   if (d.xem) xem(d.xem, 'nen' in d);
@@ -592,7 +601,7 @@ document.addEventListener('click', e => {
 document.addEventListener('toggle', e => { if (e.target.classList?.contains('cb')) cbmo = e.target.open }, true);
 document.addEventListener('input', e => { const d = e.target.dataset, M = e.target.closest('.m3'); if (M) { M.api?.keo(e.target.value / 100); M.ve?.() } else if (d.l) { save(d.l, +d.i, +d.j, e.target.value); delete nhap[dk(d.l, +d.i)]; diary(); ghi() }
   else if (d.g) { const x = bai(), i = setnay(x), v = dangghi(x, i), n = num(e.target.value, +d.g ? 200 : 999); v[+d.g] = n; nhap[dk(x[0], i)] = v; if (d.g === '0') { const q = MUCTA.dia(x[0], n); $('gly').textContent = goi(x).lydo[i] + (q ? ' ' + q : '') } } else if (d.gc) { const v = e.target.value.trim(); v ? NOTE[d.gc] = v : delete NOTE[d.gc]; put('gym60-ghichu', NOTE) } });
-document.addEventListener('change', e => { const E = e.target.dataset; if ('ses' in E) { e.target.value === 'auto' ? delete ses[ix()] : ses[ix()] = e.target.value; put(wkey, W); plan(); draw(); return } if ('nh' in E) { nhW[ix()] = e.target.checked; put(wkey, W); draw(); return } if ('play' in e.target.dataset) { const t = [...play()]; t[DAYS.indexOf(cur)] = e.target.value; W.t = t; put(wkey, W); plan(); draw() } });
+document.addEventListener('change', e => { const E = e.target.dataset; if (e.target.id === 'skbat') { put('gym60-skhoe', e.target.checked ? 1 : null); skhoe(); return } if ('ses' in E) { e.target.value === 'auto' ? delete ses[ix()] : ses[ix()] = e.target.value; put(wkey, W); plan(); draw(); return } if ('nh' in E) { nhW[ix()] = e.target.checked; put(wkey, W); draw(); return } if ('play' in e.target.dataset) { const t = [...play()]; t[DAYS.indexOf(cur)] = e.target.value; W.t = t; put(wkey, W); plan(); draw() } });
 $('canf').onsubmit = e => { e.preventDefault(); const k = num($('can').value, 250); if (!$('can').value.trim()) delete KG[today]; else if (k >= 30) KG[today] = k; else { $('canm').textContent = 'Số cân chưa đúng.'; return } put('gym60-cannang', KG); $('canm').textContent = 'Đã lưu.'; weigh() };
 // App mở qua đêm thì tải lại để sang ngày mới
 document.addEventListener('keydown', e => { const f = document.querySelector('.m3.full'); if (e.key === 'Escape' && f) { e.preventDefault(); f.querySelector('[data-to]').click() } else if (e.key === 'Escape' && DA) dong() }, true);
