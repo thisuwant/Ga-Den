@@ -7,7 +7,7 @@ permissions: { contents: write }
 env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
 jobs:
   pt:
-    strategy: { fail-fast: false, matrix: { include: [{ ban: chinh, may: macos-15, anh: thu-anh4 }, { ban: chinh, may: macos-26, anh: thu-anh5 }, { ban: tay, may: macos-15, anh: thu-anh6 }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ ban: chinh, may: macos-15, anh: thu-anh4 }, { ban: chinh, may: macos-26, anh: thu-anh5 }] } }
     name: pt-${{ matrix.ban }}-${{ matrix.may }}
     runs-on: ${{ matrix.may }}
     timeout-minutes: 32
