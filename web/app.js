@@ -48,6 +48,7 @@ if (!Array.isArray(W.t) || W.t.length !== 7 || W.t.some(x => !PLAY.includes(x)))
 const ses = W.ses && typeof W.ses === 'object' ? W.ses : (W.ses = {}), len = W.len && typeof W.len === 'object' ? W.len : (W.len = {}), nhW = W.nh && typeof W.nh === 'object' ? W.nh : (W.nh = {});
 let BIA = get('gym60-bia', {}); BIA = Object.fromEntries(Object.entries(BIA || {}).filter(([d, v]) => /^\d{4}-\d\d-\d\d$/.test(d) && v).map(([d, v]) => [d, { b: Math.min(60, Math.max(0, v.b | 0)), r: Math.min(60, Math.max(0, v.r | 0)), s: v.s | 0 }]));
 const me = () => ({ ...(P || P0), nhe: !!W.nhe }), sport = () => SPORT[me().sport][0], play = () => W.t || me().t, Cap = s => s[0].toUpperCase() + s.slice(1), choi = () => /^(bơi|chạy)/.test(sport()) ? sport() : 'chơi ' + sport();
+const SODO = TAOSODO({ get, put, $, me, today, vn, dm, sport, Cap, home: () => home(), diary: () => diary() });
 let DAYS, cur, page = 0, S;
 const ix = () => DAYS.indexOf(cur), usual = i => (P?.nhau || []).includes(String(i)), nhau = i => nhW[i] ?? usual(i), dur = () => { const v = +len[ix()] || +me().dur; return me().kn === 'moi' ? Math.min(60, v) : v };
 const plan = id => { DAYS = schedule(play(), +me().g, (P?.nhau || []).map(Number), (me().nghi || []).map(Number)); DAYS.forEach((d, i) => { if (ses[i] !== undefined && (ses[i] === '' || SS[ses[i]])) d[2] = ses[i] }); cur = DAYS.find(d => d[0] === (id || cur?.[0])) || DAYS[(d0.getDay() + 6) % 7]; S = cur[2] ? fit(session(cur[2], { ...me(), dur: dur() }, cur[3])) : null };
@@ -228,7 +229,7 @@ function home() {
     body = `<h3>Giãn cơ toàn thân</h3><div class="grid">${['calfst', 'quad', 'hams', 'hipf', 'add', 'glu', 'latst', 'doorway', 'cross', 'wrist'].map(st).join('')}</div>`;
   }
   const two = Object.keys(DI).filter(d => d >= back(10)).sort().slice(-2), tired = two.length === 2 && two.every(d => DI[d] <= 2);
-  const score = isToday() && ten !== 'n' ? `<div class="gap"><h3>Hôm nay ${choi()} thấy sao?</h3><p class="note">1 là tay nặng, chân chậm. 5 là rất sung.</p><div class="diem">${[1, 2, 3, 4, 5].map(n => `<button data-diem="${n}" aria-pressed="${DI[today] === n}">${n}</button>`).join('')}</div></div>` : '';
+  const score = isToday() && ten !== 'n' ? `<div class="gap"><h3>Hôm nay ${choi()} thấy sao?</h3><p class="note">1 là tay nặng, chân chậm. 5 là rất sung.</p><div class="diem">${[1, 2, 3, 4, 5].map(n => `<button data-diem="${n}" aria-pressed="${DI[today] === n}">${n}</button>`).join('')}</div>${SODO.khung(today, 'm', 'Ghi kcal, nhịp tim từ đồng hồ')}</div>` : '';
   const light = W.nhe ? `<div class="warnb gap"><p><b>Đang tập nhẹ tuần này:</b> mỗi bài 1 set.</p><div class="row2"><button class="act" data-nhe="0">Tập lại bình thường</button></div></div>` : tired ? `<div class="warnb gap"><p><b>Hai buổi ${sport()} gần nhất đều kém.</b> Giảm mỗi bài còn 1 set tới hết tuần để hồi sức.</p><div class="row2"><button class="act main" data-nhe="1">Tập nhẹ tuần này</button></div></div>` : '';
   const lien = !W.nhe && !W.khongnhe && !tired ? tuanlien() : 0, dem6 = lien >= 6 ? `<div class="tip" style="margin-bottom:16px"><p><b>Đã tập liền ${lien} tuần.</b> Nếu khớp mỏi, ngủ kém hoặc tạ đứng yên thì tuần này tập nhẹ. Vẫn khoẻ thì cứ tập tiếp.</p><div class="row2"><button class="act main" data-nhe="1">Tập nhẹ tuần này</button><button class="act" data-khongnhe="1">Vẫn khoẻ, tập tiếp</button></div></div>` : '';
   const ease = !W.nhe && !tired && S ? '<div class="gap"><button class="act" data-nhe="1">Mệt? Tập nhẹ tuần này</button></div>' : '';
@@ -339,7 +340,7 @@ function tap(keep) {
   $('vach').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i === page ? 'nay' : i > 0 && i < n - 1 ? okEx(S.x[i - 1]) ? 'on' : '' : i < page ? 'on' : ''}"></i>`).join('');
   let b;
   if (page === 0) b = `<div class="in pad"><h2>Khởi động ${S.wm} phút</h2><p style="margin-top:8px">Làm lần lượt, rồi vào set làm nóng của bài đầu tiên.</p><button class="go" data-dan="gymw" style="margin-top:16px">Tập theo hình</button><div class="grid">${S.w.map(wu).join('')}</div></div>`;
-  else if (page === n - 1) b = `<div class="in pad"><h2>${q.k === q.n ? 'Buổi tập hoàn thành' : 'Còn ' + (q.n - q.k) + ' set chưa xong'}</h2>${tongket(q)}${ghisk()}${S.tim ? `<h3 class="gap">Tim mạch ${S.tim} phút</h3><p>Đi bộ dốc hoặc đạp xe nhẹ, vẫn nói chuyện được.</p>` : ''}<h3 class="gap">Giãn cơ ${S.cm} phút</h3><button class="go" data-dan="gymc" style="margin-top:12px">Giãn theo hình</button><div class="grid">${S.c.map(st).join('')}</div><p class="gap">Ăn trong vòng 1 tiếng sau buổi tập.</p></div>`;
+  else if (page === n - 1) b = `<div class="in pad"><h2>${q.k === q.n ? 'Buổi tập hoàn thành' : 'Còn ' + (q.n - q.k) + ' set chưa xong'}</h2>${tongket(q)}${SODO.khung(today, 'g', 'Ghi kcal, nhịp tim từ đồng hồ', !!get('gym60-dongho', 0))}${ghisk()}${S.tim ? `<h3 class="gap">Tim mạch ${S.tim} phút</h3><p>Đi bộ dốc hoặc đạp xe nhẹ, vẫn nói chuyện được.</p>` : ''}<h3 class="gap">Giãn cơ ${S.cm} phút</h3><button class="go" data-dan="gymc" style="margin-top:12px">Giãn theo hình</button><div class="grid">${S.c.map(st).join('')}</div><p class="gap">Ăn trong vòng 1 tiếng sau buổi tập.</p></div>`;
   else {
     const x = S.x[page - 1], [c, , r, rest] = x, g = x[5], e = EX[c], A = ST[c]?.map((q, i) => [...q.slice(0, 2), i, q[2]]).filter(q => !q[3]), al = ST[c]?.length, KQ = kt(c) || { v: EX[g].m, c: [] };
     b = `<div class="in"><div class="tenb"><h2>${e.n}</h2><p>${sets(x)} set × ${r}${GIAY[c] ? '' : ' rep'}, nghỉ ${Math.floor(rest / 60)}:${p2(rest % 60)}</p></div>${xemclip === c ? `<video src="dong/${c}.mp4" muted loop playsinline ${calm ? 'controls preload="metadata"' : 'autoplay'} aria-label="Động tác ${e.n}"></video><div class="keo"><button data-kx="">Xem mô phỏng 3D</button></div>` : m3(k3(c), e.n, DONG.includes(c) ? c : '')}<div class="pad" style="padding-top:6px"><div class="nutdoi"><button class="act" data-mo="${g}">${c === g ? 'Máy bận? Đổi bài' : 'Đổi bài khác'}</button>${page < S.x.length ? `<button class="act" data-sau="${g}">Để tập sau</button>` : ''}</div>${c !== g ? `<p class="note" style="margin-top:8px">Thay cho ${EX[g].n}.</p>` : ''}<div id="bangset">${table(x)}</div>
@@ -445,7 +446,7 @@ const onDay = d => Object.keys(LOG).map(c => [c, LOG[c].find(x => x.d === d && x
 function diary() {
   const y = mth.getFullYear(), m = mth.getMonth(), n = new Date(y, m + 1, 0).getDate(), D = i => y + '-' + p2(m + 1) + '-' + p2(i), has = Array.from({ length: n }, (_, i) => onDay(D(i + 1)).length);
   $('lich').innerHTML = `<div class="t"><button data-m="-1" aria-label="Tháng trước">‹</button><b>Tháng ${m + 1}, ${y}: ${has.filter(Boolean).length} buổi</b><button data-m="1" aria-label="Tháng sau">›</button></div><div class="o">${['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map(x => `<span>${x}</span>`).join('')}${'<i></i>'.repeat((mth.getDay() + 6) % 7)}${has.map((c, i) => `<button data-n="${D(i + 1)}" class="${c ? 'co ' : ''}${D(i + 1) === today ? 'nay' : ''}" aria-pressed="${D(i + 1) === sel}" aria-label="Ngày ${i + 1}${c ? ', có tập' : ''}">${i + 1}</button>`).join('')}</div>`;
-  const L = onDay(sel); $('ngay').innerHTML = `<h3>Ngày ${dm(sel)}</h3>` + (L.length ? L.map(([c, x]) => `<div class="rw" style="grid-template-columns:1fr 1fr"><div>${EX[c].n}</div><span>${x.s.filter(z => z[1]).map(one).join(', ')}</span></div>`).join('') : '<p class="note">Chưa ghi bài nào.</p>');
+  const L = onDay(sel); $('ngay').innerHTML = `<h3>Ngày ${dm(sel)}</h3>` + (L.length ? L.map(([c, x]) => `<div class="rw" style="grid-template-columns:1fr 1fr"><div>${EX[c].n}</div><span>${x.s.filter(z => z[1]).map(one).join(', ')}</span></div>`).join('') : '<p class="note">Chưa ghi bài nào.</p>') + (sel <= today ? SODO.khung(sel, 'g', 'Số đo từ đồng hồ, buổi gym') + SODO.khung(sel, 'm', 'Số đo từ đồng hồ, buổi ' + sport()) : ''); $('sdb').innerHTML = SODO.bang();
   const a = Object.keys(LOG).filter(c => LOG[c].some(x => x.s.some(z => z[1]))).sort((p, q) => LOG[p].at(-1).d < LOG[q].at(-1).d ? 1 : -1), mo = all('#nk details').filter(d => d.open).map(d => d.dataset.c);
   $('nk').innerHTML = a.length ? a.map(c => {
     const v = LOG[c].filter(x => x.s.some(z => z[1])), z = v.at(-1), co = v.some(x => x.s.some(w => w[0] > 0 && w[1])), suc = x => Math.max(...MUCTA.co(x.s).map(y => co ? MUCTA.e1(y[0] || 0, y[1]) : y[1])), k = v.map(suc), kg = v.map(topKg), up = co ? kg.at(-1) - kg[0] : k.at(-1) - k[0], tot = v[k.indexOf(Math.max(...k))], ty = MUCTA.co(tot.s).reduce((p, y) => (co ? MUCTA.e1(y[0] || 0, y[1]) > MUCTA.e1(p[0] || 0, p[1]) : y[1] > p[1]) ? y : p);
@@ -471,7 +472,7 @@ $('fm').onsubmit = e => {
 $('xoa').onclick = () => { P = null; delete W.t; put('gym60-hoso', null); put(wkey, W); $('fm').reset(); $('hsm').textContent = 'Đã xoá hồ sơ. Nhật ký tạ vẫn giữ.'; plan(); draw() };
 
 // ---- Sao lưu
-const pack = () => JSON.stringify({ v: 2, tap: LOG, can: KG, diem: DI, ghichu: NOTE, hoso: P, doi: DOI, khong: KO, bia: BIA });
+const pack = () => JSON.stringify({ v: 2, tap: LOG, can: KG, diem: DI, ghichu: NOTE, hoso: P, doi: DOI, khong: KO, bia: BIA, sodo: SODO.lay() });
 const codl = () => !!P || Object.keys(LOG).length > 0;
 // Bản sao thứ hai nằm ở kho khác của trình duyệt, phòng khi kho chính bị xoá
 async function luubong2() { try { if (codl()) await (await caches.open('gym60-dulieu')).put('dulieu.json', new Response(pack(), { headers: { 'content-type': 'application/json' } })) } catch {} }
@@ -491,7 +492,7 @@ function khoiphuc(txt) {
   for (const c in L) LOG[c] = cleanL({ [c]: [...(LOG[c] || []).filter(x => !L[c].some(y => y.d === x.d)), ...L[c]] })[c];
   KG = { ...KG, ...k }; DI = { ...DI, ...d }; NOTE = { ...NOTE, ...g }; if (h) P = h; if (v2 && Array.isArray(o.khong)) { KO = o.khong.filter(c => EX[c]); put('gym60-khong', KO) }
   if (v2 && o.bia && typeof o.bia === 'object') { for (const [d, x] of Object.entries(o.bia)) if (/^\d{4}-\d\d-\d\d$/.test(d) && x) BIA[d] = { b: Math.min(60, Math.max(0, x.b | 0)), r: Math.min(60, Math.max(0, x.r | 0)), s: x.s | 0 }; put('gym60-bia', BIA) }
-  put(LK, LOG); put('gym60-cannang', KG); put('gym60-diem', DI); put('gym60-ghichu', NOTE); put('gym60-hoso', P); $('dan').value = ''; timthay = null; fill(); plan(); draw(); return 'Đã khôi phục.';
+  if (v2 && o.sodo) SODO.nap(o.sodo); put(LK, LOG); put('gym60-cannang', KG); put('gym60-diem', DI); put('gym60-ghichu', NOTE); put('gym60-hoso', P); $('dan').value = ''; timthay = null; fill(); plan(); draw(); return 'Đã khôi phục.';
 }
 
 // ---- Đưa app ra màn hình chính. Ở đó app chạy toàn màn hình, và không bị Safari xoá dữ liệu khi lâu không mở
