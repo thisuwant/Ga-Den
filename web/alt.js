@@ -96,6 +96,19 @@ calf:['machine-calf-raise','seated-calf-raise','single-leg-calf-raise'],
 abs:['cable-crunch','machine-seated-crunch','plank','dead-bug'],thr:['medicine-ball-slam','russian-twist'],
 rdl:['dumbbell-romanian-deadlift','smith-machine-rdl','hip-thrust','back-extension','glute-bridge'],
 ext:['single-leg-extension','dumbbell-split-squat','db-goblet-squat','bodyweight-squat']};
-Object.assign(THAY,{pec:['cable-chest-press','push-up'],over:['ez-bar-lying-tricep-extension','machine-triceps-extension','diamond-push-ups'],kel:['chest-supported-db-row','band-pull-apart']});
+Object.assign(THAY,{pec:['cable-chest-press','push-up'],over:['ez-bar-lying-tricep-extension','machine-triceps-extension','diamond-push-ups'],kel:['chest-supported-db-row','band-pull-apart'],'a_cable-crunch':['machine-seated-crunch','=abs','reverse-crunches','plank','dead-bug'],'a_face-pull':['machine-reverse-fly','cable-reverse-fly','=rev','band-pull-apart']});
+// Mã bài thay thế: bắt đầu bằng = là bài gốc trong data.js, còn lại là bài trong ALTS
+const MA=i=>i[0]==='='?i.slice(1):'a_'+i;
 const EQ={pec:'may',over:'cap',kel:'thanh',flat:'thanh',inc:'don',ohp:'don',lat:'cap',push:'cap',xr:'khong',pal:'cap',wpd:'cap',cpd:'cap',row:'cap',rev:'don',icurl:'don',ham:'don',knee:'may',wri:'don',lp:'may',cur:'may',lun:'khong',calf:'thanh',abs:'khong',thr:'khong',rdl:'thanh',ext:'may'};
 for(const id in ALTS){const[n,eq,s,t,,h=id]=ALTS[id],one=0;EQ['a_'+id]=eq;EX['a_'+id]={n,vi:EQN[eq],a:[one?h+'-main':h+'-start'],b:[one?h+'-main':h+'-peak'],s:s.split('|'),t}}
+// Hai bài thay thế nay đứng thẳng trong lịch nên viết kỹ như bài gốc
+Object.assign(EX['a_cable-crunch'],{vi:'Cable crunch',m:'Cơ thẳng bụng, phần tạo 6 múi',
+ s:['Gắn dây thừng lên ròng rọc cao. Quỳ cách máy khoảng một bước, hai tay giữ dây cạnh tai.','Hông đứng yên suốt set, mông không ngồi lùi xuống gót.','Thở ra hết hơi, cuộn xương sườn về phía xương chậu tới khi khuỷu tay gần chạm đùi.','Giữ 1 giây, mở lên chậm 2–3 giây tới khi bụng căng, không ưỡn lưng.'],
+ f:'Bụng siết lại như vắt khăn. Tay và hông không làm gì.',
+ e:[['Ngồi lùi mông xuống gót','Khoá hông, chỉ cuộn phần lưng'],['Kéo dây bằng tay','Hai tay giữ chặt cạnh tai, không đổi góc khuỷu'],['Lưng thẳng đơ khi xuống','Cuộn tròn từng đốt lưng'],['Tạ nặng quá nên phải giật','Giảm tạ, giữ 1 giây ở dưới']],
+ t:'Tăng tạ dần như mọi bài khác thì múi mới dày lên. Đau lưng dưới thì đổi sang Plank.'});
+Object.assign(EX['a_face-pull'],{vi:'Face pull',m:'Vai sau, cơ xoay vai, cầu vai giữa',
+ s:['Ròng rọc ngang mặt hoặc cao hơn một chút, gắn dây thừng.','Hai tay nắm đầu dây, ngón cái hướng về phía mình. Lùi lại cho cáp căng, một chân trước một chân sau.','Kéo dây về phía trán, hai tay tách ra, khuỷu tay cao ngang vai.','Cuối đường kéo, xoay cho hai nắm tay hướng lên trần. Giữ 1 giây.','Trả về chậm 2–3 giây.'],
+ f:'Mỏi ở sau vai và giữa hai bả vai, cổ vẫn thả lỏng.',
+ e:[['Ngả người ra sau để kéo','Giảm tạ, siết bụng'],['Kéo xuống cằm, khuỷu tay thấp','Kéo về trán, khuỷu tay ngang vai'],['Nhún vai lên tai','Hạ vai trước, rồi mới kéo']],
+ t:'Luôn dùng tạ nhẹ. Bài này tập một lúc hai chỗ hãm tay sau mỗi cú giao bóng: vai sau và cơ xoay vai.'});

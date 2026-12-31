@@ -4,7 +4,19 @@ const SPORT={tennis:['tennis',5.5,1],caulong:['cầu lông',5,1],pickle:['pickle
 const P0={sport:'tennis',sh:2,g:6,nghi:['5','6'],dur:60,gio:'s',kn:'cu',t:['c','c','c','c','c','n','n'],dau:[],kieng:[]};
 const DN=['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'],DI=['t2','t3','t4','t5','t6','t7','cn'];
 // t: c = chơi buổi chiều, s = buổi sáng, h = hai buổi (nghỉ gym), n = không chơi
-// nh: các tối hay nhậu, sáng hôm sau không xếp gym. ng: ngày muốn nghỉ gym. Chân nặng luôn nằm cuối chuỗi buổi tập, để sau đó được nghỉ
+// nh: các tối hay nhậu, sáng hôm sau không xếp gym. ng: ngày muốn nghỉ gym
+const LOAI=[[],['gop'],['gop','heavy'],['gop','mix','heavy'],['gop','light','mix','heavy'],['push','pull','light','mix','heavy'],['push','pull','light','mix','gop','heavy']];
+// Hai buổi dùng chung nhóm cơ: số càng lớn càng nên cách xa nhau. Kéo lưng nặng hôm trước thì hôm sau RDL yếu tay, mỏi lưng dưới
+const TRUNG={'push mix':2,'push gop':3,'pull mix':2,'pull gop':3,'gop mix':2,'light heavy':3,'heavy heavy':3,'pull heavy':1,'gop heavy':1},trung=(a,b)=>TRUNG[a+' '+b]||TRUNG[b+' '+a]||0;
+const NHOXEP=new Map();
+// Thử mọi cách xếp, lấy cách ít trùng cơ nhất. Chân nặng tránh ngày chơi thể thao và ngày ngay trước đó
+function xep(d,k,t){
+ const key=d.join()+k.join()+t.join('');if(NHOXEP.has(key))return NHOXEP.get(key);
+ const n=d.length,cach=d.map(a=>d.map(b=>{const x=(b-a+7)%7;return Math.min(x,7-x)})),mt=i=>t[i%7]!=='n',nang=d.map(i=>(mt(i)?6:0)+(mt(i+1)?5:0)+(mt(i+2)?1:0));
+ let tot=1e9,best=k;const dung=Array(n).fill(0),o=Array(n);
+ const di=(i,c)=>{if(c>=tot)return;if(i===n){tot=c;best=o.slice();return}
+  for(let j=0;j<n;j++){if(dung[j])continue;let e=k[j]==='heavy'?nang[i]:0;for(let q=0;q<i;q++){const g=cach[q][i];if(g<3)e+=trung(o[q],k[j])*(g===1?3:1)}dung[j]=1;o[i]=k[j];di(i+1,c+e);dung[j]=0}};
+ di(0,0);if(NHOXEP.size>4000)NHOXEP.clear();NHOXEP.set(key,best);return best}
 function schedule(t,g,nh=[],ng=[]){
  let av=[0,1,2,3,4,5,6].filter(i=>t[i]!=='h');
  if(av.length>3&&av.includes(6))av=av.filter(i=>i!==6);
@@ -12,49 +24,57 @@ function schedule(t,g,nh=[],ng=[]){
  for(const i of nh)if(av.length>3)av=av.filter(x=>x!==(i+1)%7);
  g=Math.min(g,av.length);
  const want={3:[0,2,4],4:[0,1,3,5],5:[0,1,3,4,5]}[g];
- let d=av.length===g?av:want&&want.every(i=>av.includes(i))?want:g<2?av.slice(0,g):Array.from({length:g},(_,i)=>av[Math.round(i*(av.length-1)/(g-1))]);
- const k=g>=6?['push','pull','light','push','pull','heavy']:g===5?(d[0]>0?['push','pull','push','pull','heavy']:['push','pull','light','mix','heavy']):g===4?['push','pull','mix','heavy']:g===3?['mix','heavy','mix']:g===2?['mix','heavy']:['mix'];
- const o=Array(7).fill('');d.forEach((x,i)=>o[x]=k[i]||'');
- const h=o.indexOf('heavy');
- if(h>=0&&t[h]!=='n'){const f=d.find(i=>t[i]==='n'&&o[i]);if(f!==undefined){o[h]=o[f];o[f]='heavy'}}
- if(t.every(x=>x==='n'))d.forEach(i=>{if(o[i]==='light')o[i]='heavy'});
+ const d=av.length===g?av:want&&want.every(i=>av.includes(i))?want:g<2?av.slice(0,g):Array.from({length:g},(_,i)=>av[Math.round(i*(av.length-1)/(g-1))]);
+ // Không chơi thể thao thì không cần buổi chân nhẹ
+ const k=LOAI[g].map(x=>x==='light'&&t.every(y=>y==='n')?'heavy':x),o=Array(7).fill('');xep(d,k,t).forEach((x,i)=>o[d[i]]=x);
  return DN.map((n,i)=>[DI[i],n,o[i],t[i]]);
 }
-const AVOID={vai:['ohp'],khuyu:['push','icurl','ham'],goi:['ext'],lung:[]};
+const AVOID={vai:['ohp','over'],khuyu:['push','over','icurl','ham'],goi:['ext'],lung:[]};
 const minutes=s=>s.wm+s.cm+(s.tim||0)+s.x.reduce((a,x)=>a+x[4],0);
 // Sáng khoẻ tập 90 hoặc 120 phút: '+' thêm một set, 'n' thêm bài mới, làm theo thứ tự tới khi đủ giờ
 const THEM={
- push:[['+','inc'],['n','pec',2,'10–15',90,5],['+','lat'],['n','over',2,'10–15',90,5],['+','ohp'],['+','push'],['n','abs',2,'8–15',60,4],['+','lat'],['+','pal']],
- pull:[['+','rev'],['n','ham',2,'8–12',90,5],['+','cpd'],['+','icurl'],['n','kel',2,'10–15',90,5],['n','xr',2,'15',45,4],['+','rev'],['n','abs',2,'8–15',60,4]],
- light:[['+','lp'],['n','ext',2,'8–12',120,6],['+','cur'],['+','calf'],['n','pal',2,'8–10',60,5],['+','lun'],['n','xr',2,'15',45,4],['+','thr'],['n','knee',2,'10–15',45,4],['+','calf']],
- heavy:[['+','rdl'],['n','lun',2,'8 mỗi bên',60,5],['+','ext'],['+','calf'],['n','knee',2,'10–15',45,4],['n','pal',2,'8–10',60,5],['+','lp'],['+','calf']],
- mix:[['+','inc'],['+','lat'],['n','rev',2,'10–15',90,5],['+','icurl'],['+','push'],['+','row'],['+','flat'],['n','cpd',2,'8–12',120,6],['n','abs',2,'8–15',60,4],['+','lat']]};
+ push:[['+','flat'],['+','lat'],['n','push',2,'10–15',75,4],['n','xr',2,'15',45,4],['+','pec'],['n','ohp',2,'8–12',120,6],['+','inc'],['n','pal',2,'8–10 mỗi bên',45,4],['+','over'],['+','lat']],
+ pull:[['+','wpd'],['n','ham',2,'8–12',60,5],['+','row'],['n','cpd',2,'8–12',120,6],['n','wri',2,'12–15',45,4],['+','rev'],['n','kel',2,'10–15',90,5],['+','icurl'],['n','pal',2,'8–10 mỗi bên',45,4]],
+ light:[['+','lp'],['+','lun'],['n','ext',2,'10–15',90,5],['+','cur'],['n','xr',2,'15',45,4],['n','knee',2,'8–15',60,4],['+','calf'],['+','thr']],
+ heavy:[['+','lp'],['+','cur'],['n','lun',2,'8 mỗi bên',60,5],['+','ext'],['n','a_back-extension',2,'10–15',75,5],['+','calf'],['n','pal',2,'8–10 mỗi bên',45,4],['+','rdl']],
+ mix:[['+','ham'],['+','push'],['+','lat'],['n','inc',2,'8–12',120,6],['n','row',2,'8–12',120,6],['+','cpd'],['n','xr',2,'15',45,4],['n','wri',2,'12–15',45,4],['+','a_face-pull'],['n','knee',2,'8–15',60,4]],
+ gop:[['n','a_face-pull',2,'12–20',60,4],['+','row'],['+','lat'],['n','icurl',2,'8–12',75,5],['n','push',2,'10–15',75,4],['n','xr',2,'15',45,4],['+','wpd'],['+','flat'],['n','pal',2,'8–10 mỗi bên',45,4]]};
+// Bài mới: bài nặng đứng cạnh các bài nặng, bài phụ chen vào trước phần bụng, vì bụng luôn đứng cuối buổi
+const chenbung=(s,x)=>{if(BUNG.includes(x[0]))return s.x.push(x);let i=s.x.length;if(CHINH.includes(x[0])){while(i>0&&!CHINH.includes(s.x[i-1][0]))i--}if(!CHINH.includes(x[0])||!i){i=s.x.length;while(i>0&&BUNG.includes(s.x[i-1][0]))i--}s.x.splice(i,0,x)};
 function extend(s,k,D,bad){
  if(D>=120){s.cm=10;s.tim=15}
- const top=D>=120?27:23,n=()=>s.x.reduce((a,x)=>a+x[1],0);
+ const top=D>=120?29:24,n=()=>s.x.reduce((a,x)=>a+x[1],0);
  for(const[o,c,...r]of THEM[k]){const x=s.x.find(x=>x[0]===c);
   if(o==='+'){const m=x&&Math.ceil(x[3]/60+.75);if(x&&x[1]<4&&n()<top&&minutes(s)+m<=D-2){x[1]++;x[4]+=m}}
-  else if(!x&&!bad.includes(c)&&n()+r[0]<=top&&minutes(s)+r[3]<=D-2)s.x.push([c,...r])}
+  else if(!x&&!bad.includes(c)&&n()+r[0]<=top&&minutes(s)+r[3]<=D-2)chenbung(s,[c,...r])}
 }
+const bot=x=>{x[4]-=Math.round(x[4]/x[1]);x[1]--};
 function session(k,p,sp){
  const s=JSON.parse(JSON.stringify(SS[k])),racket=SPORT[p.sport]?.[2],play=sp!=='n';
- if(!racket)s.x=s.x.map(x=>x[0]==='wri'?['ham',1,'6–12',120,4]:x[0]==='thr'?['ext',1,'8–10',120,4]:x);
+ if(!racket)s.x=s.x.map(x=>x[0]==='wri'?['ham',2,'8–12',60,5]:x[0]==='thr'?['ext',2,'10–15',90,5]:x);
+ if(k==='pull'&&p.t?.every(x=>x==='n'))s.x[s.x.length-1]=['pal',3,'8–10 mỗi bên',45,6];
  const bad=(p.dau||[]).flatMap(d=>AVOID[d]||[]);s.off=s.x.filter(x=>bad.includes(x[0])).map(x=>EX[x[0]].n);
  s.x=s.x.filter(x=>!bad.includes(x[0]));
+ // Mới tập: hai bài đầu 3 set, bài sau 2 set là đủ
+ if(p.kn==='moi')s.x.forEach((x,i)=>{if(i>1&&x[1]>2)bot(x)});
  if(p.dur>60&&!p.nhe)extend(s,k,p.dur,bad);
- const left=[];
- for(const c of s.cut){const one=c.startsWith('1 set '),x=s.x.find(x=>EX[x[0]].n.toLowerCase()===c.replace('1 set ','').toLowerCase());
+ if(p.dur<60)s.wm-=2;
+ const left=[],ten=(c,o)=>(o?'1 set ':'')+EX[c].n;
+ for(const z of s.cut){const o=z[0]==='-',c=o?z.slice(1):z,x=s.x.find(x=>x[0]===c);
   if(!x)continue;
-  if(minutes(s)<=p.dur){left.push(c);continue}
-  if(one&&x[1]>1){x[4]-=Math.floor(x[4]/2);x[1]--}else s.x=s.x.filter(y=>y!==x)}
+  if(minutes(s)<=p.dur){left.push(ten(c,o));continue}
+  if(o&&x[1]>1)bot(x);else s.x=s.x.filter(y=>y!==x)}
  s.cut=left;
  const r=p.kn==='moi'?3:k==='light'||play?2:1;
  s.rir=k==='light'&&r===2?'2–3 RIR: dừng khi vẫn còn làm thêm được 2–3 cái':`${r} RIR: dừng khi còn làm thêm được ${r} cái${k==='heavy'&&r===1?'. Riêng RDL giữ 2 RIR để an toàn cho lưng':''}`;
  if(k==='light')s.vi=play?'Giữ sức cho buổi '+SPORT[p.sport][0]:'Chân và bụng, tập vừa sức';
- if(k==='heavy')s.vi='Đùi, mông, bắp chân';
  if(p.nhe){s.x.forEach(x=>{x[4]=Math.ceil(x[4]/x[1]);x[1]=1});s.cut=[];s.rir='3 RIR: dừng khi còn làm thêm được 3 cái. Tuần này để hồi sức'}
  return s;
 }
+// Cộng set của cả tuần theo từng nhóm cơ. L: danh sách bài [mã, set, ..., bài gốc ở vị trí 5]
+function demco(L){const S=Object.fromEntries(Object.keys(MUC).map(k=>[k,0]));for(const x of L){const m=NHOM[x[0]]||NHOM[x[5]]||{};for(const k in m)S[k]+=m[k]*x[1]}return S}
+// Ít buổi thì mốc tối thiểu cũng thấp theo, nhưng không dưới 3 set
+const danhgia=(k,v,n)=>{const[,lo,hi]=MUC[k],l=Math.max(Math.min(lo,3),lo*Math.min(1,n/5));return v<l*.6?'thieu':v<l?'it':v>hi?'du':'tot'};
 // ---- Ăn uống. [tên, kcal, đạm cho 1 đơn vị, nhóm P/C/F, đơn vị]
 // thêm: [.., tinh bột, chất béo, 1 = đạm động vật]
 const FOOD={com:['cơm chín',1.3,.027,'C','g',.28,.003],mi:['bánh mì',2.69,.088,'C','g',.49,.033],khoai:['khoai lang',.86,.016,'C','g',.2,.001],chuoi:['chuối',105,1.3,'C','',27,.4],

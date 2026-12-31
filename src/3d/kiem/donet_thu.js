@@ -1,0 +1,3 @@
+// thử hàm quyết định độ nét bằng các chuỗi nhịp khung hình: node donet_thu.js
+const s=require('fs').readFileSync((require('fs').existsSync(__dirname+'/canh.js')?__dirname:__dirname+'/../engine')+'/canh.js','utf8'),f=eval('('+s.match(/const donet=(.*?\}\}\});\n/s)[1]+')');const thu=(ten,day,mong)=>{const x=f();day.forEach(d=>x.buoc(d));console.log(x.bac()===mong?'đạt ':'HỎNG',ten+', bậc giảm',x.bac())};
+thu('60 hình/giây',Array(3000).fill(.0167),0);thu('nguồn điện thấp, 30 hình/giây',Array(3000).fill(.0334),0);thu('30 hình/giây có vài khung trễ',Array.from({length:3000},(_,i)=>i%9?.0334:.067),0);thu('máy yếu 15 hình/giây',Array(300).fill(.066),2);thu('yếu rồi khoẻ lại',[...Array(300).fill(.066),...Array(600).fill(.0167)],0);

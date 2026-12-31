@@ -1,5 +1,5 @@
 // Giao diện app Gà Đen. Dữ liệu bài: data.js, tính lịch và khẩu phần: plan.js, kiến thức: kienthuc.js, the-thao.js
-// Mô phỏng 3D: dt3d.js (tư thế), nguoi.js (người mẫu), co3d.js (cơ và xương, nạp sau), mau3d.js (bộ vẽ)
+// Mô phỏng 3D: dt3d.js (tư thế), nguoi.js (tượng giải phẫu và bản đồ cơ), mau3d.js (bộ vẽ)
 {
 const $ = i => document.getElementById(i), all = (q, r = document) => [...r.querySelectorAll(q)];
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d } catch { return d } };
@@ -51,16 +51,16 @@ let DAYS, cur, page = 0, S;
 const ix = () => DAYS.indexOf(cur), usual = i => (P?.nhau || []).includes(String(i)), nhau = i => nhW[i] ?? usual(i), dur = () => { const v = +len[ix()] || +me().dur; return me().kn === 'moi' ? Math.min(60, v) : v };
 const plan = id => { DAYS = schedule(play(), +me().g, (P?.nhau || []).map(Number), (me().nghi || []).map(Number)); DAYS.forEach((d, i) => { if (ses[i] !== undefined && (ses[i] === '' || SS[ses[i]])) d[2] = ses[i] }); cur = DAYS.find(d => d[0] === (id || cur?.[0])) || DAYS[(d0.getDay() + 6) % 7]; S = cur[2] ? fit(session(cur[2], { ...me(), dur: dur() }, cur[3])) : null };
 // Đổi bài: hôm nay (lưu trong done) thắng lựa chọn lâu dài (DOI). x[5] là bài gốc
-let DOI = Object.fromEntries(Object.entries(get('gym60-doi', {})).filter(([b, v]) => THAY[b]?.some(i => 'a_' + i === v)));
+let DOI = Object.fromEntries(Object.entries(get('gym60-doi', {})).filter(([b, v]) => THAY[b]?.some(i => MA(i) === v)));
 let KO = get('gym60-khong', []); KO = Array.isArray(KO) ? KO.filter(c => EX[c]) : [];
 const has = c => { const t = P?.tb; if (KO.includes(c)) return false; return !t || EQ[c] === 'khong' || t.includes(EQ[c]) }, DOIKHIDAU = { lung: ['rdl', 'knee', 'abs'], goi: ['lun'] };
 const safe = c => !(P?.dau || []).some(d => DOIKHIDAU[d]?.includes(c)) && !(P?.dau || []).some(d => (ALTS[c.slice(2)]?.[4] || '').split(' ').includes(d));
 const GIAY = { 'a_side-plank': '20–40', a_plank: '30–60' };
-const alts = b => (THAY[b] || []).map(i => 'a_' + i).filter(c => has(c) && safe(c));
+const alts = b => (THAY[b] || []).map(MA).filter(c => has(c) && safe(c));
 function fit(s) {
   const used = new Set(), thieu = [];
   s.x = s.x.map(x => {
-    const b = x[0], hom = done['doi-' + cur[0] + '-' + b], ok = c => c && EX[c] && !used.has(c) && (c === b || THAY[b]?.includes(c.slice(2)));
+    const b = x[0], hom = done['doi-' + cur[0] + '-' + b], ok = c => c && EX[c] && !used.has(c) && (c === b || THAY[b]?.some(i => MA(i) === c));
     let c = [hom, DOI[b], b].find(c => ok(c) && has(c) && safe(c)); if (!c) c = alts(b).find(c => !used.has(c)); if (!c) { thieu.push(EX[b].n); return null }
     used.add(c); const y = [c, ...x.slice(1), b];
     if (GIAY[c]) y[2] = GIAY[c] + ' giây'; else if (c !== b && EQ[c] === 'khong' && !/bên/.test(y[2])) y[2] = '10–20';
@@ -89,13 +89,12 @@ const im = k => `<i class="hi" style="background-image:${hinh(k)}"></i>`;
 const the = (k, n, t) => `<button class="the" data-xem="${k}"><i class="hi" style="background-image:${hinh(k)}"></i><b>${n}</b><span>${t}</span></button>`;
 const wu = w => the('w_' + w, W_[w][0], W_[w][1]), st = c => the('c_' + c, C[c][0], C[c][1]);
 const GOCN = [['cheo', 'Chéo'], ['truoc', 'Trước'], ['ngang', 'Ngang'], ['sau', 'Sau'], ['tren', 'Trên']];
-let D3 = null, DC = null, xemclip = '';
+let D3 = null, xemclip = '';
 const tai = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s) });
-// Người mẫu tải trước để có hình sớm, cơ và xương tải tiếp phía sau. Mỗi tệp chỉ tải một lần
-const nap = () => D3 ||= Promise.all(['nguoi.js', 'dt3d.js', 'mau3d.js'].map(tai)).then(() => GA3D.cho()).catch(e => { D3 = null; throw e });
-const napco = () => DC ||= tai('co3d.js').then(() => { GA3D.docco(); return GA3D.choco() }).then(() => document.body.classList.add('coco')).catch(() => { DC = null });
+// Mỗi tệp chỉ tải một lần
+const nap = () => D3 ||= Promise.all(['nguoi.js', 'dt3d.js', 'mau3d.js'].map(tai)).then(() => GA3D.cho()).then(() => document.body.classList.add('coco')).catch(e => { D3 = null; throw e });
 const IP = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>', IC2 = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>', IT = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', IN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
-const m3 = (k, ten, cl, nen) => `<div class="m3" data-k="${k}"${nen ? ' data-nen="1"' : ''} data-ten="${esc(ten)}"><div class="khung"><i class="cho" style="background-image:${hinh(nen && ANHSAN.has(k) ? 'san-' + k : k)}"></i><span class="pha" hidden></span><div class="cong"><button data-co3="1" aria-pressed="false">Cơ</button><button data-gk="1" aria-pressed="false" aria-label="Đo góc khớp, đường đi và đường lưng" hidden>Đo</button><button data-to="1" aria-label="Xem toàn màn hình">${IT}</button></div><button class="tron" data-chay="1" aria-label="Dừng hoặc chạy mô phỏng"></button></div><div class="vis" role="status" hidden><p></p><button data-loi="-1">Xem lại cách đúng</button></div>
+const m3 = (k, ten, cl, nen) => `<div class="m3" data-k="${k}"${nen ? ' data-nen="1"' : ''} data-ten="${esc(ten)}"><div class="khung"><i class="cho" style="background-image:${hinh(nen && ANHSAN.has(k) ? 'san-' + k : k)}"></i><span class="pha" hidden></span><div class="cong"><button data-gk="1" aria-pressed="false" aria-label="Đo góc khớp, đường đi và đường lưng" hidden>Đo</button><button data-to="1" aria-label="Xem toàn màn hình">${IT}</button></div><button class="tron" data-chay="1" aria-label="Dừng hoặc chạy mô phỏng"></button></div><div class="vis" role="status" hidden><p></p><button data-loi="-1">Xem lại cách đúng</button></div>
 <div class="goc" role="group" aria-label="Góc nhìn">${GOCN.map(g => `<button data-goc="${g[0]}">${g[1]}</button>`).join('')}</div>
 <div class="keo"><button data-cham="1" aria-pressed="false">Chậm ½</button><input type="range" class="tua" min="0" max="100" value="0" aria-label="Kéo để xem từng điểm của động tác">${cl ? `<button data-kx="${cl}">Clip thật</button>` : ''}</div></div>`;
 const m3b = '<div class="phu3"><div class="dungsai"></div><div class="chu"></div></div>', cha3 = b => b.closest('.m3') || b.closest('.phu3')?.parentNode.closest('#than,#xem')?.querySelector('.m3');
@@ -103,7 +102,7 @@ function gan(b) {
   const k = b.dataset.k, san = 'san' in b.dataset, kh = san ? b : b.querySelector('.khung');
   nap().then(() => {
     if (!b.isConnected || b.api?.song()) return; const X = DT3D[k]; if (!X) return;
-    const a = b.api = GA3D.mount(kh, X, { chay: !calm, san: 'nen' in b.dataset ? 'tennis' : 0, sach: san, gan: san ? 1.04 : 1, nang: san ? .06 : 0, lech: san ? 0 : 20, nhan: 'Mô phỏng 3D: ' + b.dataset.ten }); b.classList.add('co'); kh.classList.toggle('troi', !!X.san || 'nen' in b.dataset); napco();
+    const a = b.api = GA3D.mount(kh, X, { chay: !calm && k !== 'tuan', t: k === 'tuan' ? .3 : 0, san: 'nen' in b.dataset ? 'tennis' : 0, sach: san, gan: san ? 1.04 : 1, nang: san ? .06 : 0, lech: san ? 0 : 20, nhan: 'Mô phỏng 3D: ' + b.dataset.ten }); b.classList.add('co'); kh.classList.toggle('troi', !!X.san || 'nen' in b.dataset);
     if (san) return;
     const Z = b.closest('#than,#xem') || b, nut = b.querySelector('.tron'), pha = b.querySelector('.pha'), tua = b.querySelector('.tua'), gc = X.kieu === 'gian', L0 = X.loi || [];
     const N = gc ? ['Vào tư thế', 'Giữ, thở đều', 'Thả ra', 'Nghỉ'] : ['Dùng sức', 'Giữ', 'Về chậm', 'Sẵn sàng'];
@@ -112,11 +111,18 @@ function gan(b) {
     b.querySelector('[data-gk]').hidden = !X.do_goc && !X.lung;
     let cu = -1; a.pha = (p, t, c) => { tua.value = t * 100; if (p !== cu) { cu = p; const s = X.khoa ? c : N[p]; pha.hidden = !s; pha.textContent = s || ''; pha.dataset.p = X.khoa ? 'k' : p } };
     a.xoay = () => all('[data-goc]', b).forEach(q => q.setAttribute('aria-pressed', false));
-    let sau = 0; const co = lo => { const G = new Map(); for (const [c, v] of Object.entries(X.co || {})) if (gc || (lo ? v >= .75 : v < .75)) { let [t, d] = GA3D.coten(c).replace(' (brachialis)', '').split(', '); if (GA3D.cosau(c)) { t += '*'; sau = 1 } if (!G.has(t)) G.set(t, new Set()); if (d) G.get(t).add(d) } return Cap([...G].map(([t, d]) => t + (d.size ? ` (${[...d].join(', ')})` : '')).join(', ')) };
+    let sau = 0; const co = lo => { const G = new Map(); for (const [c, v] of Object.entries(X.co || {})) if (gc || (lo ? v >= .75 : v < .75)) { let [t, d] = GA3D.coten(c).replace(' (brachialis)', '').split(', '); if (GA3D.cosau(c)) sau = 1; if (!G.has(t)) G.set(t, new Set()); if (d) G.get(t).add(d) } return Cap([...G].map(([t, d]) => t + (d.size ? ` (${[...d].join(', ')})` : '')).join(', ')) };
     const c1 = co(1), c2 = gc ? '' : co(0);
     if (!Z.querySelector('.phu3')) return; Z.querySelector('.dungsai').innerHTML = !L0.length ? '' : `<h3>So đúng và sai</h3><div class="chon" role="group" aria-label="So đúng và sai"><button data-loi="-1" aria-pressed="true">Làm đúng</button>${L0.map((x, i) => `<button data-loi="${i}" aria-pressed="false">${x.t}</button>`).join('')}</div>`;
-    Z.querySelector('.chu').innerHTML = `${c1 ? `<p class="cx"><i class="${gc ? 'gian' : 'chinh'}"></i><span><b>${gc ? 'Chỗ đang căng' : 'Cơ chính'}:</b> ${c1}</span></p>` : ''}${c2 ? `<p class="cx"><i class="phu"></i><span><b>Cơ phụ:</b> ${c2}</span></p>` : ''}${sau ? '<p class="cx"><i></i><span>* Cơ nằm sâu, hiện mờ qua da hoặc bấm Cơ để thấy rõ.</span></p>' : ''}${(X.y || []).map((y, i) => `<button class="cy" data-ghim="${i}" aria-pressed="false"><i class="so">${i + 1}</i><span>${y[1]}</span></button>`).join('')}`;
+    Z.querySelector('.chu').innerHTML = `${c1 ? `<p class="cx"><i class="${gc ? 'gian' : 'chinh'}"></i><span><b>${gc ? 'Chỗ đang căng' : 'Cơ chính'}:</b> ${c1}</span></p>` : ''}${c2 ? `<p class="cx"><i class="phu"></i><span><b>Cơ phụ:</b> ${c2}</span></p>` : ''}${sau ? `<p class="cx"><i class="${gc ? 'gian' : 'chinh'} gach"></i><span>Gạch chéo: cơ nằm sâu, dưới lớp cơ ngoài.</span></p>` : ''}${(X.y || []).map((y, i) => `<button class="cy" data-ghim="${i}" aria-pressed="false"><i class="so">${i + 1}</i><span>${y[1]}</span></button>`).join('')}`;
   }).catch(() => { b.classList.add('hong') });
+}
+// Người 3D tô đậm nhạt theo số set trong tuần
+function xemtuan() {
+  const V = demco(baituan()), co = {}; for (const k in V) if (V[k]) for (const c of MUC[k][3].split(' ')) co[c] = Math.max(co[c] || 0, .08 + .92 * Math.min(1, V[k] / 10) ** 1.4);
+  nap().then(() => { DT3D.tuan = { ...DT3D['lateral-raise'], do: [], co, kieu: 'nhiet', y: [], loi: [], do_goc: '', lung: 0, goc: 'truoc', nhip: [9, 9, 9, 9], om: [[-.45, 0, -.2], [.45, 1.8, .2]] } }).then(() => {
+    $('xn').textContent = 'Bản đồ cơ trong tuần'; $('xt').textContent = 'Càng đỏ là càng nhiều set. Cơ xám không có set trực tiếp. Vuốt ngang để xoay.'; $('xb').innerHTML = m3('tuan', 'bản đồ cơ trong tuần', '').replace('class="m3"', 'class="m3 yen"').replace(/<i class="cho"[^>]*><\/i>/, ''); $('xc').innerHTML = `<div class="pad" style="padding-top:12px;padding-bottom:0"><div class="thang"><span>Ít</span><i></i><span>10 set trở lên</span></div></div>`; $('xem').showModal(); $('xem').scrollTop = 0; lap();
+  }).catch(() => {});
 }
 // Chỉ có một khung vẽ, luôn nằm ở màn đang mở trên cùng
 function lap() { if (DA) return; const b = $('xem').open ? $('xem').querySelector('.m3') : !$('tap').hidden ? $('than').querySelector('.m3') : !$('v-nay').hidden ? $('v-nay').querySelector('.san') : null; if (b && !b.api?.song()) gan(b) }
@@ -141,7 +147,7 @@ function db(i) {
   $('dten').textContent = v[0]; $('dben').textContent = benb(x); $('dben').hidden = !x.b; $('dmeo').textContent = v[1] + '.'; $('dtiep').textContent = t ? 'Tiếp theo: ' + (t.k === x.k ? benb(t).toLowerCase() : tenb(t)[0]) : 'Động tác cuối cùng';
   $('dtr').disabled = i === 0; $('dng').textContent = 'Tạm dừng'; noi(doi ? benb(x) : v[0] + (x.b ? ', ' + benb(x) : '')); clearInterval(DA.tm); DA.tm = setInterval(dt, 200); dt();
   const k = $('dkhung'), cu = DA.a; k.style.setProperty('--h', hinh(x.k));
-  nap().then(() => { if (!DA || DA.i !== i) return; if (cu?.song() && DA.k === x.k) cu.lat(doi); else { k.classList.add('co'); DA.a = GA3D.mount(k, DT3D[x.k], { chay: !calm, san: DA.nen ? 'tennis' : 0, giutu: 1, dao: calm ? 0 : .5, nhan: 'Mô phỏng 3D: ' + v[0] }); DA.k = x.k; if (doi) DA.a.lat(true); napco() } }).catch(() => k.classList.add('hong'));
+  nap().then(() => { if (!DA || DA.i !== i) return; if (cu?.song() && DA.k === x.k) cu.lat(doi); else { k.classList.add('co'); DA.a = GA3D.mount(k, DT3D[x.k], { chay: !calm, san: DA.nen ? 'tennis' : 0, giutu: 1, dao: calm ? 0 : .5, nhan: 'Mô phỏng 3D: ' + v[0] }); DA.k = x.k; if (doi) DA.a.lat(true) } }).catch(() => k.classList.add('hong'));
 }
 function dt() {
   if (!DA || DA.dung) return; const x = DA.B[DA.i], s = Math.max(0, (DA.het - Date.now()) / 1000), l = Math.ceil(s);
@@ -171,7 +177,16 @@ function monve() {
 }
 
 // ---- Màn Hôm nay
-const SHORT = { push: 'Push', pull: 'Pull', light: 'Chân', heavy: 'Chân', mix: 'Gộp', '': 'Nghỉ' };
+const SHORT = { push: 'Ngực', pull: 'Lưng', light: 'Chân nhẹ', heavy: 'Chân nặng', mix: 'Vai tay', gop: 'Ngực lưng', '': 'Nghỉ' };
+// Vì sao từng buổi xếp như vậy
+const LYDO = {
+  push: 'Đẩy ngực và đẩy dốc nặng nhất nên làm trước. Máy ép ngực tập nốt phần ngực khi tay sau đã mỏi. Ba bài cuối đều ở dàn cáp, đỡ phải chạy qua chạy lại.',
+  pull: 'Kéo từ trên xuống rồi kéo ngang, lưng được tập cả hai hướng. Vai sau và tay trước làm sau vì đã được dùng ké lúc kéo. Xoay vai ngoài để gần cuối, vì cơ này nhỏ, mỏi sớm thì các bài kéo mất vững.',
+  light: 'Ném bóng đứng đầu vì cần nhanh, mệt rồi thì mất tác dụng. Mỗi bài chân chỉ 2 set để còn sức chạy.',
+  mix: 'Đẩy vai làm trước vì nặng nhất. Dang vai và kéo cáp về mặt bù đúng hai chỗ mà đẩy ngực không tập tới. Tay để sau, vì bài đẩy và bài kéo đã dùng tay rồi.',
+  gop: 'Xen kẽ một bài đẩy, một bài kéo: nhóm này làm thì nhóm kia được nghỉ.',
+  heavy: 'Đạp đùi và RDL nặng nhất nên làm lúc còn khoẻ. Máy đá đùi và gập đùi tập nốt phần còn lại mà lưng không phải gánh.' }, NHANH = ['thr'];
+const nhombai = x => BUNG.includes(x[5]) ? 'Bụng cuối buổi' : NHANH.includes(x[5]) ? 'Làm nhanh, lúc còn tươi' : CHINH.includes(x[5]) ? 'Bài chính' : 'Bài phụ';
 const count = () => { let n = 0, k = 0, kg = 0; for (const x of S.x) for (let i = 0; i < sets(x); i++) { n++; if (done[dk(x[0], i)]) { k++; const y = now(x[0])?.s[i]; if (y && x[0] !== 'a_assisted-pull-ups') kg += (y[0] || 0) * (y[1] || 0) } } return { n, k, kg } };
 const q0 = () => S.x.some(x => Array.from({ length: sets(x) }, (_, i) => done[dk(x[0], i)]).some(Boolean));
 function home() {
@@ -179,15 +194,15 @@ function home() {
   $('week').innerHTML = DAYS.map((d, i) => `<button data-d="${d[0]}" class="${d[3] !== 'n' ? 'play' : ''} ${i === idx ? 'now' : ''}" aria-pressed="${d[0] === id}" aria-label="${d[1]}: ${d[2] ? SS[d[2]].n : 'nghỉ gym'}${d[3] !== 'n' ? ', có ' + sport() : ''}"><b>${i < 6 ? 'T' + (i + 2) : 'CN'}</b><span>${SHORT[d[2]]}</span><i></i></button>`).join('');
   const opt = (L, v) => L.map(o => `<option value="${o[0]}"${o[0] === v ? ' selected' : ''}>${o[1]}</option>`).join('');
   const long = S ? `<div class="dai" role="group" aria-label="Thời gian tập">${(me().kn === 'moi' ? [45, 60] : [45, 60, 90, 120]).map(m => `<button data-len="${m}" aria-pressed="${dur() === m}">${m} phút</button>`).join('')}</div>` : '';
-  const sel = `<details class="doi"><summary>Đổi lịch ${isToday() ? 'hôm nay' : name.toLowerCase()}</summary><div><label>Buổi tập<select data-ses>${opt([['auto', 'Theo lịch'], ['push', 'Push: ngực, vai, tay sau'], ['pull', 'Pull: lưng, tay trước'], ['mix', 'Push + Pull gộp'], ['light', 'Chân nhẹ'], ['heavy', 'Chân nặng'], ['', 'Nghỉ gym']], ses[ix()] ?? 'auto')}</select></label>${can18() ? `<label class="ck"><input type="checkbox" data-nh ${nhau(ix()) ? 'checked' : ''}>Tối có kèo nhậu</label>` : ''}<label>${Cap(choi())} lúc nào?<select data-play>${[['n', 'Không chơi'], ['c', 'Buổi chiều'], ['s', 'Buổi sáng'], ['h', 'Cả hai buổi']].map(o => `<option value="${o[0]}"${o[0] === ten ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label><p style="margin-top:10px">Chỉ đổi trong tuần này.</p></div></details>`;
+  const sel = `<details class="doi"><summary>Đổi lịch ${isToday() ? 'hôm nay' : name.toLowerCase()}</summary><div><label>Buổi tập<select data-ses>${opt([['auto', 'Theo lịch'], ['push', 'Ngực: thêm vai giữa, tay sau'], ['pull', 'Lưng: thêm vai sau, tay trước'], ['mix', 'Vai, tay'], ['gop', 'Ngực và lưng'], ['light', 'Chân nhẹ'], ['heavy', 'Chân nặng'], ['', 'Nghỉ gym']], ses[ix()] ?? 'auto')}</select></label>${can18() ? `<label class="ck"><input type="checkbox" data-nh ${nhau(ix()) ? 'checked' : ''}>Tối có kèo nhậu</label>` : ''}<label>${Cap(choi())} lúc nào?<select data-play>${[['n', 'Không chơi'], ['c', 'Buổi chiều'], ['s', 'Buổi sáng'], ['h', 'Cả hai buổi']].map(o => `<option value="${o[0]}"${o[0] === ten ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></label><p style="margin-top:10px">Chỉ đổi trong tuần này.</p></div></details>`;
   const bai = S ? S.x.find(x => !okEx(x)) || S.x[0] : null, kk = S ? k3(bai[0]) : 'c_hipf';
   let top, body = '';
   if (S) {
-    const q = count(), t = minutes(S);
+    const q = count(), t = minutes(S), xepl = (done['sau-' + id] || []).length;
     top = `<h2>${isToday() ? 'Hôm nay' : name}: ${S.n}</h2><p>${S.vi}${W.nhe ? '. Tuần tập nhẹ' : ''}</p><div class="meta"><div><b>${t}</b>phút</div><div><b>${S.x.length}</b>bài</div><div><b>${q.k}/${q.n}</b>set</div></div>
 <button class="go" data-tap="${q.k ? 1 + Math.max(0, S.x.findIndex(x => !okEx(x))) : 0}">${q.k === 0 ? 'Bắt đầu tập' : q.k < q.n ? 'Tập tiếp' : 'Xem lại buổi tập'}</button><progress max="${q.n}" value="${q.k}" aria-label="Tiến độ">${q.k}/${q.n}</progress>${long}${sel}`;
-    body = `<ul class="list"><li><button data-tap="0">${im('w_' + S.w[0])}<div><b>Khởi động</b><span>${S.wm} phút, ${S.w.length} động tác</span></div></button></li>${S.x.map((x, i) => { const l = last(x[0]); return `<li><button data-tap="${i + 1}">${im(k3(x[0]))}<div><b>${EX[x[0]].n}</b><span>${sets(x)} set × ${x[2]}${GIAY[x[0]] ? '' : ' rep'}${l ? '. Lần trước ' + one(l.s.find(y => y[1])) : ''}</span></div><i class="tick ${okEx(x) ? 'on' : ''}">${okEx(x) ? IC.tick : ''}</i></button></li>` }).join('')}<li><button data-tap="${S.x.length + 1}">${im('c_' + S.c[0])}<div><b>Giãn cơ</b><span>${S.cm} phút, xem tổng kết buổi</span></div></button></li></ul>
-<div class="tip gap"><p><b>Mức cố gắng:</b> ${S.rir}.</p>${S.cut.length ? `<p><b>Trễ giờ thì bỏ lần lượt:</b> ${S.cut.join(', ')}.</p>` : ''}${S.off.length ? `<p><b>Đã bỏ vì chỗ đau:</b> ${S.off.join(', ')}.</p>` : ''}${S.thieu.length ? `<p><b>Đã bỏ vì thiếu dụng cụ:</b> ${S.thieu.join(', ')}.</p>` : ''}${ten === 's' ? `<p><b>Sáng đã ${choi()}:</b> gym khoảng 14h30–16h30, cách buổi chơi ít nhất 5 tiếng. Phòng gym thường đông nhất 17h–19h. Tạ thấy nặng hơn mọi khi thì giảm 5–10%.</p>` : ''}</div>`;
+    body = `<ul class="list"><li><button data-tap="0">${im('w_' + S.w[0])}<div><b>Khởi động</b><span>${S.wm} phút, ${S.w.length} động tác</span></div></button></li>${S.x.map((x, i) => { const l = last(x[0]), n = xepl ? '' : nhombai(x); return `${n && n !== (i && nhombai(S.x[i - 1])) ? `<li class="muc">${n}</li>` : ''}<li><button data-tap="${i + 1}">${im(k3(x[0]))}<div><b>${EX[x[0]].n}</b><span>${sets(x)} set × ${x[2]}${GIAY[x[0]] ? '' : ' rep'}${l ? '. Lần trước ' + one(l.s.find(y => y[1])) : ''}</span></div><i class="tick ${okEx(x) ? 'on' : ''}">${okEx(x) ? IC.tick : ''}</i></button></li>` }).join('')}<li><button data-tap="${S.x.length + 1}">${im('c_' + S.c[0])}<div><b>Giãn cơ</b><span>${S.cm} phút, xem tổng kết buổi</span></div></button></li></ul>
+<div class="tip gap"><p><b>Vì sao xếp vậy:</b> ${LYDO[k]} Bụng để cuối, vì bụng phải giữ lưng trong các bài nặng.</p><p><b>Mức cố gắng:</b> ${S.rir}.</p>${S.cut.length ? `<p><b>Trễ giờ thì bỏ lần lượt:</b> ${S.cut.join(', ')}.</p>` : ''}${S.off.length ? `<p><b>Đã bỏ vì chỗ đau:</b> ${S.off.join(', ')}.</p>` : ''}${S.thieu.length ? `<p><b>Đã bỏ vì thiếu dụng cụ:</b> ${S.thieu.join(', ')}.</p>` : ''}${ten === 's' ? `<p><b>Sáng đã ${choi()}:</b> gym khoảng 14h30–16h30, cách buổi chơi ít nhất 5 tiếng. Phòng gym thường đông nhất 17h–19h. Tạ thấy nặng hơn mọi khi thì giảm 5–10%.</p>` : ''}</div>`;
   } else {
     top = `<h2>${isToday() ? 'Hôm nay' : name}: ${ten === 'n' ? 'nghỉ hẳn' : 'nghỉ gym'}</h2><p style="margin-top:8px">${ten === 'h' ? 'Hai buổi chơi đã đủ nặng. Giãn cơ sau mỗi buổi, trưa ngủ 20–30 phút, uống nước đều.' : ten === 'n' ? 'Cơ lớn lên trong lúc nghỉ. Đi bộ nhẹ 20–30 phút rồi giãn cơ khoảng 12 phút.' : 'Hôm nay chỉ ' + choi() + '. Nhớ khởi động và giãn cơ.'}</p>${sel}`;
     body = `<h3>Giãn cơ toàn thân</h3><div class="grid">${['calfst', 'quad', 'hams', 'hipf', 'add', 'glu', 'latst', 'doorway', 'cross', 'wrist'].map(st).join('')}</div>`;
@@ -199,9 +214,26 @@ function home() {
   const first = P ? '' : `<div class="tip gap"><p><b>Đây là lịch mẫu.</b> Điền hồ sơ để có lịch và khẩu phần riêng.</p><div class="row2"><a class="act main" href="#hoso" style="display:inline-flex;align-items:center;min-height:44px;text-decoration:none">Điền hồ sơ</a></div></div>`;
   const long2 = S && dur() >= 90 && !W.nhe ? `<div class="tip" style="margin-bottom:16px"><p><b>Buổi dài ${dur()} phút:</b> thêm bài phụ, không tăng tạ. ${ten !== 'n' ? 'Hôm nay còn ' + choi() + ', thấy tay chân nặng thì dừng ở phút 60.' : 'Mang nước và một quả chuối ăn giữa buổi.'}</p></div>` : '';
   const nang = S && k === 'heavy' && ten !== 'n' ? `<div class="tip" style="margin-bottom:16px"><p><b>Tối còn ${choi()}:</b> sau buổi chân nặng bước chạy sẽ chậm hơn. Có trận quan trọng thì chọn 45 phút hoặc đổi sang Chân nhẹ.</p></div>` : '';
+  const vai = S && k === 'mix' && (ten === 'c') && SPORT[me().sport][2] ? `<div class="tip" style="margin-bottom:16px"><p><b>Sáng tập vai, chiều ${choi()}:</b> 15 phút đầu giao bóng nhẹ thôi, khi vai nóng hẳn mới đánh hết lực. Vai nhói thì bỏ bài Đẩy vai.</p></div>` : '';
+  const doimoi = (P || Object.keys(LOG).length) && get('gym60-ban', 0) < 3 ? `<div class="tip" style="margin-bottom:16px"><p><b>Giáo án vừa được sắp lại.</b> Trước đây vai giữa, vai sau, bắp chân và lưng dưới chưa đủ set. Nay đã đủ, và buổi nào cũng kết thúc bằng bụng.</p><p>Tổng số set nhiều hơn trước khoảng 30%. Tuần đầu cứ bỏ set cuối của các bài phụ, tuần sau hãy tập đủ.</p><div class="row2"><button class="act main" data-ban="3">Đã hiểu</button></div></div>` : '';
   const mo = ten !== 'n' && !W.nhe ? `<div class="gap"><h3>${ten === 's' ? 'Sáng' : ten === 'h' ? 'Hôm nay' : 'Chiều'} ${choi()}</h3><div class="row2"><button class="act main" data-mon="truoc">Làm nóng trước khi chơi</button><button class="act" data-mon="sau">Giãn cơ sau khi chơi</button></div></div>` : '';
-  giuNut($('v-nay'), '.san', () => $('v-nay').innerHTML = `<div class="san" data-k="${kk}" data-san data-ten="${esc(S ? EX[bai[0]].n : C.hipf[0])}"><span class="dang">${S ? (q0() ? 'Tiếp theo: ' : 'Bài đầu: ') + EX[bai[0]].n : 'Giãn gập hông'}</span></div><div class="hero"><div class="in pad">${top}</div></div><div class="in pad than2">${nang}${morning()}${light}${long2}${body}${mo}${tonight()}${score}${ease}${first}</div>`); lap();
+  giuNut($('v-nay'), '.san', () => $('v-nay').innerHTML = `<div class="san" data-k="${kk}" data-san data-ten="${esc(S ? EX[bai[0]].n : C.hipf[0])}"><span class="dang">${S ? (q0() ? 'Tiếp theo: ' : 'Bài đầu: ') + EX[bai[0]].n : 'Giãn gập hông'}</span></div><div class="hero"><div class="in pad">${top}</div></div><div class="in pad than2">${doimoi}${nang}${vai}${morning()}${light}${long2}${body}${canbang()}${mo}${tonight()}${score}${ease}${first}</div>`); lap();
 }
+
+// ---- Cân bằng cơ trong tuần: cộng set của mọi buổi theo lịch đang dùng, kể cả bài đã đổi
+let nhomchon = '';
+const VUNG = [['Thân trên', 'nguc xo lg vt vg vs cx tt ts ct'], ['Thân giữa', 'bt bn ld'], ['Chân', 'mg dt ds dtr bc']], XEP = { thieu: 'Thiếu', it: 'Hơi ít', tot: 'Đủ', du: 'Nhiều' };
+const baituan = () => DAYS.flatMap((d, i) => d[2] ? session(d[2], { ...me(), dur: me().kn === 'moi' ? Math.min(60, +len[i] || +me().dur) : +len[i] || +me().dur }, d[3]).x.map(x => [(DOI[x[0]] && has(DOI[x[0]]) && DOI[x[0]]) || x[0], ...x.slice(1, 5), x[0]]) : []);
+function canbang() {
+  const L = baituan(); if (!L.length) return ''; const V = demco(L), n = DAYS.filter(d => d[2]).length, G = Object.fromEntries(Object.keys(MUC).map(k => [k, danhgia(k, V[k], n)])), co = t => Object.keys(G).filter(k => G[k] === t).map(k => MUC[k][0].toLowerCase());
+  const thieu = [...co('thieu'), ...co('it')], du = co('du'), kl = !thieu.length && !du.length ? 'Đủ cả ' + Object.keys(MUC).length + ' nhóm cơ' : [thieu.length ? 'Còn ít: ' + thieu.join(', ') : '', du.length ? 'Nhiều: ' + du.join(', ') : ''].filter(Boolean).join('. ');
+  const pt = v => Math.min(100, v / 16 * 100).toFixed(1), hang = k => {
+    const [ten, lo, hi] = MUC[k], l = Math.max(Math.min(lo, 3), lo * Math.min(1, n / 5)), mo = nhomchon === k, tu = {}; if (mo) for (const x of L) { const m = (NHOM[x[0]] || NHOM[x[5]] || {})[k]; if (m) tu[x[0]] = (tu[x[0]] || 0) + m * x[1] }
+    return `<li><button data-nhom="${k}" aria-expanded="${mo}"><span>${ten}</span><i class="tk"><i class="dich" style="left:${pt(l)}%;width:${(pt(hi) - pt(l)).toFixed(1)}%"></i><i class="cot" style="width:${pt(V[k])}%"></i></i><b>${so(V[k])}</b><em data-g="${G[k]}">${XEP[G[k]]}</em></button>${mo ? `<p>${Object.entries(tu).sort((a, b) => b[1] - a[1]).map(([c, v]) => `${EX[c].n} ${so(v)}`).join(', ') || 'Chưa có bài nào'}. Mức nên có: ${so(Math.round(l * 2) / 2)}–${hi} set.</p>` : ''}</li>`
+  };
+  return `<details class="cb gap" ${cbmo ? 'open' : ''}><summary>Tuần này đủ cơ chưa?<small>${kl}</small></summary><div><p class="note">Số set mỗi tuần theo lịch của bạn. Cơ phụ tính nửa set. Vạch nhạt là vùng nên có. Bấm vào từng dòng để xem đến từ bài nào.</p><button class="act" data-tuan="1" style="margin-top:12px">Xem trên người 3D</button>${VUNG.map(([t, ks]) => `<h3>${t}</h3><ul>${ks.split(' ').map(hang).join('')}</ul>`).join('')}${SPORT[me().sport][3] !== 0 && play().some(t => t !== 'n') ? `<p class="note" style="margin-top:12px">Chân còn chạy thêm khi ${choi()}, nên không cần nhiều set hơn.</p>` : ''}</div></details>`;
+}
+let cbmo = false;
 
 // ---- Kèo nhậu
 const can18 = () => !P || P.tuoi >= 18, units = v => (v?.b || 0) * 1.3 + (v?.r || 0), y1 = () => back(1);
@@ -216,7 +248,7 @@ function tonight() {
 }
 function morning() {
   const i = ix(), v = BIA[y1()], had = units(v) > 0 || (i > 0 ? nhau(i - 1) : usual(6)); if (!isToday() || !can18() || !had) return '';
-  const s = BIA[today]?.s || 0, k = S ? '' : '<div class="row2"><button class="act main" data-them2="light">Tập Chân nhẹ 45 phút</button><button class="act" data-them2="mix">Tập Push + Pull 45 phút</button></div>';
+  const s = BIA[today]?.s || 0, k = S ? '' : '<div class="row2"><button class="act main" data-them2="light">Tập Chân nhẹ 45 phút</button><button class="act" data-them2="mix">Tập Vai, tay 45 phút</button></div>';
   return `<div class="tip" style="margin-bottom:20px"><p><b>Hôm qua có kèo${units(v) ? ', khoảng ' + so(Math.round(units(v) * 10) / 10) + ' đơn vị cồn' : ''}. Sáng nay thấy sao?</b></p><div class="diem ba">${['Khoẻ', 'Mệt', 'Còn say, nhức đầu'].map((t, j) => `<button data-sang="${j + 1}" aria-pressed="${s === j + 1}">${t}</button>`).join('')}</div>${s === 1 ? '<p style="margin-top:12px">Uống 500ml nước và ăn sáng rồi hãy tập. Hôm nay đừng thử tạ mới.</p>' + (S ? '<div class="row2"><button class="act main" data-len="45">Rút còn 45 phút</button></div>' : k) : s === 2 ? '<p style="margin-top:12px">Bỏ tạ hôm nay. Đi bộ 20–30 phút, giãn cơ, uống nước đều, ăn đủ bữa có đạm. Tối ngủ sớm.</p>' : s === 3 ? '<p style="margin-top:12px">Không tập, không chơi thể thao, không lái xe vì có thể vẫn còn cồn. Uống nước từng ngụm, ăn cháo hoặc cơm mềm. Nôn liên tục, lơ mơ hoặc nhìn mờ thì đi cấp cứu.</p>' : ''}</div>`;
 }
 
@@ -390,7 +422,6 @@ document.addEventListener('click', e => {
   else if (M && !M.api) return;
   else if (d.goc) { M.api.goc(d.goc); all('[data-goc]', M).forEach(q => q.setAttribute('aria-pressed', q === b)); all('[data-ghim]', M.closest('#than,#xem') || M).forEach(q => q.setAttribute('aria-pressed', false)) }
   else if (d.chay) { M.api.chay(!M.api.dang()); M.ve() }
-  else if (d.co3) { const c = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', c); napco(); M.api.chida(!c) }
   else if (d.gk) { const c = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', c); M.api.gocdo(c) }
   else if (d.to) { const f = M.classList.toggle('full'); b.innerHTML = f ? IN : IT; b.setAttribute('aria-label', f ? 'Thu nhỏ' : 'Xem toàn màn hình'); M.api.tudo(f) }
   else if (d.ghim) { const Z = M.closest('#than,#xem') || M, c = !all(`[data-ghim="${d.ghim}"]`, Z).some(q => q.getAttribute('aria-pressed') === 'true'); all('[data-ghim]', Z).forEach(q => q.setAttribute('aria-pressed', c && q.dataset.ghim === d.ghim)); c ? M.api.toighim(+d.ghim) : M.api.vetam(); if (c && b.classList.contains('cy')) hien3(M) }
@@ -405,6 +436,9 @@ document.addEventListener('click', e => {
   else if (d.len) { len[ix()] = +d.len; put(wkey, W); plan(); draw() }
   else if (d.them2) { ses[ix()] = d.them2; len[ix()] = 45; put(wkey, W); plan(); draw(); scrollTo(0, 0) }
   else if (d.bia || d.sang) { const v = BIA[today] = BIA[today] || { b: 0, r: 0, s: 0 }; if (d.bia) v[d.bia] = Math.min(60, Math.max(0, v[d.bia] + +d.v)); else v.s = v.s === +d.sang ? 0 : +d.sang; put('gym60-bia', BIA); home(); weigh() }
+  else if (d.nhom) { nhomchon = nhomchon === d.nhom ? '' : d.nhom; cbmo = true; const y = scrollY; home(); scrollTo(0, y); document.querySelector(`[data-nhom="${d.nhom}"]`)?.focus({ preventScroll: true }) }
+  else if (d.tuan) xemtuan();
+  else if (d.ban) { put('gym60-ban', +d.ban); home() }
   else if (d.nhe) { W.nhe = d.nhe === '1'; put(wkey, W); plan(); draw() }
   else if (d.adj) { P.adj = (P.adj || 0) + +d.adj; P.adjD = today; put('gym60-hoso', P); draw() }
   else if (d.m) { mth = new Date(mth.getFullYear(), mth.getMonth() + +d.m, 1); diary() } else if (d.n) { sel = d.n; diary() }
@@ -417,6 +451,7 @@ document.addEventListener('click', e => {
     if (done[k]) { if (S.x.every(okEx)) { stop(); page = total() - 1; tap() } else rest(+d.r) }
   }
 });
+document.addEventListener('toggle', e => { if (e.target.classList?.contains('cb')) cbmo = e.target.open }, true);
 document.addEventListener('input', e => { const d = e.target.dataset, M = e.target.closest('.m3'); if (M) { M.api?.keo(e.target.value / 100); M.ve?.() } else if (d.l) { save(d.l, +d.i, +d.j, e.target.value); diary() } else if (d.gc) { const v = e.target.value.trim(); v ? NOTE[d.gc] = v : delete NOTE[d.gc]; put('gym60-ghichu', NOTE) } });
 document.addEventListener('change', e => { const E = e.target.dataset; if ('ses' in E) { e.target.value === 'auto' ? delete ses[ix()] : ses[ix()] = e.target.value; put(wkey, W); plan(); draw(); return } if ('nh' in E) { nhW[ix()] = e.target.checked; put(wkey, W); draw(); return } if ('play' in e.target.dataset) { const t = [...play()]; t[DAYS.indexOf(cur)] = e.target.value; W.t = t; put(wkey, W); plan(); draw() } });
 $('canf').onsubmit = e => { e.preventDefault(); const k = num($('can').value, 250); if (!$('can').value.trim()) delete KG[today]; else if (k >= 30) KG[today] = k; else { $('canm').textContent = 'Số cân chưa đúng.'; return } put('gym60-cannang', KG); $('canm').textContent = 'Đã lưu.'; weigh() };
