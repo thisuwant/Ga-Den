@@ -100,9 +100,9 @@ final class P: XCTestCase {
   }
   func capquyen() {
     // iPhone cho quyền từng loại số đo: bấm lần lượt từng nút, nút nào nằm dưới thanh công cụ thì kéo lên
-    var trong = 0; for k in 0..<18 {
+    var trong = 0, bamroi = 0; for k in 0..<18 { if bamroi > 5 { print("KHONG CHO QUYEN DUOC"); break }
       let N = cay(pt).filter { $0.f.midY > 110 && $0.l.range(of: "^(cho phép truy cập|allow access)$", options: [.regularExpression, .caseInsensitive]) != nil }
-      if let o = N.first(where: { $0.f.midY < 690 }) { trong = 0; print("BAM QUYEN", o.f); cham(pt, o); sleep(7); if hs.state == .runningForeground { ghi("bangquyen\(k)", hs) }; quyen("q\(k)"); sleep(3) }
+      if let o = N.first(where: { $0.f.midY < 690 }) { trong = 0; bamroi += 1; print("BAM QUYEN", o.f); cham(pt, o); sleep(7); if hs.state == .runningForeground { ghi("bangquyen\(k)", hs) }; quyen("q\(k)"); sleep(3) }
       else { trong += 1; if trong > 9 || (N.isEmpty && tim(pt, "^(sao chép|copy)", tu: 100, cho: 0.3) != nil) { print("DA CO QUYEN", k); break }; let c = pt.coordinate(withNormalizedOffset: .zero); c.withOffset(CGVector(dx: 394, dy: 600)).press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 394, dy: 330))); sleep(2) }
     }; ghi("duquyen", pt)
   }
@@ -114,7 +114,7 @@ final class P: XCTestCase {
     if !bam(sf, "DownloadsButton|^(downloads|mục tải về|tải về),?.*\\|.*(download|Download)", cho: 3) { bam(sf, "PageFormatMenuButton", cho: 4) }; sleep(3); ghi("menu", sf)
     bam(sf, "^(show downloads|downloads|mục tải về|hiển thị mục tải về|bản tải về|tải về)", cho: 4); sleep(4); ghi("ds", sf); if let o = tim(sf, "GaDenSoDo", tu: 90, cho: 5) { cham(sf, o) }; sleep(9)
     // tấm giới thiệu hiện lên với nút lớn Thêm phím tắt ở dưới, máy chậm nên chờ lâu
-    if let o = tim(pt, "^(add shortcut|thêm phím tắt)\\|", tu: 600, cho: 45) { ghi("gioithieu", pt); cham(pt, o); print("QUYEN DA BAM THEM"); sleep(4); ghi("sauthem0", pt); sleep(6); ghi("sauthem1", pt) } else { ghi("khongthaythem", pt) }
+    if let o = tim(pt, "^(add shortcut|thêm phím tắt)\\|", tu: 600, cho: 200) { ghi("gioithieu", pt); cham(pt, o); print("QUYEN DA BAM THEM"); sleep(4); ghi("sauthem0", pt); sleep(6); ghi("sauthem1", pt) } else { ghi("khongthaythem", pt) }
     // nếu phím tắt chưa tự mở thì bấm dấu ba chấm trên ô của nó
     if !cay(pt).contains(where: { $0.l.lowercased().hasPrefix("cho phép truy cập") }) { print("QUYEN CHUA TU MO"); bam(pt, "\\|ellipsis.circle.fill$", cho: 8); sleep(6) } else { print("QUYEN TU MO") }; ghi("mo", pt); capquyen()
   }
