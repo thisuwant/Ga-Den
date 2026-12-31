@@ -1,5 +1,5 @@
 name: Thu
-options: { bundleIdPrefix: vn.thu, deploymentTarget: { iOS: "26.0" } }
+options: { bundleIdPrefix: vn.thu, deploymentTarget: { iOS: "18.0" } }
 settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
 targets:
   Vo: { type: application, platform: iOS, sources: [Vo] }

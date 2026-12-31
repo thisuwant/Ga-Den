@@ -2,42 +2,57 @@ name: Thử file đồng hồ
 on:
   push:
     branches: ['claude/thu-iphone']
-    paths: ['thu/ui/**', 'thu/web/**', 'thu/mau/**', '.github/workflows/thu-wk.yml']
+    paths: ['thu/ui/**', 'thu/web/**', '.github/workflows/thu-wk.yml']
 permissions: { contents: write }
+env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
 jobs:
-  doc:
-    runs-on: macos-26
-    timeout-minutes: 8
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          swiftc -O thu/wk.swift -o wk 2>&1 | grep -E "error" | head -20
-          ./wk thu/mau/*.workout
-  mo:
-    runs-on: macos-26
-    timeout-minutes: 30
+  safari:
+    strategy: { fail-fast: false, matrix: { include: [{ may: macos-26, anh: thu-anh3 }, { may: macos-15, anh: thu-anh4 }] } }
+    name: safari-${{ matrix.may }}
+    runs-on: ${{ matrix.may }}
+    timeout-minutes: 32
     steps:
       - uses: actions/checkout@v4
       - run: |
           (cd thu/web && python3 -m http.server 8000 >/dev/null 2>&1 &)
-          (brew list xcodegen >/dev/null 2>&1 || brew install -q xcodegen) 2>&1 | tail -1
-          python3 - <<'P' >> $GITHUB_ENV
-          import json,subprocess
-          d=json.loads(subprocess.run(['xcrun','simctl','list','devices','available','-j'],capture_output=True,text=True).stdout)['devices']
-          L=lambda h,t:sorted((k,x['udid']) for k in d if h in k for x in d[k] if t in x['name'])
-          print('P='+L('iOS','iPhone 17')[-1][1] if 0 else 'P='+[u for k,u in sorted((k,x['udid']) for k in d if '.iOS-' in k for x in d[k] if x['name']=='iPhone 17')][-1])
-          print('W='+[u for k,u in sorted((k,x['udid']) for k in d if 'watchOS' in k for x in d[k] if '(46mm)' in x['name'])][-1])
-          P
-      - run: |
-          xcrun simctl list pairs | head -20; PA=$(xcrun simctl pair $W $P 2>&1 | tail -1); echo "ghép $PA"; xcrun simctl pair_activate "$PA" 2>&1 | tail -1 || true
-          xcrun simctl boot $P; xcrun simctl boot $W; xcrun simctl bootstatus $P -b | tail -1; xcrun simctl bootstatus $W -b | tail -1
-          xcrun simctl listapps $W | plutil -convert json -o - - | python3 -c "import json,sys;print('APP DONG HO',' '.join(sorted(json.load(sys.stdin))))" || true
-          cd thu/ui; xcodegen -q; xcodebuild build-for-testing -project Thu.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head
-      - timeout-minutes: 12
+          (which xcodegen >/dev/null || brew install -q xcodegen) 2>&1 | tail -1
+          P=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=sorted(([int(n) for n in k.split('iOS-')[1].split('-')],x['name'],x['udid']) for k in d if '.iOS-' in k for x in d[k] if x['name'] in('iPhone 17','iPhone 16'));print(L[-1][2]);print(L[-1],file=sys.stderr)"); echo "P=$P" >> $GITHUB_ENV
+          G=~/Library/Developer/CoreSimulator/Devices/$P/data/Library/Preferences; mkdir -p $G; defaults write $G/.GlobalPreferences.plist AppleLanguages -array vi en; defaults write $G/.GlobalPreferences.plist AppleLocale vi_VN
+          xcrun simctl boot $P; cd thu/ui; xcodegen -q; xcodebuild build-for-testing -project Thu.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head; xcrun simctl bootstatus $P -b | tail -1
+      - timeout-minutes: 14
         run: |
-          cd thu/ui; rm -rf ~/ra-ui; xcodebuild test-without-building -project Thu.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd 2>&1 | grep -E "BUOC|BAM|KHONG|error:|passed|failed" | cut -c1-260
+          cd thu/ui; rm -rf ~/ra-ui; xcodebuild test-without-building -project Thu.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd -skip-testing:UI/P/test4File 2>&1 | grep -E "BUOC|BAM|KHONG|TOI|TRANG|DA THEM|error:|passed|failed" | cut -c1-260
       - if: always()
         run: |
-          mkdir -p ra; cp ~/ra-ui/* ra/ 2>/dev/null || true; xcrun simctl io $W screenshot ra/w0.png || true; xcrun simctl launch $W com.apple.SessionTrackerApp || true; sleep 12; xcrun simctl io $W screenshot ra/w1.png || true
-          cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
+          mkdir -p ra; cp ~/ra-ui/* ra/ 2>/dev/null || true; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
+          git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/${{ matrix.anh }} --force
+  cap:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          (which xcodegen >/dev/null || brew install -q xcodegen) 2>&1 | tail -1
+          xcrun simctl list pairs -j | python3 -c "
+          import json,subprocess,sys
+          d=json.loads(subprocess.run(['xcrun','simctl','list','devices','-j'],capture_output=True,text=True).stdout)['devices'];R={x['udid']:k for k in d for x in d[k]}
+          L=[(R.get(p['phone']['udid'],''),p['phone']['udid'],p['watch']['udid'],p['phone']['name'],p['watch']['name']) for p in json.load(sys.stdin)['pairs'].values()];L.sort();b=[x for x in L if x[3]=='iPhone 17'][-1];print('P='+b[1]);print('W='+b[2]);print(b,file=sys.stderr)" >> $GITHUB_ENV
+      - run: |
+          G=~/Library/Developer/CoreSimulator/Devices/$P/data/Library/Preferences; mkdir -p $G; defaults write $G/.GlobalPreferences.plist AppleLanguages -array vi en; defaults write $G/.GlobalPreferences.plist AppleLocale vi_VN
+          xcrun simctl boot $W; xcrun simctl boot $P; cd thu/ui; xcodegen -q; xcodebuild build-for-testing -project Thu.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head; xcrun simctl bootstatus $P -b | tail -1; xcrun simctl bootstatus $W -b | tail -1; xcrun simctl list pairs | grep -B3 "Booted" | head -8
+      - timeout-minutes: 14
+        run: |
+          cd thu/ui; rm -rf ~/ra-ui; cp ../web/Ga-Den-Nguc.workout /tmp/mot.workout; cp ../web/hai.workout /tmp/hai.workout
+          for f in mot hai; do xcrun simctl openurl $P file:///tmp/$f.workout; sleep 12; TEST_RUNNER_LAN=$f xcodebuild test-without-building -project Thu.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/test4File 2>&1 | grep -E "BUOC|BAM|KHONG|DA THEM|error:|passed|failed" | cut -c1-260; for d in $P $W; do echo "TIM trong $d"; grep -rlE "Bản thứ hai|Đẩy ngực thanh đòn" ~/Library/Developer/CoreSimulator/Devices/$d/data 2>/dev/null | sed "s#.*$d##" | head -8; done; mkdir -p ../../ra; mv ~/ra-ui/* ../../ra/ 2>/dev/null; for x in ../../ra/0*; do mv $x ../../ra/$f-$(basename $x); done; done
+      - if: always()
+        run: |
+          mkdir -p ra; xcrun simctl io $W screenshot ra/w.png || true; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
           git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/thu-anh2 --force
+  cu:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          xcrun simctl list runtimes | grep iOS
+          bash thu/uti.sh | grep -v "^VI"
