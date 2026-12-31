@@ -34,6 +34,12 @@ Bật **Tôi tập với Apple Watch** ở màn Hồ sơ. App gói buổi hôm �
 
 `web/dongho.js` tạo file này. Chạy `node scripts/kiem-dongho.mjs` để so từng byte với file do WorkoutKit của Apple tạo ra.
 
+### Lấy kcal, nhịp tim, ôxi từ app Sức khỏe
+
+Trang web không đọc được app Sức khỏe, nên phím tắt `GaDenSoDo` trên iPhone đọc giúp số đo của hôm nay rồi chép vào bảng nhớ tạm. Người dùng bấm Dán trong Gà Đen, `web/sodo.js` tìm các đoạn đồng hồ đo dày để tách từng buổi tập, tính nhịp trung bình, cao nhất, kcal và số phút ở từng mức.
+
+`scripts/phim-tat.mjs` dựng phím tắt, đầu file có ghi những điều đã thử trên iPhone giả lập. iPhone chỉ nhận phím tắt đã ký: chạy `node scripts/phim-tat.mjs --ky` để ký lại qua Shortcuty sau mỗi lần sửa. Chữ ký dùng chứng thư của Apple, hạn tới tháng 1/2028. Đừng đổi tên file `web/GaDenSoDo.shortcut`, vì iPhone lấy tên file làm tên phím tắt và app gọi phím tắt theo tên đó.
+
 ### App riêng cho đồng hồ
 
 Trang web không chạy trên đồng hồ. Thư mục `apple-watch` là bản dựng thử bằng SwiftUI: danh sách bài, ghi set bằng núm xoay, đếm giờ nghỉ rung cổ tay. Bản này đã chạy trên Apple Watch giả lập, còn dùng số liệu mẫu, chưa nối với app trên iPhone và chưa ghi vào app Sức khỏe. Muốn cài lên đồng hồ của bạn bè thì cần tài khoản Apple Developer trả phí và TestFlight.

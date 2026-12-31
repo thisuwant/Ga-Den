@@ -67,7 +67,7 @@ self.addEventListener('message', e => {
 });
 
 self.addEventListener('fetch', e => {
-  const q = e.request; if (q.method !== 'GET' || !q.url.startsWith(GOC)) return;
+  const q = e.request; if (q.method !== 'GET' || !q.url.startsWith(GOC) || /\.shortcut$/.test(q.url)) return; // file phím tắt để Safari tự tải về
   const f = q.mode === 'navigate' ? './' : decodeURIComponent(q.url.slice(GOC.length).split(/[?#]/)[0]) || './';
   if (!Object.hasOwn(F, f)) return;
   e.respondWith(lay(f).catch(() => cuhon(f)).then(r => cut(q, r)));
