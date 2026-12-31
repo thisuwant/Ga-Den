@@ -1,0 +1,15 @@
+name: Thử đọc file
+on:
+  push:
+    branches: ['claude/thu-iphone']
+    paths: ['thu/mau/**', '.github/workflows/thu-doc.yml']
+permissions: { contents: read }
+jobs:
+  doc:
+    runs-on: macos-15
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          swiftc -O thu/wk.swift -o wk 2>&1 | grep -E "error" | head -20
+          ./wk thu/mau/*.workout > ra.txt; grep -c "^ĐỌC" ra.txt; grep -c "giống file: true" ra.txt; grep "HỎNG\|false" ra.txt | head; grep -A14 "90-cu-Ga-Den-Nguc.workout" ra.txt | sed 's/<_NSStatic[^>]*> //g'
