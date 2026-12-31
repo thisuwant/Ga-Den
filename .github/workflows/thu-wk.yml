@@ -9,7 +9,11 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - run: swiftc -O thu/wk.swift -o wk 2>&1 | grep -E "error|warning: unre" | head -20; ./wk
-      - run: ls thu/mau/*.workout 2>/dev/null && ./wk thu/mau/*.workout || true
-      - run: bash thu/uti.sh
-        if: always()
+      - run: |
+          swiftc -O thu/wk.swift -o wk 2>&1 | grep -E "error" | head -20
+          ./wk
+      - run: |
+          if ls thu/mau/*.workout >/dev/null 2>&1; then ./wk thu/mau/*.workout; fi
+      - if: always()
+        run: |
+          bash thu/uti.sh
