@@ -87,7 +87,8 @@ final class P: XCTestCase {
   // như người dùng: mở phím tắt, cho quyền đọc Sức khỏe, rồi bấm nút chạy trong màn soạn
   func test10Quyen() {
     pt.launch(); sleep(8); bam(pt, qua, cho: 1); bam(pt, "\\|ellipsis.circle.fill$", cho: 12); sleep(8); ghi("soan1", pt)
-    for k in 0..<3 { guard bam(pt, "^(cho phép truy cập|allow access)\\|", cho: 5) else { break }; sleep(7); ghi("bang\(k)", pt); if hs.state == .runningForeground { ghi("bangquyen\(k)", hs) }; quyen("q\(k)"); sleep(4); ghi("sauquyen\(k)", pt) }
+    // bấm nút Cho phép truy cập đầu tiên (nút cuối nằm dưới thanh công cụ nên bấm không ăn)
+    for k in 0..<3 { guard let o = cay(pt).first(where: { $0.f.midY > 120 && $0.f.midY < 700 && $0.l.range(of: "^(cho phép truy cập|allow access)$", options: [.regularExpression, .caseInsensitive]) != nil }) else { print("DA CO QUYEN", k); break }; print("BAM QUYEN", o.f); cham(pt, o); sleep(8); ghi("bang\(k)", pt); print("HS", hs.state.rawValue); if hs.state == .runningForeground { ghi("bangquyen\(k)", hs) }; quyen("q\(k)"); sleep(4); ghi("sauquyen\(k)", pt) }
     let t0 = Date(); pt.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 338, dy: 819)).tap(); print("BAM CHAY"); sleep(3); ghi("chay", pt)
     for k in 0..<14 { sleep(4)
       if hs.state == .runningForeground, tim(hs, "^(bật tất cả|turn on all|tắt tất cả|turn off all)\\|", cho: 0.5) != nil { quyen("giua\(k)") }
