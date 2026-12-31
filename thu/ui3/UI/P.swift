@@ -40,7 +40,7 @@ final class P: XCTestCase {
     for _ in 0..<4 { let e = sf.descendants(matching: .any).matching(NSPredicate(format: hc)).firstMatch; if e.exists && e.isHittable { print("BAM NUT", e.label, e.frame); e.tap(); break }; sf.swipeUp(); sleep(2) }
     sleep(4); ghi("c-them", sf); bamNut(sf, "(label ==[c] 'Thêm' OR label ==[c] 'Add') AND (identifier CONTAINS 'Add' OR elementType == 9)", cho: 5); sleep(5); XCUIDevice.shared.press(.home); sleep(3); ghi("c-manhinh", nen)
     for _ in 0..<3 { if let o = tim(nen, "^thu file", cho: 2) { cham(nen, o); break }; nen.swipeLeft(); sleep(2) }
-    sleep(9); manhinh("c-mo"); let web = XCUIApplication(bundleIdentifier: "com.apple.webapp"); print("WEB", web.state.rawValue); let g = web.state == .runningForeground ? web : sf; ghi("c-cay", g)
+    sleep(6); manhinh("c-mo"); let web = XCUIApplication(bundleIdentifier: "com.apple.webapp"); print("WEB", web.state.rawValue); let g = web; print("CO TRANG", tim(web, "san sang", cho: 90) != nil); sleep(2); ghi("c-cay", g)
     bam(g, "^tai blob\\|", cho: 5); sleep(5); manhinh("c-tai"); ghi("c-tai", g); if bamGiua(g, "^(download|tải về|tải xuống)\\|", cho: 3) { sleep(5); ghi("c-tai2", g) }
     if bam(g, "fitness|thể dục", cho: 2) { sleep(9); manhinh("c-theduc") } else if bam(g, "^(more|khác|thêm).*\\||^(share|chia sẻ)\\|", cho: 2) { sleep(4); ghi("c-tai3", g); if bamNut(g, "label CONTAINS[c] 'fitness' OR label CONTAINS[c] 'thể dục'", cho: 3) { sleep(9); manhinh("c-theduc") } }
     sleep(3); manhinh("c-cuoi"); tep.launch(); sleep(6); for _ in 0..<2 { if !bam(tep, "^(continue|tiếp tục|not now|để sau)\\|", cho: 2) { break }; sleep(2) }; ghi("c-tep", tep)
