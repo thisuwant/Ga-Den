@@ -1,0 +1,23 @@
+name: Thử bóng
+on:
+  push:
+    branches: ['claude/thu-iphone']
+    paths: ['thu/bong.py', 'thu/ban.txt', '.github/workflows/thu-bong.yml']
+permissions: { contents: write }
+jobs:
+  bong:
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: |
+          mkdir -p web; for c in $(cat thu/ban.txt); do mkdir -p web/$c; git archive $c docs | tar x -C web/$c --strip-components 1; rm -f web/$c/sw.js; done; ls web; (cd web && python3 -m http.server 8000 >/dev/null 2>&1 &)
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[(k,x) for k in d if 'iOS' in k for x in d[k] if x['name']=='iPhone 17'];L.sort(key=lambda a:a[0]);print(L[-1][1]['udid'])"); echo "UD=$U" >> $GITHUB_ENV
+          xcrun simctl boot $U; (sudo safaridriver --enable && (safaridriver -p 5555 > sd.txt 2>&1 &)); sleep 50
+      - run: python3 -u thu/bong.py $UD $(cat thu/ban.txt)
+        timeout-minutes: 10
+      - if: always()
+        run: |
+          xcrun simctl io $UD screenshot ra/may.png; cd ra; for f in *.png; do sips -Z 1400 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
+          git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/thu-anh3 --force
