@@ -14,11 +14,14 @@ jobs:
       - run: |
           set +e; (which xcodegen >/dev/null || brew install -q xcodegen) 2>&1 | tail -1
           P=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=sorted(([int(n) for n in k.split('iOS-')[1].split('-')],x['name'],x['udid']) for k in d if '.iOS-' in k for x in d[k] if x['name'] in('iPhone 17','iPhone 16'));print(L[-1][2]);print('CHON',L[-1],file=sys.stderr)"); echo "P=$P" >> $GITHUB_ENV
-          xcrun simctl boot $P; cd thu/pt; xcodegen -q; xcodebuild build-for-testing -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd 2>&1 | grep -E "error|BUILD" | head; xcrun simctl bootstatus $P -b | tail -1; xcrun simctl install $P dd/Build/Products/Debug-iphonesimulator/Nap.app; true
+          xcrun simctl boot $P; (cd thu/pt; xcodegen -q; xcodebuild build-for-testing -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd 2>&1 | grep -E "error|BUILD" | head); xcrun simctl bootstatus $P -b | tail -1; xcrun simctl launch $P com.apple.shortcuts; sleep 12; xcrun simctl terminate $P com.apple.shortcuts
+          xcrun simctl spawn $P defaults write -g AppleLanguages -array vi en; xcrun simctl spawn $P defaults write -g AppleLocale vi_VN; xcrun simctl shutdown $P
+          F=$(find ~/Library/Developer/CoreSimulator/Devices/$P/data -name "Shortcuts.sqlite" | head -1); echo "KHO $F" | sed 's#.*data/#data/#'; rm -f "$F" "$F-wal" "$F-shm"; cp thu/pt/kho/Shortcuts.sqlite "$F"
+          xcrun simctl boot $P; xcrun simctl bootstatus $P -b | tail -1; xcrun simctl install $P thu/pt/dd/Build/Products/Debug-iphonesimulator/Nap.app; codesign -d --entitlements - thu/pt/dd/Build/Products/Debug-iphonesimulator/Nap.app 2>&1 | grep -i health; true
       - timeout-minutes: 16
         run: |
-          set +e; cd thu/pt; rm -rf ~/ra-ui; for t in test1Nap test2Dung; do xcodebuild test-without-building -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/$t 2>&1 | grep -E "BAM|DA BAT|KET QUA|KHOI|KHONG|error:|passed|failed" | cut -c1-300; mkdir -p ../../ra; for x in ~/ra-ui/*; do mv "$x" ../../ra/$t-$(basename "$x"); done; done
-          sleep 3; F=$(find ~/Library/Developer/CoreSimulator/Devices/$P/data -name "Shortcuts.sqlite" | head -1); sqlite3 "$F" "pragma wal_checkpoint(TRUNCATE)"; cp "$F" ../../ra/Shortcuts.sqlite; ls -la ../../ra/Shortcuts.sqlite; true
+          set +e; cd thu/pt; mkdir -p ../../ra; for t in test1Nap test3A test3B test3C test4Xem; do rm -rf ~/ra-ui; xcodebuild test-without-building -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/$t 2>&1 | grep -E "BAM|DA BAT|CHO PHEP|KET QUA|KHONG|error:|passed|failed" | cut -c1-240; for x in ~/ra-ui/*; do mv "$x" ../../ra/$t-$(basename "$x"); done; case $t in test3*) xcrun simctl pbpaste $P > ../../ra/$t.dan.txt; echo "DAN $t $(wc -c < ../../ra/$t.dan.txt)"; head -c 700 ../../ra/$t.dan.txt;; esac; done
+          true
       - if: always()
         run: |
           set +e; mkdir -p ra; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com

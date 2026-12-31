@@ -39,4 +39,16 @@ final class P: XCTestCase {
     if bam(pt, "actions menu|menu tác vụ", cho: 3) { sleep(2); bam(pt, "^(rename|đổi tên)\\|", cho: 4); sleep(2); pt.typeText("Ga Den\n"); sleep(3) }
     bam(pt, "^(back|quay lại|trở lại)\\||BackButton", cho: 4); sleep(4); ghi("xong", pt)
   }
+  // chạy phím tắt bằng đường dẫn như trang web, bấm qua các bảng hỏi quyền
+  func chay(_ ten: String) {
+    XCUIDevice.shared.system.open(URL(string: "shortcuts://run-shortcut?name=\(ten.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)!)")!); sleep(7); ghi("chay-" + ten, pt)
+    for k in 0..<4 { var ok = false; quyen("q\(k)"); for a in [pt, nen] { if bam(a, "^(allow|cho phép|always allow|luôn cho phép|allow once|run|chạy|ok)\\|", cho: 2) { ok = true; sleep(4) } }; if !ok { break } }; sleep(6); ghi("xong-" + ten, pt)
+  }
+  func test3A() { chay("Ga Den") }
+  func test3B() { chay("GD2") }
+  func test3C() { chay("GD3") }
+  // mở màn soạn để xem phím tắt hoàn chỉnh trông ra sao
+  func test4Xem() {
+    pt.terminate(); pt.launch(); sleep(6); bam(pt, qua, cho: 1); ghi("ds", pt); let e = pt.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Ga Den'")).firstMatch; if e.waitForExistence(timeout: 5) { e.press(forDuration: 1.3); sleep(2); ghi("giu", pt); bam(pt, "^(edit|sửa)\\|", cho: 4); sleep(6); ghi("soan1", pt); pt.swipeUp(); sleep(2); ghi("soan2", pt); pt.swipeUp(); sleep(2); ghi("soan3", pt) }
+  }
 }
