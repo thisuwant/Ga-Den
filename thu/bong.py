@@ -14,10 +14,13 @@ def cho(s,giay=60):
             if js('return !!('+s+')'): return round(time.time()-t,1)
         except RuntimeError: pass
         time.sleep(.3)
-v=g('POST','/session',{'capabilities':{'alwaysMatch':{'platformName':'iOS','browserName':'Safari','safari:useSimulator':True,'safari:deviceUDID':sys.argv[1]}}},300);S=v['sessionId']
+for lan in range(5):
+  try:
+    v=g('POST','/session',{'capabilities':{'alwaysMatch':{'platformName':'iOS','browserName':'Safari','safari:useSimulator':True,'safari:deviceUDID':sys.argv[1]}}},300);S=v['sessionId'];break
+  except Exception as e: print('thử lại',lan,str(e)[:120],flush=True);time.sleep(15)
 print('đạt  GPU',js("const g=document.createElement('canvas').getContext('webgl2');const e=g&&g.getExtension('WEBGL_debug_renderer_info');return g?[g.getParameter(e?e.UNMASKED_RENDERER_WEBGL:g.RENDERER),g.getParameter(g.VERSION)]:'không có webgl2'"),flush=True)
 for b in sys.argv[2:]:
     try:
-        g('POST',f'/session/{S}/url',{'url':f'http://localhost:8000/{b}/index.html#t5'});cho("document.querySelector('.hero .go')");js("document.querySelector('.hero .go').click();document.querySelector('#sau').click()");s=cho("document.querySelector('#than .co canvas')");time.sleep(6);anh('b-'+b);print('đạt ',b,'hình sau',s,flush=True)
+        g('POST',f'/session/{S}/url',{'url':f'http://localhost:8000/{b}/index.html#t5'});cho("document.querySelector('.hero .go')");js("document.querySelector('.hero .go').click();document.querySelector('#sau').click()");s=cho("document.querySelector('#than .co canvas')");time.sleep(6);anh('b-'+b);os.system('xcrun simctl io '+sys.argv[1]+' screenshot ra/m-'+b+'.png >/dev/null 2>&1');print('đạt ',b,'hình sau',s,flush=True)
     except Exception as e: print('HỎNG',b,str(e)[:200],flush=True)
 g('DELETE',f'/session/{S}')
