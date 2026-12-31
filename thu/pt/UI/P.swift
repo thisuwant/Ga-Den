@@ -66,4 +66,21 @@ final class P: XCTestCase {
     themlenh("Text", "^text\\|"); ghi("co-text", pt); if let o = tim(pt, "^text\\|", tu: 300, cho: 3) { cham(pt, o); sleep(2) }; ghi("text-go", pt); pt.typeText("NHIP\n"); sleep(2); ghi("text-bien", pt); if bam(pt, "^(health samples|mẫu sức khỏe)\\|", cho: 3) { sleep(2); ghi("text-da-chen", pt) } else { bam(pt, "select variable|chọn biến", cho: 2); sleep(3); ghi("text-chonbien", pt) }
     for o in cay(pt).filter({ $0.l.lowercased().contains("health samples") }) { print("BIEN", o.l.prefix(60), o.f) }
   }
+  // chạy phím tắt, theo dõi tới khi xong: ô phím tắt hiện lại nút ba chấm là đã chạy xong
+  func test8Chay() {
+    pt.launch(); sleep(6); bam(pt, qua, cho: 1); ghi("truoc", pt); let t0 = Date(); XCUIDevice.shared.system.open(URL(string: "shortcuts://run-shortcut?name=Ga%20Den")!); sleep(4)
+    var xong = 0; for k in 0..<22 {
+      if hs.state == .runningForeground { ghi("quyen\(k)", hs); quyen("sauquyen\(k)"); xong = 0; continue }
+      for a in [pt, nen] { if let o = tim(a, "^(allow|cho phép|always allow|luôn cho phép|allow once|cho phép một lần|run|chạy|ok)\\|", cho: 0.4) { ghi("hoi\(k)", a); cham(a, o); xong = 0; sleep(2) } }
+      if tim(pt, "\\|ellipsis.circle.fill$", cho: 0.4) != nil { xong += 1; if xong == 2 { print("CHAY XONG sau", Int(Date().timeIntervalSince(t0)), "giay"); break } } else { xong = 0 }
+      if k % 3 == 0 { ghi("dang\(k)", pt) }; sleep(4)
+    }; sleep(2); ghi("het", pt)
+  }
+  // mở màn soạn, xem phím tắt trông ra sao, rồi mở danh sách loại số đo để lấy đúng tên tiếng Việt
+  func test9Loai() {
+    pt.terminate(); pt.launch(); sleep(6); bam(pt, qua, cho: 1); bam(pt, "\\|ellipsis.circle.fill$", cho: 6); sleep(8); ghi("soan1", pt)
+    let D = cay(pt).filter { $0.l.range(of: "^(type|loại) *, *", options: [.regularExpression, .caseInsensitive]) != nil }; print("DONG LOAI", D.map { "\($0.l) \($0.f)" })
+    if let o = D.first { pt.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: o.f.minX + 150, dy: o.f.midY)).tap(); sleep(4); ghi("ds0", pt); var co = Set<String>(); for k in 1..<9 { let L = cay(pt).filter { $0.f.width > 150 && !$0.l.isEmpty }.map(\.l); let moi = L.filter { !co.contains($0) }; print("DS", moi.joined(separator: " ; ").prefix(900)); if moi.isEmpty { break }; moi.forEach { co.insert($0) }; pt.swipeUp(); sleep(1); if k % 3 == 0 { ghi("ds\(k)", pt) } } }
+    pt.terminate(); pt.launch(); sleep(5); bam(pt, "\\|ellipsis.circle.fill$", cho: 6); sleep(5); for k in 2..<5 { pt.swipeUp(); sleep(2); ghi("soan\(k)", pt) }
+  }
 }

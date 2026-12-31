@@ -7,24 +7,22 @@ permissions: { contents: write }
 env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
 jobs:
   pt:
-    strategy: { fail-fast: false, matrix: { include: [{ viec: chay, anh: thu-anh5 }, { viec: tay, anh: thu-anh6 }] } }
-    name: pt-${{ matrix.viec }}
-    runs-on: macos-15
-    timeout-minutes: 38
+    strategy: { fail-fast: false, matrix: { include: [{ ban: chinh, may: macos-15, anh: thu-anh4 }, { ban: chinh, may: macos-26, anh: thu-anh5 }, { ban: tay, may: macos-15, anh: thu-anh6 }, { ban: khac, may: macos-26, anh: thu-anh7 }] } }
+    name: pt-${{ matrix.ban }}-${{ matrix.may }}
+    runs-on: ${{ matrix.may }}
+    timeout-minutes: 32
     steps:
       - uses: actions/checkout@v4
       - run: |
           set +e; (which xcodegen >/dev/null || brew install -q xcodegen) 2>&1 | tail -1
-          P=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=sorted(([int(n) for n in k.split('iOS-')[1].split('-')],x['name'],x['udid']) for k in d if '.iOS-' in k for x in d[k] if x['name'] in('iPhone 17','iPhone 16'));print(L[-1][2]);print('CHON',L[-1],file=sys.stderr)"); echo "P=$P" >> $GITHUB_ENV
-          xcrun simctl boot $P; (cd thu/pt; xcodegen -q; xcodebuild build-for-testing -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd 2>&1 | grep -E "error|BUILD" | head); xcrun simctl bootstatus $P -b | tail -1; xcrun simctl install $P thu/pt/dd/Build/Products/Debug-iphonesimulator/Nap.app; true
-      - timeout-minutes: 26
+          P=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=sorted(([int(n) for n in k.split('iOS-')[1].split('-')],x['name'],x['udid']) for k in d if '.iOS-' in k for x in d[k] if x['name'] in('iPhone 17','iPhone 16'));L=[x for x in L if x[0]==[26,2]] or L;print(L[-1][2]);print('CHON',L[-1],file=sys.stderr)"); echo "P=$P" >> $GITHUB_ENV
+          D=~/Library/Developer/CoreSimulator/Devices/$P/data; mkdir -p "$D/Library/Preferences" "$D/Library/Shortcuts"; python3 thu/pt/dung.py ${{ matrix.ban }} "$D/Library/Shortcuts/Shortcuts.sqlite"
+          python3 -c "import plistlib,sys;plistlib.dump({'AppleLanguages':['vi-VN','en-US'],'AppleLocale':'vi_VN','AppleTemperatureUnit':'Celsius'},open(sys.argv[1],'wb'))" "$D/Library/Preferences/.GlobalPreferences.plist"
+          xcrun simctl boot $P; (cd thu/pt; xcodegen -q; xcodebuild build-for-testing -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd 2>&1 | grep -E "error|BUILD" | head); xcrun simctl bootstatus $P -b | tail -1; xcrun simctl install $P thu/pt/dd/Build/Products/Debug-iphonesimulator/Nap.app; ls -la "$D/Library/Shortcuts" | tail -4; true
+      - timeout-minutes: 20
         run: |
-          set +e; cd thu/pt; mkdir -p ../../ra; T() { rm -rf ~/ra-ui; xcodebuild test-without-building -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/$1 2>&1 | grep -E "BAM|DA BAT|CHO PHEP|KET QUA|KHONG|DONG|BIEN|error:|passed|failed" | cut -c1-260; for x in ~/ra-ui/*; do mv "$x" ../../ra/$1-$(basename "$x"); done; }
-          if [ ${{ matrix.viec }} = tay ]; then T test5Tay; exit 0; fi
-          T test1Nap; ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i nap | head -3; for f in ~/Library/Logs/DiagnosticReports/Nap*; do grep -o '"reason":"[^"]*"\|exception[^,]*' "$f" 2>/dev/null | head -3; done
-          T test2Dung; F=$(find ~/Library/Developer/CoreSimulator/Devices/$P/data -name "Shortcuts.sqlite" | head -1)
-          xcrun simctl terminate $P com.apple.shortcuts; xcrun simctl spawn $P defaults write -g AppleLanguages -array vi en; xcrun simctl spawn $P defaults write -g AppleLocale vi_VN; xcrun simctl shutdown $P; python3 chen.py "$F"; xcrun simctl boot $P; xcrun simctl bootstatus $P -b | tail -1; sleep 6; python3 chen.py "$F" xem
-          T test3A; xcrun simctl pbpaste $P > ../../ra/dan.txt; echo "DAN $(wc -c < ../../ra/dan.txt)"; head -c 600 ../../ra/dan.txt; T test4Xem; true
+          set +e; cd thu/pt; mkdir -p ../../ra; T() { rm -rf ~/ra-ui; xcodebuild test-without-building -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/$1 2>&1 | grep -E "BAM|DA BAT|CHO PHEP|KET QUA|KHONG|DONG|DS |CHAY XONG|error:|passed|failed" | grep -v "Test Suite" | cut -c1-1000; for x in ~/ra-ui/*; do mv "$x" "../../ra/$1-$(basename "$x" | tr ' ' '_')"; done; }
+          T test1Nap; T test8Chay; for i in 1 2 3 4 5 6; do xcrun simctl pbpaste $P > ../../ra/dan.txt; [ -s ../../ra/dan.txt ] && break; sleep 5; done; echo "DAN $(wc -c < ../../ra/dan.txt)"; head -c 400 ../../ra/dan.txt; T test9Loai; true
       - if: always()
         run: |
           set +e; mkdir -p ra; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
