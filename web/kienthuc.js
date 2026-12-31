@@ -33,6 +33,13 @@ Object.assign(KT,{
 'a_face-pull':{n:'Kéo 1 giây và thở ra, giữ 1 giây, trả về 3 giây.',v:'Đẩy ngực gần như không đụng tới vai sau. Bài này bù chỗ đó, lại tập thêm cơ xoay vai.',c:['Khuỷu tay dẫn đường, bàn tay chỉ giữ dây.','Cuối đường kéo trông như đang khoe bắp tay trước gương.'],l:KE3,q:['Đo điện cơ vai trên 13 nam đã tập','https://pmc.ncbi.nlm.nih.gov/articles/PMC7706677/']}});
 // Bài thay thế: [vì sao hoặc khi nào nên chọn, mẹo]
 const KA={
+'cable-woodchop':['Xoay chéo từ trên xuống: lực đi từ hông qua bụng ra tay, đúng chuỗi của cú vô lê và cú giao.','Rốn xoay theo tay. Tay đi mà bụng đứng yên là sai.'],
+'cable-rotation':['Xoay ngang có tải, gần với cú thuận tay và trái tay hai tay nhất.','Hông khởi động trước, tay tới sau cùng.'],
+'single-leg-rdl':['Đùi sau và mông của từng chân, kèm thăng bằng cổ chân. Giống lúc với bóng thấp.','Coi hai bên hông là hai đèn pha, luôn rọi thẳng xuống sàn.'],
+'reverse-lunge':['Lùi chân thì gối trước ít chồm ra trước, nên thường êm gối hơn bước tới.','Hạ thẳng như thang máy, gối sau gần chạm sàn.'],
+'step-up':['Đùi và mông của từng chân. Bục thấp dễ giữ gối, bục cao thì mông phải làm nhiều hơn.','Chân dưới chạm sàn càng êm là chân trên càng làm thật.'],
+'suitcase-carry':['Quả tạ kéo người nghiêng, bụng chéo và hông bên kia phải chống lại. Tay nắm cũng khoẻ lên.','Soi gương: hai vai phải ngang nhau suốt đường đi.'],
+'bird-dog':['Lưng, mông, vai cùng giữ thân yên. Hợp những hôm lưng dưới mỏi.','Đặt chai nước lên lưng dưới, làm sao cho chai không đổ.'],
 'db-bench-press':['Hai tay tự tìm đường đi nên dễ chịu cho vai, và lộ ra bên nào yếu hơn.','Hạ sâu hơn thanh đòn một chút, tới khi ngực căng.'],
 'smith-machine-bench-press':['Không phải giữ thăng bằng nên tập sát sức một mình vẫn an toàn.','Kê ghế cho thanh rơi đúng giữa ngực. Đường thanh cố định, sai ghế là sai cả bài.'],
 'chest-press-machine':['Ổn định nhất, hợp cuối buổi khi đã mỏi.','Tay cầm ngang giữa ngực. Chỉnh ghế trước, chọn tạ sau.'],

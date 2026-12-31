@@ -57,7 +57,7 @@ let DOI = Object.fromEntries(Object.entries(get('gym60-doi', {})).filter(([b, v]
 let KO = get('gym60-khong', []); KO = Array.isArray(KO) ? KO.filter(c => EX[c]) : [];
 const has = c => { const t = P?.tb; if (KO.includes(c)) return false; return !t || EQ[c] === 'khong' || t.includes(EQ[c]) }, DOIKHIDAU = { lung: ['rdl', 'knee', 'abs'], goi: ['lun'] };
 const safe = c => !(P?.dau || []).some(d => DOIKHIDAU[d]?.includes(c)) && !(P?.dau || []).some(d => (ALTS[c.slice(2)]?.[4] || '').split(' ').includes(d));
-const GIAY = { 'a_side-plank': '20–40', a_plank: '30–60' };
+const GIAY = { 'a_side-plank': '20–40', a_plank: '30–60', 'a_suitcase-carry': '30–40' }, HAIBEN = new Set(['a_side-plank', 'a_suitcase-carry']);
 const alts = b => (THAY[b] || []).map(MA).filter(c => has(c) && safe(c));
 function fit(s) {
   const used = new Set(), thieu = [];
@@ -135,7 +135,7 @@ function xem(k, nen) { const w = k.slice(2), v = k[0] === 'w' ? W_[w] : C[w]; $(
 const KHU = [['Ngực', 'nguc'], ['Lưng', 'xo lg'], ['Vai', 'vt vg vs cx'], ['Tay', 'tt ts ct'], ['Bụng', 'bt bn'], ['Mông, đùi', 'mg dt ds dtr ld'], ['Bắp chân', 'bc'], ['Cho tennis', '']], SOBAI = Object.keys(EX).length;
 const nhomcua = c => NHOM[c] || NHOM[Object.keys(THAY).find(b => THAY[b].some(i => MA(i) === c))] || {}, chinhcua = c => { const m = nhomcua(c), t = Math.max(...Object.values(m)); return Object.keys(m).filter(k => m[k] === t) };
 // Bài giúp ích nhất cho người chơi tennis: xoay thân và chống xoay, chân một bên, bước ngang, giữ vai và khuỷu
-const CHOTENNIS = ['thr', 'a_medicine-ball-slam', 'a_russian-twist', 'pal', 'a_side-plank', 'a_dead-bug', 'lun', 'a_cossack-squat', 'a_banded-lateral-walk', 'a_bulgarian-split-squat', 'a_single-leg-calf-raise', 'xr', 'a_face-pull', 'a_cable-reverse-fly', 'wri', 'a_db-reverse-curl', 'a_landmine-press', 'a_one-arm-lat-pulldown'].filter(c => EX[c]);
+const CHOTENNIS = ['thr', 'a_cable-rotation', 'a_cable-woodchop', 'a_medicine-ball-slam', 'a_russian-twist', 'pal', 'a_side-plank', 'a_suitcase-carry', 'a_bird-dog', 'a_dead-bug', 'lun', 'a_cossack-squat', 'a_banded-lateral-walk', 'a_reverse-lunge', 'a_step-up', 'a_bulgarian-split-squat', 'a_single-leg-rdl', 'a_single-leg-calf-raise', 'xr', 'a_face-pull', 'a_cable-reverse-fly', 'wri', 'a_db-reverse-curl', 'a_landmine-press', 'a_one-arm-lat-pulldown'].filter(c => EX[c]);
 const bodau = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 // Chữ để tìm của từng bài: tên, tên tiếng Anh, dụng cụ, nhóm cơ. Gõ không dấu cũng ra
 let TIM = null; const chutim = c => (TIM ||= {})[c] ||= bodau([EX[c].n, EX[c].vi || c.replace(/^a_|-/g, ' '), EQN[EQ[c]], EX[c].m || '', ...Object.keys(nhomcua(c)).map(k => MUC[k][0]), CHOTENNIS.includes(c) ? 'tennis' : ''].join(' '));
@@ -380,7 +380,7 @@ function tick() {
   if (qua > 900) stop();
 }
 // Bài giữ giây: đếm xuôi, đủ giây thì kêu, giữ thêm được bao nhiêu tính bấy nhiêu
-function giuset(i) { const x = bai(), g = goi(x); batdau(); stop(); giuS = { x, i, v: dangghi(x, i, g)[1] || g.lo, t0: Date.now() + 5e3, ben: x[0] === 'a_side-plank' ? 1 : 0, da: 0 }; bip(660, .1); $('nghi').classList.add('giu'); $('vua').hidden = true; giuman(true); monghi(); tm = setInterval(tick, 200); tick() }
+function giuset(i) { const x = bai(), g = goi(x); batdau(); stop(); giuS = { x, i, v: dangghi(x, i, g)[1] || g.lo, t0: Date.now() + 5e3, ben: HAIBEN.has(x[0]) ? 1 : 0, da: 0 }; bip(660, .1); $('nghi').classList.add('giu'); $('vua').hidden = true; giuman(true); monghi(); tm = setInterval(tick, 200); tick() }
 function tickgiu() {
   const z = giuS, t = (Date.now() - z.t0) / 1000, l = Math.floor(t), ben = z.ben ? z.da ? 'Bên thứ hai' : 'Bên thứ nhất' : '';
   $('to').textContent = t < 0 ? Math.ceil(-t) : l; $('vong').style.strokeDashoffset = 100 - (t < 0 ? 0 : Math.min(100, t / z.v * 100)); $('nt').textContent = t < 0 ? z.da ? 'Đổi bên' : 'Vào tư thế' : t < z.v ? 'Giữ, thở đều' : 'Đủ rồi, giữ thêm được thì giữ'; $('tiep').textContent = `${ben ? ben + '. ' : ''}Mục tiêu ${z.v} giây.`; $('bo').textContent = t < 0 ? 'Huỷ' : 'Xong';
@@ -389,7 +389,7 @@ function tickgiu() {
 function xonggiu() {
   const z = giuS, t = Math.floor((Date.now() - z.t0) / 1000); if (t < 1) { giuS = null; stop(); return } bip(660, .15, .4);
   if (z.ben && !z.da) { z.da = t; z.t0 = Date.now() + 5e3; z.bat = z.du = 0; tick(); return }
-  const g = z.da ? Math.min(z.da, t) : t; giuS = null; stop(); nhap[dk(z.x[0], z.i)] = [null, g]; xongset(z.x, z.i);
+  const g = z.da ? Math.min(z.da, t) : t; giuS = null; stop(); { const k = dk(z.x[0], z.i); nhap[k] = [nhap[k]?.[0] ?? null, g] } xongset(z.x, z.i);
 }
 const ghinghi = () => { try { sessionStorage.setItem('gym60-nghiden', [end, span, what].join('|')) } catch {} };
 function run() { hetgio = false; for (const i of ['nghi', 'bar']) $(i).classList.remove('het', 'giu'); $('bo').textContent = 'Tập tiếp'; ghinghi(); clearInterval(tm); tm = setInterval(tick, 250); tick() }
@@ -524,7 +524,7 @@ function buoidongho() {
     // Số đứng trước tên bài: màn đồng hồ nhỏ, chữ dài bị cắt ở cuối
     const c = x[0], g = goi(x), n = sets(x), kg = g.ds[0][0], rp = g.ds.map(d => d[1]).filter(Boolean), a = Math.min(...rp), b = Math.max(...rp), r = a === b ? a : a + '–' + b, ben = /mỗi bên/.test(x[2]) ? ' mỗi bên' : '', ten = EX[c].n, nghi = [2, 'Nghỉ', x[3]];
     for (const z of nong(x)) { const [t, r] = MUCTA.lamnong(c, EQ[c], kg, z, g.buoc); K.push({ n: 1, b: [[1, `${t} × ${r}, làm nóng ${ten}`], [2, 'Nghỉ', 45]] }) }
-    const tap = c === 'a_side-plank' ? [[1, ten + ', bên trái', b], [1, ten + ', bên phải', b]] : [GIAY[c] ? [1, ten, b] : [1, `${kg ? so(kg) + ' kg × ' + r : r + ' lần'}${ben}, ${ten}`]];
+    const tap = HAIBEN.has(c) ? [[1, ten + ', bên trái', b], [1, ten + ', bên phải', b]] : [GIAY[c] ? [1, ten, b] : [1, `${kg ? so(kg) + ' kg × ' + r : r + ' lần'}${ben}, ${ten}`]];
     if (k < S.x.length - 1) K.push({ n, b: [...tap, nghi] }); else { if (n > 1) K.push({ n: n - 1, b: [...tap, nghi] }); K.push({ n: 1, b: tap }) }
   });
   if (S.tim) K.push({ n: 1, b: [[1, 'Đi bộ dốc hoặc đạp xe nhẹ', S.tim * 60]] });

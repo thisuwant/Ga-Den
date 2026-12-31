@@ -1,4 +1,4 @@
-// Vai trò của từng cơ trong 98 bài tạ. co: cơ chính (từ .75) và cơ phụ; on: cơ giữ khớp; doi: cơ làm ngược lại (nhóm đối kháng)
+// Vai trò của từng cơ trong các bài tạ. co: cơ chính (từ .75) và cơ phụ; on: cơ giữ khớp; doi: cơ làm ngược lại (nhóm đối kháng)
 // '<' là chỉ bên trái, '>' là chỉ bên phải. Đã đối chiếu với bảng vai trò cơ của "Anatomy for PT" (Nam Trần, VIFIT Active) ở các bài trùng nhau
 (()=>{const T=window.DT3D,CHOP='duoi_gai tron_be tren_gai duoi_vai',BUNG='thang_bung cheo_ngoai cheo_trong',TUI='dui_sau_dai ban_gan ban_mac',NAM='gap_co_tay duoi_co_tay',
  ben=s=>s.split(' ').map(m=>/[<>]$/.test(m)||/^(thang_bung|cheo_|ngang_bung|dung_song|vuong_lung)/.test(m)?m:m+'<').join(' '),
@@ -78,4 +78,10 @@
  nang('rdl dumbbell-romanian-deadlift smith-machine-rdl','cui','','Nặng nhất lúc tạ xuống thấp nhất. Lưng phải phẳng nhất ở đúng đoạn này.');nang('back-extension','than','','Nặng nhất lúc thân nằm ngang. Lên tới khi người thẳng hàng là đủ, đừng ưỡn thêm.');nang('hip-thrust glute-bridge','cau','','Nặng gần như đều suốt đường đi. Lên hết, siết mông một nhịp rồi mới xuống.');
  nang('abs','than','','Nặng nhất lúc vai vừa rời sàn. Cuộn từ từ, đừng lấy tay kéo cổ.');nang('knee hanging-knee-raise','chan','','Nặng nhất lúc đùi ngang sàn. Đừng đung đưa lấy đà để qua đoạn này.');nang('pal','cap','than','Nặng nhất lúc tay duỗi hết ra trước. Giữ đúng ở đó, người không xoay.');
  nang('calf machine-calf-raise single-leg-calf-raise seated-calf-raise','got','','Nặng nhất lúc gót còn thấp. Dừng một nhịp ở đáy rồi mới nhón lên.');
+ // bổ trợ cho môn dùng vợt
+ dat('cable-woodchop','dung_song mong_nho mong_be '+CHOP,'');dat('cable-rotation','dung_song mong_be '+CHOP,'');
+ dat('single-leg-rdl','mong_be< xo gap_co_tay chan_trong< dep< '+BUNG,'that_lung_chau< thang_dui<');dat('reverse-lunge',ben(TUI+' mong_nho mong_be dep')+' dung_song '+BUNG+' gap_co_tay','that_lung_chau<');
+ dat('step-up',ben(TUI+' mong_be dep')+' dung_song '+BUNG+' gap_co_tay','that_lung_chau<');dat('suitcase-carry','mong_be> cang_mac> thang_giua< duoi_gai< thang_bung','');
+ dat('bird-dog','mong_nho> mong_be> rang_truoc duoi_gai tren_gai duoi_vai<','thang_bung');
+ nang('single-leg-rdl','cui','','Nặng nhất lúc tạ xuống thấp nhất. Lưng phẳng và hai bên hông ngang nhau ở đúng đoạn này.');
  for(const k in T)if(!/^[wc]_|^tuan/.test(k)&&!T[k].on)console.warn('chua co vai tro',k)})();

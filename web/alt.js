@@ -74,7 +74,14 @@ const ALTS={
 // Máy lắp đĩa tạ, hai cần chạy riêng. Phần tử thứ 6 là hình mượn từ bài gần giống
 'day-dia':['Máy đẩy ngực lắp đĩa','may','Chỉnh ghế để tay cầm ngang giữa ngực.|Lắp đĩa hai bên bằng nhau, bả vai ép vào đệm.|Đẩy ra, trả về chậm tới khi ngực căng.','Ghi tổng số kg đĩa đã lắp, không tính cần máy.','','chest-press-machine'],
 'day-doc-dia':['Máy đẩy ngực dốc lắp đĩa','may','Chỉnh ghế để tay cầm ngang ngực trên.|Lưng áp đệm, đẩy lên và ra trước.|Trả về chậm 2–3 giây.','Ghi tổng số kg đĩa đã lắp.','','chest-press-machine'],
-'keo-dia':['Máy kéo xô lắp đĩa','may','Siết đệm đùi, tay vươn hết lên cao.|Kéo khuỷu tay xuống sát sườn, dừng một nhịp.|Thả lên chậm cho lưng xô căng.','Hai cần chạy riêng, để ý kéo đều hai bên.','','lat-pulldown']
+'keo-dia':['Máy kéo xô lắp đĩa','may','Siết đệm đùi, tay vươn hết lên cao.|Kéo khuỷu tay xuống sát sườn, dừng một nhịp.|Thả lên chậm cho lưng xô căng.','Hai cần chạy riêng, để ý kéo đều hai bên.','','lat-pulldown'],
+'cable-woodchop':['Chặt gỗ với cáp','cap','Ròng rọc trên cao, đứng nghiêng cạnh máy, chân rộng hơn vai.|Hai tay nắm chung một tay cầm, tay gần thẳng.|Xoay hông và thân, kéo cáp chéo xuống hông bên kia, gót chân sau nhấc lên.|Về chậm 2–3 giây.','Đủ hai bên mới là 1 set. Lưng dưới đang đau thì chọn Đẩy cáp chống xoay.','lung'],
+'cable-rotation':['Xoay thân với cáp','cap','Ròng rọc ngang ngực, đứng nghiêng cạnh máy.|Hai tay nắm chung một tay cầm, duỗi trước ngực.|Hông xoay trước, thân theo sau, gót chân sau nhấc lên.|Về chậm, không để cáp giật tay.','Đủ hai bên mới là 1 set. Tạ vừa, xoay nhanh lượt đi, chậm lượt về.','lung'],
+'single-leg-rdl':['RDL một chân','don','Đứng một chân, gối hơi chùng, tạ sát đùi.|Đẩy hông ra sau, chân kia đưa thẳng ra sau cùng lúc thân cúi xuống.|Dừng khi đùi sau căng, hai bên hông vẫn ngang nhau.|Siết mông để đứng lên. Đổi chân.','Mất thăng bằng thì chạm nhẹ mũi chân sau hoặc vịn một tay.','lung'],
+'reverse-lunge':['Lùi chân chùng gối','don','Đứng thẳng, tạ hai bên.|Lùi một chân khoảng một bước dài, hạ thẳng xuống tới khi gối sau gần chạm sàn.|Đạp cả bàn chân trước để đứng lên.|Đổi chân.','Lực nằm ở chân trước, chân sau chỉ đỡ.','goi'],
+'step-up':['Bước lên bục','don','Bục cao ngang dưới gối một chút. Đặt cả bàn chân lên.|Hơi nghiêng người ra trước, đạp chân trên để đứng thẳng.|Hạ xuống chậm 2–3 giây bằng chính chân đó. Đổi chân.','Chân dưới không nhún đẩy. Bục phải chắc, không trượt.','goi'],
+'suitcase-carry':['Xách tạ một bên','don','Xách một quả tạ nặng ở một tay, đứng thẳng.|Đi bước ngắn, chậm, vai không nghiêng.|Đổi tay, đi lượt về.','Ghi số giây đi được mỗi bên. Người bắt đầu nghiêng là dừng.',''],
+'bird-dog':['Bird dog','khong','Chống hai tay và hai gối, lưng phẳng.|Duỗi tay này và chân kia tới ngang thân, giữ 2–3 giây.|Về chậm, đổi bên.','Lưng không võng, hông không nghiêng. Chậm mới đúng bài.',''],
 };
 const THAY={
 flat:['day-dia','db-bench-press','smith-machine-bench-press','chest-press-machine','cable-chest-press','push-up'],
@@ -82,19 +89,19 @@ inc:['day-doc-dia','smith-machine-incline-bench-press','incline-bench-press','la
 ohp:['machine-shoulder-press','landmine-press','seated-smith-machine-shoulder-press','pike-push-ups'],
 lat:['lateral-raise','plate-loaded-lateral-raise','bodyweight-lateral-raise'],
 push:['v-bar-tricep-pushdown','machine-triceps-extension','ez-bar-lying-tricep-extension','close-grip-bench-press','diamond-push-ups'],
-xr:['face-pull','cable-reverse-fly'],pal:['side-plank','dead-bug','plank'],
+xr:['face-pull','cable-reverse-fly'],pal:['side-plank','suitcase-carry','dead-bug','bird-dog','plank'],
 wpd:['keo-dia','assisted-pull-ups','pull-up','one-arm-lat-pulldown','reverse-grip-lat-pulldown','single-arm-db-row','banded-standing-row'],
 cpd:['keo-dia','neutral-grip-pull-ups','one-arm-lat-pulldown','reverse-grip-lat-pulldown','assisted-pull-ups','single-arm-db-row','superman'],
 row:['chest-supported-machine-row','chest-supported-db-row','single-arm-db-row','t-bar-row','inverted-row','banded-standing-row'],
 rev:['machine-reverse-fly','cable-reverse-fly','face-pull','band-pull-apart'],
 icurl:['cable-curl','bicep-curl','ez-bar-curl','machine-bicep-curl'],ham:['hammer-curl','db-reverse-curl','cable-curl'],
 knee:['reverse-crunches','hanging-knee-raise','dead-bug'],wri:['db-reverse-curl'],
-lp:['hack-squat','smith-machine-squat','db-goblet-squat','bulgarian-split-squat','bodyweight-squat'],
+lp:['hack-squat','smith-machine-squat','db-goblet-squat','bulgarian-split-squat','reverse-lunge','step-up','bodyweight-squat'],
 cur:['seated-leg-curl','ball-leg-curl','dumbbell-romanian-deadlift','glute-bridge'],
-lun:['banded-lateral-walk','cossack-squat','bulgarian-split-squat'],
+lun:['banded-lateral-walk','cossack-squat','bulgarian-split-squat','reverse-lunge','step-up'],
 calf:['machine-calf-raise','seated-calf-raise','single-leg-calf-raise'],
-abs:['cable-crunch','machine-seated-crunch','plank','dead-bug'],thr:['medicine-ball-slam','russian-twist'],
-rdl:['dumbbell-romanian-deadlift','smith-machine-rdl','hip-thrust','back-extension','glute-bridge'],
+abs:['cable-crunch','machine-seated-crunch','plank','dead-bug'],thr:['cable-rotation','cable-woodchop','medicine-ball-slam','russian-twist'],
+rdl:['dumbbell-romanian-deadlift','smith-machine-rdl','single-leg-rdl','hip-thrust','back-extension','glute-bridge'],
 ext:['single-leg-extension','dumbbell-split-squat','db-goblet-squat','bodyweight-squat']};
 Object.assign(THAY,{pec:['cable-chest-press','push-up'],over:['ez-bar-lying-tricep-extension','machine-triceps-extension','diamond-push-ups'],kel:['chest-supported-db-row','band-pull-apart'],'a_cable-crunch':['machine-seated-crunch','=abs','reverse-crunches','plank','dead-bug'],'a_face-pull':['machine-reverse-fly','cable-reverse-fly','=rev','band-pull-apart']});
 // Mã bài thay thế: bắt đầu bằng = là bài gốc trong data.js, còn lại là bài trong ALTS
