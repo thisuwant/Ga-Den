@@ -26,10 +26,10 @@ final class P: XCTestCase {
   let hs = XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")
   // bảng quyền Sức khỏe do tiến trình khác vẽ: chỉ hỏi khi nó đang hiện, gọi bừa thì nó tự mở màn đen
   func quyen(_ ma: String) {
-    let ds = [pt] + (hs.state == .runningForeground ? [hs] : [])
-    // khung của nút Bật tất cả bị báo lệch lên, nên thử vài độ lệch tới khi nút đổi thành Tắt tất cả
-    ngoai: for a in ds { for dy in [78, 0, 60, 95, 40] as [CGFloat] { guard let o = tim(a, "^(turn on all|turn all on|bật tất cả)\\|", cho: 2) else { continue ngoai }; print("BAT dy", dy, o.f); a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 100, dy: o.f.midY + dy)).tap(); sleep(2); if tim(a, "^(turn off all|turn all off|tắt tất cả)\\|", cho: 1) != nil { print("DA BAT", dy); break ngoai } } }
-    ghi(ma + "-bat", pt); for a in ds + [nen] { if bam(a, "^(allow|cho phép|always allow|luôn cho phép|allow once)\\|", cho: 1) { sleep(4) } }; ghi(ma + "-sau", pt)
+    let ds = [pt] + (hs.state == .runningForeground ? [hs] : []); var lech: CGFloat = 0
+    // bảng quyền do tiến trình khác vẽ, khung báo về lệch lên một đoạn, dò độ lệch bằng nút Bật tất cả
+    ngoai: for a in ds { for dy in [78, 0, 60, 95, 40] as [CGFloat] { guard let o = tim(a, "^(turn on all|turn all on|bật tất cả)\\|", cho: 2) else { continue ngoai }; a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 100, dy: o.f.midY + dy)).tap(); sleep(2); if tim(a, "^(turn off all|turn all off|tắt tất cả)\\|", cho: 1) != nil { print("DA BAT", dy); lech = dy; break ngoai } } }
+    for a in ds + [nen] { for _ in 0..<2 { if let o = tim(a, "^(allow|cho phép|always allow|luôn cho phép|allow once)\\|", cho: 1) { print("CHO PHEP", o.f, lech); a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: o.f.midX, dy: o.f.midY + (a === nen ? 0 : lech))).tap(); sleep(4) } } }; ghi(ma + "-sau", pt)
   }
   // tạo phím tắt ghi buổi tập rồi chạy bằng đường dẫn như trang web
   func testPT() {
