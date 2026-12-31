@@ -1,0 +1,28 @@
+name: Thử Sức khỏe
+on:
+  push:
+    branches: ['claude/thu-iphone']
+    paths: ['thu/ui2/**', '.github/workflows/thu-sk.yml']
+permissions: { contents: write }
+env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
+jobs:
+  sk:
+    strategy: { fail-fast: false, matrix: { include: [{ bai: testSK, ngu: vi, anh: thu-anh }, { bai: testPT, ngu: en, anh: thu-anh5 }] } }
+    name: sk-${{ matrix.bai }}
+    runs-on: macos-26
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          (which xcodegen >/dev/null || brew install -q xcodegen) 2>&1 | tail -1
+          P=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=sorted(([int(n) for n in k.split('iOS-')[1].split('-')],x['name'],x['udid']) for k in d if '.iOS-' in k for x in d[k] if x['name']=='iPhone 17');print(L[-1][2])"); echo "P=$P" >> $GITHUB_ENV
+          G=~/Library/Developer/CoreSimulator/Devices/$P/data/Library/Preferences; mkdir -p $G; if [ ${{ matrix.ngu }} = vi ]; then defaults write $G/.GlobalPreferences.plist AppleLanguages -array vi en; defaults write $G/.GlobalPreferences.plist AppleLocale vi_VN; fi
+          xcrun simctl boot $P; cd thu/ui2; xcodegen -q; xcodebuild build-for-testing -project Thu2.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head; xcrun simctl bootstatus $P -b | tail -1
+      - timeout-minutes: 14
+        run: |
+          cd thu/ui2; rm -rf ~/ra-ui; xcodebuild test-without-building -project Thu2.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/${{ matrix.bai }} 2>&1 | grep -E "BUOC|BAM|KHONG|error:|passed|failed" | cut -c1-260
+          DB=$(find ~/Library/Developer/CoreSimulator/Devices/$P/data -name healthdb_secure.sqlite | head -1); echo "CSDL $DB" | sed "s#.*data/#data/#"; [ -n "$DB" ] && sqlite3 "$DB" "select 'BUOI TAP', s.data_id, s.start_date, s.end_date, (s.end_date-s.start_date)/60.0, w.activity_type from samples s left join workout_activities w on w.owner_id=s.data_id where s.data_type=79" || true
+      - if: always()
+        run: |
+          mkdir -p ra; cp ~/ra-ui/* ra/ 2>/dev/null || true; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
+          git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/${{ matrix.anh }} --force
