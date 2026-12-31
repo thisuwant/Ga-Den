@@ -23,7 +23,8 @@ may=lambda n:os.system('xcrun simctl io '+sys.argv[1]+' screenshot ra/m-'+n+'.pn
 U='http://localhost:8000/moi/index.html';di=lambda h:(g('POST',f'/session/{S}/url',{'url':U+h}),g('POST',f'/session/{S}/refresh',{}))
 H={'ten':'','gt':'nam','tuoi':30,'cao':170,'nang':65,'mt':'tang','di':1.4,'kn':'cu','g':5,'dur':60,'gio':'s','sport':'tennis','sh':2,'t':['c','c','c','c','c','n','n'],'nghi':['5','6'],'nhau':[],'dau':[],'kieng':[],'benh':False,'cd':'vua','tran':2500}
 di('#t5');cho("document.querySelector('.hero .go')");js("localStorage.setItem('gym60-hoso',JSON.stringify(arguments[0]));localStorage.setItem('gym60-ban','4')",H)
-di('#t5');cho("document.querySelector('.san canvas')");time.sleep(4);may('nha');js('scrollTo(0,900)');time.sleep(1.2);may('nha-keo')
-di('#hoso');time.sleep(1.5);js("scrollTo(0,document.querySelector('#nen').getBoundingClientRect().top+scrollY-300)");time.sleep(1.2);may('hoso')
+di('#t5');cho("document.querySelector('.san canvas')");time.sleep(4);may('nha');js('scrollTo(0,900)');time.sleep(1.2);may('nha-keo');js('scrollTo(0,99999)');time.sleep(1);may('nha-cuoi')
+di('#hoso');time.sleep(1.5);js("scrollTo(0,document.querySelector('#nen').getBoundingClientRect().top+scrollY-300)");time.sleep(1.2);may('hoso');js("document.querySelector('.hang')?.click()")
 di('#tennis');time.sleep(2);js("document.querySelector('[data-dan=truoc]').click()");s=cho("document.querySelector('#dkhung canvas')");time.sleep(9);may('theo');print('đạt  tập theo hình',s,flush=True)
+di('#nay');cho("document.querySelector('.hang')");js("document.querySelector('.hang').click()");time.sleep(1.5);may('thu-vien')
 g('DELETE',f'/session/{S}')
