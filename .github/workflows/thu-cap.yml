@@ -13,11 +13,17 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set +e; (which xcodegen >/dev/null || brew install -q xcodegen) 2>&1 | tail -1
-          xcrun simctl list pairs -j | python3 -c "
+          xcrun simctl list runtimes | grep -i "ios\|watch"; xcrun simctl list pairs | head -12
+          python3 - <<'PY' >> $GITHUB_ENV
           import json,subprocess,sys
-          d=json.loads(subprocess.run(['xcrun','simctl','list','devices','-j'],capture_output=True,text=True).stdout)['devices'];R={x['udid']:k.split('SimRuntime.')[-1] for k in d for x in d[k]}
-          key=lambda s:[int(n) for n in s.split('-')[1:]] if '-' in s else [0]
-          L=[(key(R.get(p['phone']['udid'],'')),p['phone']['udid'],p['watch']['udid'],p['phone']['name'],p['watch']['name'],R.get(p['watch']['udid'])) for p in json.load(sys.stdin)['pairs'].values()];L.sort();[print(x,file=sys.stderr) for x in L];b=L[-1];print('P='+b[1]);print('W='+b[2]);print('CHON',b,file=sys.stderr)" >> $GITHUB_ENV
+          d=json.loads(subprocess.run(['xcrun','simctl','list','devices','available','-j'],capture_output=True,text=True).stdout)['devices'];key=lambda k:[int(n) for n in k.split('SimRuntime.')[-1].split('-')[1:]]
+          L=lambda h:sorted((key(k),x['name'],x['udid']) for k in d if '.'+h+'-' in k for x in d[k])
+          I=[x for x in L('iOS') if x[1] in('iPhone 17','iPhone 16')];O=[x for x in L('watchOS') if 'mm' in x[1]];print([(x[0],x[1]) for x in I],[(x[0],x[1]) for x in O],file=sys.stderr);p=I[-1];w=O[-1]
+          pr=json.loads(subprocess.run(['xcrun','simctl','list','pairs','-j'],capture_output=True,text=True).stdout)['pairs'];co=[v for v in pr.values() if v['phone']['udid']==p[2]]
+          W=co[0]['watch']['udid'] if co else w[2]
+          if not co: print('GHEP',subprocess.run(['xcrun','simctl','pair',w[2],p[2]],capture_output=True,text=True),file=sys.stderr)
+          print('P='+p[2]);print('W='+W);print('CHON',p,W,file=sys.stderr)
+          PY
           true
       - run: |
           set +e; xcrun simctl boot $P; (cd thu/ui; xcodegen -q; xcodebuild build-for-testing -project Thu.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head); xcrun simctl bootstatus $P -b | tail -1
