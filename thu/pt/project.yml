@@ -6,7 +6,7 @@ targets:
     type: application
     platform: iOS
     sources: [App]
-    info: { path: App/Info.plist, properties: { NSHealthShareUsageDescription: thu nghiem, NSHealthUpdateUsageDescription: thu nghiem, UILaunchScreen: {} } }
+    info: { path: App/Info.plist, properties: { NSHealthShareUsageDescription: "Doc nhip tim va calo mau de kiem tra phim tat", NSHealthUpdateUsageDescription: "Ghi nhip tim va calo mau de kiem tra phim tat", UILaunchScreen: {} } }
     settings: { GENERATE_INFOPLIST_FILE: NO, CODE_SIGN_ENTITLEMENTS: App/Nap.entitlements, CODE_SIGN_IDENTITY: "-", CODE_SIGNING_REQUIRED: YES, CODE_SIGNING_ALLOWED: YES }
   Vo: { type: application, platform: iOS, sources: [Vo] }
   UI: { type: bundle.ui-testing, platform: iOS, sources: [UI], dependencies: [{ target: Vo }, { target: Nap }] }

@@ -51,4 +51,19 @@ final class P: XCTestCase {
   func test4Xem() {
     pt.terminate(); pt.launch(); sleep(6); bam(pt, qua, cho: 1); ghi("ds", pt); let e = pt.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Ga Den'")).firstMatch; if e.waitForExistence(timeout: 5) { e.press(forDuration: 1.3); sleep(2); ghi("giu", pt); bam(pt, "^(edit|sửa)\\|", cho: 4); sleep(6); ghi("soan1", pt); pt.swipeUp(); sleep(2); ghi("soan2", pt); pt.swipeUp(); sleep(2); ghi("soan3", pt) }
   }
+  func diem(_ x: CGFloat, _ y: CGFloat) { pt.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)).tap() }
+  func themlenh(_ tu: String, _ chon: String) { if let o = tim(pt, "^(search actions|search)\\|", tu: 600, cho: 5) { cham(pt, o) }; sleep(3); pt.typeText(tu); if tim(pt, chon, cho: 40) == nil { ghi("thieu-" + tu, pt) }; ghi("them-" + tu, pt); bam(pt, chon, cho: 3); sleep(4); bam(pt, "^(allow access|cho phép truy cập)\\|", cho: 3); sleep(5); quyen("qq"); sleep(2) }
+  // chọn loại số đo cho lệnh nằm ở gần dòng y
+  func chonloai(_ loai: String, _ thu: Int) {
+    let D = cay(pt).filter { $0.l.range(of: "^Type *, *is", options: .regularExpression) != nil }; print("DONG LOAI", D.map { "\($0.l) \($0.f)" }); guard D.count > thu else { return }; let o = D[thu]
+    diem(o.f.minX + 127, o.f.midY); sleep(3); ghi("loai-mo\(thu)", pt); if let f = tim(pt, "^(search|tìm kiếm)\\|", tu: 40, cho: 3) { cham(pt, f); sleep(1) }; pt.typeText(loai); sleep(3); ghi("loai-tim\(thu)", pt); bam(pt, "^" + loai.lowercased() + "\\|", cho: 4); sleep(4); bam(pt, "^(allow access|cho phép truy cập)\\|", cho: 3); sleep(4); quyen("ql"); sleep(2); ghi("loai-xong\(thu)", pt)
+    let N = cay(pt).filter { $0.l.range(of: "^Start Date", options: .regularExpression) != nil }; print("DONG NGAY", N.map { "\($0.l) \($0.f)" }); if N.count > thu { diem(N[thu].f.minX + 244, N[thu].f.midY); sleep(3); ghi("so7-\(thu)", pt); pt.typeText(XCUIKeyboardKey.delete.rawValue + "1"); sleep(1); bam(pt, "^(done|xong)\\|", cho: 2); sleep(2); ghi("so1-\(thu)", pt) }
+  }
+  func test5Tay() {
+    guard soan("Health", "^(find health samples|tìm mẫu sức khỏe)") else { return }
+    bam(pt, "^(find health samples|tìm mẫu sức khỏe)", cho: 4); sleep(4); bam(pt, "^(allow access|cho phép truy cập)\\|", cho: 4); sleep(6); quyen("q"); sleep(2); ghi("mot", pt)
+    chonloai("Heart Rate", 0)
+    themlenh("Text", "^text\\|"); ghi("co-text", pt); if let o = tim(pt, "^text\\|", tu: 300, cho: 3) { cham(pt, o); sleep(2) }; ghi("text-go", pt); pt.typeText("NHIP\n"); sleep(2); ghi("text-bien", pt); if bam(pt, "^(health samples|mẫu sức khỏe)\\|", cho: 3) { sleep(2); ghi("text-da-chen", pt) } else { bam(pt, "select variable|chọn biến", cho: 2); sleep(3); ghi("text-chonbien", pt) }
+    for o in cay(pt).filter({ $0.l.lowercased().contains("health samples") }) { print("BIEN", o.l.prefix(60), o.f) }
+  }
 }
