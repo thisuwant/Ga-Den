@@ -2,7 +2,7 @@
 
 <img src="web/logo.webp" alt="Logo gà đen cầm vợt tennis" width="220">
 
-Giáo án gym 60 phút cho người chơi tennis và các môn khác. Điền hồ sơ để có lịch tập và khẩu phần riêng, ghi mức tạ từng set, đếm giờ nghỉ. Mở được khi mất mạng.
+Giáo án gym 60 phút cho người chơi tennis và các môn khác. Điền hồ sơ để có lịch tập và khẩu phần riêng. App tự chọn mức tạ cho từng set từ nhật ký, dẫn từng set, đếm giờ nghỉ, có thư viện 98 bài tập 3D. Mở được khi mất mạng, tự lên bản mới.
 
 **Mở app:** https://thisuwant.github.io/Ga-Den/
 

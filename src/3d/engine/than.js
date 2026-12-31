@@ -102,9 +102,12 @@ export function nguoi(){
  const mM=new ShaderMaterial({uniforms:{a:{value:T.ban},t:{value:bang},ph:{value:0},than:{value:MAU.than},tron:{value:MAU.tron},net:{value:MAU.net}},vertexShader:MAN,fragmentShader:`uniform sampler2D a,t;uniform float ph;uniform vec3 than,tron,net;
  int ma(float v){return int(v*255./3.+.5)-1;}
  vec4 mau(int i){return i<0?vec4(tron,0.):texelFetch(t,ivec2(i+int(ph),0),0);}
- void main(){ivec2 p=ivec2(gl_FragCoord.xy),S=textureSize(a,0)-1;vec4 o=texelFetch(a,p,0);int i0=ma(o.r);vec3 c=vec3(0.);float W=0.,F=0.,L=0.;
+ void main(){ivec2 p=ivec2(gl_FragCoord.xy),S=textureSize(a,0)-1;vec4 o=texelFetch(a,p,0);int i0=ma(o.r);vec3 c=vec3(0.);float W=0.,F=0.,L=0.,vien=0.;
+	  // giữa bắp cơ thì cả vùng quanh điểm cùng một mã: khỏi dò đủ 49 ô
+	  bool giua=true;for(int k=0;k<16;k++){ivec2 d=k<8?ivec2((k%3-1)*3,(k/3-1)*3):ivec2(((k&3)-1)*(k<12?1:2)-(k<12?0:1),(k<12?2:-1));if(k==4)d=ivec2(3,3);if(ma(texelFetch(a,clamp(p+d,ivec2(0),S),0).r)!=i0){giua=false;break;}}
+	  if(giua){vec4 m=mau(i0);L=m.a>.01?1.:0.;c=m.a>.01?m.rgb:i0<0?tron:than;}else{
   for(int y=-3;y<=3;y++)for(int x=-3;x<=3;x++){int i=ma(texelFetch(a,clamp(p+ivec2(x,y),ivec2(0),S),0).r);float r2=float(x*x+y*y),w=exp(-r2/1.6);vec4 m=mau(i);vec3 k=m.a>.01?m.rgb:i<0?tron:than;c+=k*w;L+=(m.a>.01?1.:0.)*w;W+=w;F+=(i==i0?1.:0.)*exp(-r2/5.);}
-  c/=W;L/=W;float f=F/13.2;float vien=smoothstep(.93,.56,f);
+  c/=W;L/=W;vien=smoothstep(.93,.56,F/13.2);}
   // cơ sâu đang làm việc nằm dưới cơ khác: gạch chéo
   float day=0.;vec3 cs=vec3(0.);if(L<.5){for(int k=0;k<2;k++){int j=ma(k==0?o.g:o.b);if(j<0)continue;vec4 m=mau(j);if(m.a>.01&&texelFetch(t,ivec2(j+int(ph),1),0).x>.5){cs=m.rgb;day=1.;break;}}}
   if(day>.5){float d=abs(fract((gl_FragCoord.x+gl_FragCoord.y)/30.)-.5)*30.,k=smoothstep(8.6,7.4,d);c=mix(c,cs,.20+.75*k);L=max(L,.2+.6*k);}
