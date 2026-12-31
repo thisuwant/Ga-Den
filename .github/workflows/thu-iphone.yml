@@ -1,37 +1,13 @@
-# nhánh thử tạm: ký phím tắt và xem app trên iPhone giả lập
+# nhánh thử tạm: tên lệnh tiếng Việt trong app Phím tắt
 name: Thử iPhone
 on:
   push:
     branches: ['claude/thu-iphone']
 permissions: { contents: read }
 jobs:
-  ky:
+  chu:
     runs-on: macos-26
-    timeout-minutes: 12
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          python3 thu/lam.py; plutil -lint thu/thu.shortcut; sw_vers
-          mkdir -p ra
-          for m in anyone people-who-know-me; do echo "== $m"; (shortcuts sign --mode $m --input thu/thu.shortcut --output ra/$m.shortcut; echo "mã $?") 2>&1 | tail -5; ls -la ra; done
-          for f in ra/*; do echo $f; head -c 4 $f; echo; done
-        timeout-minutes: 6
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: ky, path: ra }
-  may:
-    runs-on: macos-26
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - run: |
-          mkdir -p ra; xcodebuild -version; xcrun simctl list devices available | grep -E "^--|iPhone 1[67]|Watch" | head -20
-          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[(k,x) for k in d if 'iOS' in k for x in d[k] if 'iPhone' in x['name']];L.sort(key=lambda a:a[0]);print(next(x['udid'] for k,x in reversed(L) if x['name'] in('iPhone 17','iPhone 16')))"); echo $U
-          xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -1
-          xcrun simctl listapps $U | plutil -convert json -o - - | python3 -c "import json,sys;print(' '.join(sorted(json.load(sys.stdin))))"
-          xcrun simctl openurl $U https://thisuwant.github.io/Ga-Den/; sleep 45; xcrun simctl io $U screenshot ra/trang-chu.png
-          xcrun simctl openurl $U shortcuts://; sleep 12; xcrun simctl io $U screenshot ra/phim-tat.png
-          xcrun simctl openurl $U x-apple-health://; sleep 12; xcrun simctl io $U screenshot ra/suc-khoe.png
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: may, path: ra }
+      - run: bash thu/chu.sh
