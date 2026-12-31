@@ -7,8 +7,8 @@ permissions: { contents: write }
 env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
 jobs:
   n15:
-    strategy: { fail-fast: false, matrix: { include: [{ ios: moi, anh: thu-anh4 }, { ios: cu, anh: thu-anh6 }] } }
-    name: n15-${{ matrix.ios }}
+    strategy: { fail-fast: false, matrix: { include: [{ ios: moi, bai: testA_Tai, anh: thu-anh4 }, { ios: cu, bai: testA_Tai, anh: thu-anh6 }, { ios: moi, bai: testB_Tep, anh: thu-anh }, { ios: moi, bai: testC_Ngoai, anh: thu-anh3 }] } }
+    name: n15-${{ matrix.ios }}-${{ matrix.bai }}
     runs-on: macos-15
     timeout-minutes: 25
     steps:
@@ -21,8 +21,8 @@ jobs:
           xcrun simctl spawn $P defaults write -g AppleLanguages -array vi en; xcrun simctl spawn $P defaults write -g AppleLocale vi_VN; xcrun simctl shutdown $P; xcrun simctl boot $P; xcrun simctl bootstatus $P -b | tail -1
       - timeout-minutes: 12
         run: |
-          cd thu/ui3; rm -rf ~/ra-ui; xcodebuild test-without-building -project Thu3.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd 2>&1 | grep -E "BUOC|BAM|KHONG|TOI|TRANG|DA THEM|error:|passed|failed" | cut -c1-260
+          cd thu/ui3; rm -rf ~/ra-ui; xcodebuild test-without-building -project Thu3.xcodeproj -scheme Thu -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/${{ matrix.bai }} 2>&1 | grep -E "BUOC|BAM|KHONG|TOI|TRANG|DA THEM|error:|passed|failed" | cut -c1-260
       - if: always()
         run: |
-          mkdir -p ra; cp ~/ra-ui/* ra/ 2>/dev/null || true; cp thu/web/Ga-Den-Nguc.workout /tmp/n.workout; xcrun simctl openurl $P file:///tmp/n.workout || true; sleep 7; xcrun simctl io $P screenshot ra/z-mo-thang.png || true; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
+          mkdir -p ra; cp ~/ra-ui/* ra/ 2>/dev/null || true; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
           git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/${{ matrix.anh }} --force
