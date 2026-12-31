@@ -1,0 +1,17 @@
+name: Thử đọc file
+on:
+  push:
+    branches: ['claude/thu-iphone']
+    paths: ['thu/mau/**']
+permissions: { contents: read }
+jobs:
+  doc:
+    strategy: { fail-fast: false, matrix: { may: [macos-26, macos-15] } }
+    name: doc-${{ matrix.may }}
+    runs-on: ${{ matrix.may }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          swiftc -O thu/wk.swift -o wk 2>&1 | grep -E "error" | head -20
+          ./wk thu/mau/*.workout > ra.txt; grep -c "^ĐỌC" ra.txt; grep -c "giống file: true" ra.txt; grep "HỎNG\|false" ra.txt | head; grep "^ĐỌC" ra.txt | cut -c1-120
