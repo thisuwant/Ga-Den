@@ -33,9 +33,21 @@ if BAN=='ngay': V=bo([{'Operator':1003,'Property':'Start Date','Removable':True,
 if BAN=='thongke':
     tk=lambda u,v,op:act('statistics',{'UUID':u,'Input':gan(ra(v,'Health Samples')),'WFStatisticsOperation':op});n=[trong('3',32)]
     V=[loc('Heart Rate',a,n),tk(m1,a,'Average'),tk(m2,a,'Maximum'),loc('Active Calories',k,n),tk(m3,k,'Sum'),chu(['TB\n',ra(m1,'Statistics'),'\nCAO\n',ra(m2,'Statistics'),'\nKCAL\n',ra(m3,'Statistics')],t),chep(t)]
+if BAN in('do','cuoi'):
+    ids={x:U() for x in 'A B C D E F G K K2 O S X1 X2 X3 X4 D1 D2 D3 T'.split()};I=ids.__getitem__
+    muc=lambda u,i:act('getitemfromlist',{'UUID':I(u),'WFInput':gan(ra(I('S'),'Split Text')),'WFItemSpecifier':'Item At Index','WFItemIndex':i})
+    NH={'WFHKSampleFilteringGroupBy':'Day','WFHKSampleFilteringFillMissing':False}
+    bph=[trong(gan(ra(I('X1'),'Item from List')),64)];giua=lambda x,y,them={}:[{'Operator':1003,'Property':'Start Date','Removable':True,'Values':{'Date':gan(ra(I(x),'Dates')),'AnotherDate':gan(ra(I(y),'Dates')),**them}}]
+    HR='Heart Rate';KC='Active Calories'
+    b1=loc(HR,I('D'),giua('D1','D2'),**NH);b1['WFWorkflowActionParameters']['WFContentItemFilter']['Value']['WFContentPredicateBoundedDate']=True
+    V=[act('text.split',{'UUID':I('S'),'text':gan(VAO),'WFTextSeparator':'Custom','WFTextCustomSeparator':'|'}),muc('X1',1),muc('X2',2),muc('X3',3),muc('X4',4)]+[act('detect.date',{'UUID':I(d),'WFInput':gan(ra(I(x),'Item from List'))}) for d,x in(('D1','X2'),('D2','X3'),('D3','X4'))]
+    V+=[loc(HR,I('A'),bph,**NH),loc(KC,I('K'),bph,**NH),loc('Oxygen Saturation',I('O'),[trong('1',16)],WFContentItemSortProperty='Start Date',WFContentItemSortOrder='Latest First',WFContentItemLimitEnabled=True,WFContentItemLimitNumber=1),loc(HR,I('B'),[trong('3',32)],**NH),loc(HR,I('C'),giua('D1','D3'),**NH),b1,loc(HR,I('E'),giua('D1','D2',{'Number':7,'Unit':16}),**NH),loc(HR,I('F'),bph,**LON('Biggest First')),loc(HR,I('G'),bph,**LON('Smallest First')),loc(KC,I('K2'),[trong('3',32)],**NH)]
+    m=[]
+    for x,ten in(('A','A 90 phut bien'),('B','B 3 gio'),('C','C giua D1 mai'),('D','D giua bounded'),('E','E giua'),('F','F lon nhat'),('G','G nho nhat'),('K','K kcal 90 phut'),('K2','K2 kcal 3 gio'),('O','O oxi')): m+=[('' if not m else '\n')+ten+'\n',bien(I(x),'Value')]
+    V+=[chu(m+['\nVAO\n']+[{**ra(I(d),'Dates'),'Aggrandizements':[{'Type':'WFDateFormatVariableAggrandizement','WFDateFormatStyle':'ISO 8601','WFISO8601IncludeTime':True}]} for d in('D1','D2','D3')],I('T')),chep(I('T')),act('nothing',{'UUID':U()})]
 os.makedirs(os.path.dirname(RA) or '.',exist_ok=True);shutil.copy(os.path.join(os.path.dirname(os.path.abspath(__file__)),'kho/goc.sqlite'),RA)
 c=sqlite3.connect(RA);TR=[tuple(r) for r in c.execute("select name,sql from sqlite_master where type='trigger'")]
 for n,_ in TR: c.execute(f'drop trigger "{n}"')
-c.execute('update ZSHORTCUTACTIONS set ZDATA=? where ZSHORTCUT=1',(plistlib.dumps(V,fmt=plistlib.FMT_BINARY),));c.execute("update ZSHORTCUT set ZACTIONCOUNT=?,ZHASSHORTCUTINPUTVARIABLES=?,ZNAME='Ga Den',ZWORKFLOWSUBTITLE=? where Z_PK=1",(len(V),int(BAN in('phut','ngay')),f'{len(V)} actions'))
+c.execute('update ZSHORTCUTACTIONS set ZDATA=? where ZSHORTCUT=1',(plistlib.dumps(V,fmt=plistlib.FMT_BINARY),));c.execute("update ZSHORTCUT set ZACTIONCOUNT=?,ZHASSHORTCUTINPUTVARIABLES=?,ZNAME='Ga Den',ZWORKFLOWSUBTITLE=? where Z_PK=1",(len(V),int(BAN in('phut','ngay','do')),f'{len(V)} actions'))
 for _,q in TR: c.execute(q)
 c.commit();c.execute('pragma journal_mode=delete');c.close();print('da dung',BAN,len(V),'lenh ->',os.path.getsize(RA))

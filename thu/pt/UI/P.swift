@@ -70,7 +70,7 @@ final class P: XCTestCase {
   // chạy phím tắt, theo dõi tới khi xong: ô phím tắt hiện lại nút ba chấm là đã chạy xong
   func test8Chay() {
     pt.launch(); sleep(6); bam(pt, qua, cho: 1); ghi("truoc", pt); let t0 = Date(); let ban = (try? String(contentsOf: thu.deletingLastPathComponent().appendingPathComponent("ban.txt"), encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "", F = DateFormatter(); F.locale = Locale(identifier: "en_US_POSIX"); F.dateFormat = "yyyy-MM-dd HH:mm"
-    let vao = ban == "phut" ? "90,0" : ban == "ngay" ? F.string(from: Date().addingTimeInterval(-5400)) + "|" + F.string(from: Date().addingTimeInterval(60)) : ""; let duoi = vao.isEmpty ? "" : "&input=text&text=" + vao.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!; print("KHONG", ban, vao); XCUIDevice.shared.system.open(URL(string: "shortcuts://run-shortcut?name=Ga%20Den" + duoi)!); sleep(4)
+    let vao = ban == "do" ? "90|" + F.string(from: Date().addingTimeInterval(-5400)) + "|" + F.string(from: Date().addingTimeInterval(60)) + "|" + F.string(from: Date().addingTimeInterval(86400)) : ban == "phut" ? "90,0" : ban == "ngay" ? F.string(from: Date().addingTimeInterval(-5400)) + "|" + F.string(from: Date().addingTimeInterval(60)) : ""; let duoi = vao.isEmpty ? "" : "&input=text&text=" + vao.addingPercentEncoding(withAllowedCharacters: .alphanumerics)!; print("KHONG", ban, vao); XCUIDevice.shared.system.open(URL(string: "shortcuts://run-shortcut?name=Ga%20Den" + duoi)!); sleep(4)
     var xong = 0; for k in 0..<22 {
       if hs.state == .runningForeground { ghi("quyen\(k)", hs); quyen("sauquyen\(k)"); xong = 0; continue }
       for a in [pt, nen] { if let o = tim(a, "^(allow|cho phép|always allow|luôn cho phép|allow once|cho phép một lần|run|chạy|ok)\\|", cho: 0.4) { ghi("hoi\(k)", a); cham(a, o); xong = 0; sleep(2) } }
@@ -92,7 +92,7 @@ final class P: XCTestCase {
     var trong = 0; for k in 0..<18 {
       let N = cay(pt).filter { $0.f.midY > 110 && $0.l.range(of: "^(cho phép truy cập|allow access)$", options: [.regularExpression, .caseInsensitive]) != nil }
       if let o = N.first(where: { $0.f.midY < 690 }) { trong = 0; print("BAM QUYEN", o.f); cham(pt, o); sleep(7); if hs.state == .runningForeground { ghi("bangquyen\(k)", hs) }; quyen("q\(k)"); sleep(3) }
-      else { trong += 1; if trong > 9 || (N.isEmpty && tim(pt, "^(sao chép|copy)", tu: 100, cho: 0.3) != nil) { print("DA CO QUYEN", k); break }; let c = pt.coordinate(withNormalizedOffset: .zero); c.withOffset(CGVector(dx: 200, dy: 600)).press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 200, dy: 330))); sleep(2) }
+      else { trong += 1; if trong > 9 || (N.isEmpty && tim(pt, "^(sao chép|copy)", tu: 100, cho: 0.3) != nil) { print("DA CO QUYEN", k); break }; let c = pt.coordinate(withNormalizedOffset: .zero); c.withOffset(CGVector(dx: 394, dy: 600)).press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 394, dy: 330))); sleep(2) }
     }; ghi("duquyen", pt)
     for k in 0..<3 { pt.swipeUp(); sleep(1); ghi("xem\(k)", pt) }
   }
