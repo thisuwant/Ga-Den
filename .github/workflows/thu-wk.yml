@@ -1,0 +1,15 @@
+name: Thử file đồng hồ
+on:
+  push:
+    branches: ['claude/thu-iphone']
+permissions: { contents: read }
+jobs:
+  wk:
+    runs-on: macos-26
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: swiftc -O thu/wk.swift -o wk 2>&1 | grep -E "error|warning: unre" | head -20; ./wk
+      - run: ls thu/mau/*.workout 2>/dev/null && ./wk thu/mau/*.workout || true
+      - run: bash thu/uti.sh
+        if: always()
