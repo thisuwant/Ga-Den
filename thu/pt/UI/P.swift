@@ -1,0 +1,42 @@
+import XCTest
+final class P: XCTestCase {
+  let sf = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), nen = XCUIApplication(bundleIdentifier: "com.apple.springboard"), td = XCUIApplication(bundleIdentifier: "com.apple.Fitness")
+  var so = 0
+  lazy var thu: URL = { let u = URL(fileURLWithPath: (ProcessInfo.processInfo.environment["SIMULATOR_HOST_HOME"] ?? "/tmp") + "/ra-ui"); try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true); return u }()
+  override func setUp() { continueAfterFailure = true }
+  struct O { let l: String, i: String, f: CGRect }
+  // chụp cả cây một lần rồi tự tìm, nhanh hơn hỏi từng nút
+  func cay(_ a: XCUIApplication) -> [O] { guard let s = try? a.snapshot() else { return [] }; let m = s.frame; var r: [O] = []; func d(_ x: XCUIElementSnapshot) { let f = x.frame; if f.width > 6, f.height > 6, f.midX > 0, f.midX < m.maxX, f.midY > 25, f.midY < m.maxY, f.height < m.height * 0.7 { r.append(O(l: x.label, i: x.identifier, f: f)) }; x.children.forEach(d) }; d(s); return r }
+  func ghi(_ ten: String, _ a: XCUIApplication) { so += 1; let n = String(format: "%02d-", so) + ten; try? XCUIScreen.main.screenshot().pngRepresentation.write(to: thu.appendingPathComponent(n + ".png")); let t = cay(a).filter { !$0.l.isEmpty || !$0.i.isEmpty }.map { "\(Int($0.f.minX)),\(Int($0.f.minY)),\(Int($0.f.width)),\(Int($0.f.height)) [\($0.i)] \($0.l)" }.joined(separator: "\n"); try? t.write(to: thu.appendingPathComponent(n + ".txt"), atomically: true, encoding: .utf8); print("BUOC", n) }
+  func cham(_ a: XCUIApplication, _ o: O) { print("BAM [\(o.i)] \(o.l.prefix(70)) \(o.f)"); a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: o.f.midX, dy: o.f.midY)).tap() }
+  func tim(_ a: XCUIApplication, _ mau: String, tu: CGFloat = 0, cho: TimeInterval = 5) -> O? { let het = Date().addingTimeInterval(cho); repeat { if let o = cay(a).last(where: { $0.f.midY > tu && ($0.l + "|" + $0.i).range(of: mau, options: [.regularExpression, .caseInsensitive]) != nil }) { return o }; usleep(500_000) } while Date() < het; return nil }
+  @discardableResult func bam(_ a: XCUIApplication, _ mau: String, cho: TimeInterval = 5) -> Bool { guard let o = tim(a, mau, cho: cho) else { print("KHONG THAY", mau); return false }; cham(a, o); return true }
+  let sk = XCUIApplication(bundleIdentifier: "com.apple.Health"), pt = XCUIApplication(bundleIdentifier: "com.apple.shortcuts")
+  let qua = "^(tiếp tục|continue|tiếp|next|bỏ qua|skip|không phải bây giờ|not now|để sau|later|ok|bắt đầu|get started)\\|"
+  let hs = XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")
+  // bảng quyền Sức khỏe do tiến trình khác vẽ: chỉ hỏi khi nó đang hiện, gọi bừa thì nó tự mở màn đen
+  func quyen(_ ma: String) {
+    let ds = [pt] + (hs.state == .runningForeground ? [hs] : []); var lech: CGFloat = 0
+    // bảng quyền do tiến trình khác vẽ, khung báo về lệch lên một đoạn, dò độ lệch bằng nút Bật tất cả
+    ngoai: for a in ds { for dy in [78, 0, 60, 95, 40] as [CGFloat] { guard let o = tim(a, "^(turn on all|turn all on|bật tất cả)\\|", cho: 2) else { continue ngoai }; a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 100, dy: o.f.midY + dy)).tap(); sleep(2); if tim(a, "^(turn off all|turn all off|tắt tất cả)\\|", cho: 1) != nil { print("DA BAT", dy); lech = dy; break ngoai } } }
+    for a in ds + [nen] { for _ in 0..<2 { if let o = tim(a, "^(allow|cho phép|always allow|luôn cho phép|allow once)\\|", cho: 1) { print("CHO PHEP", o.f, lech); a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: o.f.midX, dy: o.f.midY + (a === nen ? 0 : lech))).tap(); sleep(4) } } }; ghi(ma + "-sau", pt)
+  }
+  let nap = XCUIApplication(bundleIdentifier: "vn.thu.Nap")
+  func manhinh(_ ten: String) { so += 1; try? XCUIScreen.main.screenshot().pngRepresentation.write(to: thu.appendingPathComponent(String(format: "%02d-", so) + ten + ".png")); print("BUOC", ten) }
+  // cho app mẫu ghi nhịp tim, kcal, ôxy vào Sức khỏe
+  func test1Nap() {
+    nap.launch(); sleep(8); ghi("nap0", nap); let ds = [nap] + (hs.state == .runningForeground ? [hs] : [])
+    ngoai: for a in ds { for dy in [78, 0, 60, 95, 40] as [CGFloat] { guard let o = tim(a, "^(turn on all|turn all on|bật tất cả)\\|", cho: 2) else { continue ngoai }; a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 100, dy: o.f.midY + dy)).tap(); sleep(2); if tim(a, "^(turn off all|turn all off|tắt tất cả)\\|", cho: 1) != nil { print("DA BAT", dy); if let c = tim(a, "^(allow|cho phép)\\|", cho: 2) { a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: c.f.midX, dy: c.f.midY + dy)).tap() }; break ngoai } } }
+    sleep(9); ghi("nap1", nap); print("KET QUA NAP", cay(nap).map(\.l).filter { $0.contains("NAP") || $0.contains("LOI") })
+  }
+  func soan(_ tu: String, _ chon: String) -> Bool { for k in 0..<3 { pt.terminate(); sleep(1); pt.launch(); sleep(5); bam(pt, qua, cho: 1); bam(pt, "^(create shortcut|new shortcut|add|tạo phím tắt)\\|", cho: 6); sleep(4); if let o = tim(pt, "^(search|tìm kiếm)\\|", cho: 5) { cham(pt, o) }; sleep(4); if bam(pt, qua, cho: 1) { sleep(2) }; sleep(10); pt.typeText(tu); if tim(pt, chon, cho: 45) != nil { ghi("tim-\(k)", pt); return true }; ghi("khongthay\(k)", pt) }; return false }
+  func test2Dung() {
+    guard soan("Health", "^(find health samples|tìm mẫu sức khỏe)") else { return }
+    bam(pt, "^(find health samples|tìm mẫu sức khỏe)", cho: 4); sleep(4); ghi("them", pt); bam(pt, "^(allow access|cho phép truy cập)\\|", cho: 4); sleep(6); quyen("q"); sleep(2); ghi("mo", pt)
+    if bam(pt, "show more|hiển thị thêm|hiện thêm|show less", cho: 3) { sleep(3); ghi("morong", pt) }
+    // thử chạm vào chữ Loại và phần ngày
+    if let o = tim(pt, "find.*health|type|loại", tu: 130, cho: 3) { print("KHOI", o.l.prefix(300), o.f) }
+    if bam(pt, "actions menu|menu tác vụ", cho: 3) { sleep(2); bam(pt, "^(rename|đổi tên)\\|", cho: 4); sleep(2); pt.typeText("Ga Den\n"); sleep(3) }
+    bam(pt, "^(back|quay lại|trở lại)\\||BackButton", cho: 4); sleep(4); ghi("xong", pt)
+  }
+}

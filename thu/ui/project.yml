@@ -1,8 +1,0 @@
-name: Thu
-options: { bundleIdPrefix: vn.thu, deploymentTarget: { iOS: "18.0" } }
-settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
-targets:
-  Vo: { type: application, platform: iOS, sources: [Vo] }
-  UI: { type: bundle.ui-testing, platform: iOS, sources: [UI], dependencies: [{ target: Vo }] }
-schemes:
-  Thu: { build: { targets: { Vo: all, UI: [test] } }, test: { targets: [UI] } }

@@ -1,0 +1,13 @@
+name: Pt
+options: { bundleIdPrefix: vn.thu, deploymentTarget: { iOS: "18.0" } }
+settings: { GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0" }
+targets:
+  Nap:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings: { INFOPLIST_KEY_NSHealthShareUsageDescription: "thu", INFOPLIST_KEY_NSHealthUpdateUsageDescription: "thu", CODE_SIGN_ENTITLEMENTS: App/Nap.entitlements, CODE_SIGN_IDENTITY: "-" }
+  Vo: { type: application, platform: iOS, sources: [Vo] }
+  UI: { type: bundle.ui-testing, platform: iOS, sources: [UI], dependencies: [{ target: Vo }, { target: Nap }] }
+schemes:
+  Pt: { build: { targets: { Nap: all, Vo: all, UI: [test] } }, test: { targets: [UI] } }

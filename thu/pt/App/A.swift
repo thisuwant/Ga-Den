@@ -1,0 +1,5 @@
+import SwiftUI
+import HealthKit
+// nạp nhịp tim, kcal, ôxy mẫu: 10 phút tập, 5 giây một nhịp, kết thúc cách đây 5 phút
+@main struct A: App { @State var t = "đang nạp"; var body: some Scene { WindowGroup { Text(t).task { await nap() } } }
+  func nap() async { let k = HKHealthStore(), hr = HKQuantityType(.heartRate), e = HKQuantityType(.activeEnergyBurned), o = HKQuantityType(.oxygenSaturation); do { try await k.requestAuthorization(toShare: [hr, e, o], read: [hr, e, o]); var L: [HKSample] = []; let z = Date().addingTimeInterval(-300), n = HKUnit.count().unitDivided(by: .minute()); for i in 0..<120 { let d = z.addingTimeInterval(Double(i - 120) * 5); L.append(HKQuantitySample(type: hr, quantity: .init(unit: n, doubleValue: Double(110 + i / 2)), start: d, end: d)); L.append(HKQuantitySample(type: e, quantity: .init(unit: .kilocalorie(), doubleValue: 0.5), start: d, end: d.addingTimeInterval(5))) }; L.append(HKQuantitySample(type: o, quantity: .init(unit: .percent(), doubleValue: 0.97), start: z, end: z)); try await k.save(L); t = "NAP XONG \(L.count)"; print("NAP XONG", L.count) } catch { t = "LOI \(error)"; print("LOI", error) } } }

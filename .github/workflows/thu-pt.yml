@@ -1,0 +1,25 @@
+name: Thử phím tắt đọc Sức khỏe
+on:
+  push:
+    branches: ['claude/thu-iphone']
+    paths: ['thu/pt/**', '.github/workflows/thu-pt.yml']
+permissions: { contents: write }
+env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
+jobs:
+  pt:
+    runs-on: macos-15
+    timeout-minutes: 32
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e; (which xcodegen >/dev/null || brew install -q xcodegen) 2>&1 | tail -1
+          P=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=sorted(([int(n) for n in k.split('iOS-')[1].split('-')],x['name'],x['udid']) for k in d if '.iOS-' in k for x in d[k] if x['name'] in('iPhone 17','iPhone 16'));print(L[-1][2]);print('CHON',L[-1],file=sys.stderr)"); echo "P=$P" >> $GITHUB_ENV
+          xcrun simctl boot $P; cd thu/pt; xcodegen -q; xcodebuild build-for-testing -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd 2>&1 | grep -E "error|BUILD" | head; xcrun simctl bootstatus $P -b | tail -1; xcrun simctl install $P dd/Build/Products/Debug-iphonesimulator/Nap.app; true
+      - timeout-minutes: 16
+        run: |
+          set +e; cd thu/pt; rm -rf ~/ra-ui; for t in test1Nap test2Dung; do xcodebuild test-without-building -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/$t 2>&1 | grep -E "BAM|DA BAT|KET QUA|KHOI|KHONG|error:|passed|failed" | cut -c1-300; mkdir -p ../../ra; for x in ~/ra-ui/*; do mv "$x" ../../ra/$t-$(basename "$x"); done; done
+          sleep 3; F=$(find ~/Library/Developer/CoreSimulator/Devices/$P/data -name "Shortcuts.sqlite" | head -1); sqlite3 "$F" "pragma wal_checkpoint(TRUNCATE)"; cp "$F" ../../ra/Shortcuts.sqlite; ls -la ../../ra/Shortcuts.sqlite; true
+      - if: always()
+        run: |
+          set +e; mkdir -p ra; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
+          git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/thu-anh5 --force
