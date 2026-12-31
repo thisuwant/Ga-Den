@@ -14,12 +14,12 @@ jobs:
       - run: |
           (brew list xcodegen >/dev/null 2>&1 || brew install -q xcodegen) 2>&1 | tail -1
           U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];L=[(k,x) for k in d if 'iOS' in k for x in d[k] if x['name']=='iPhone 17'];L.sort(key=lambda a:a[0]);print(L[-1][1]['udid'])"); echo "UD=$U" >> $GITHUB_ENV
-          xcrun simctl boot $U; cd thu/ui; xcodegen -q; xcodebuild build-for-testing -project Thu.xcodeproj -scheme Thu -destination "id=$U" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head
+          xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -1; xcrun simctl launch $U com.apple.shortcuts; cd thu/ui; xcodegen -q; xcodebuild build-for-testing -project Thu.xcodeproj -scheme Thu -destination "id=$U" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "error|BUILD" | head
       - run: cd thu/ui; rm -rf ~/ra-ui; xcodebuild test-without-building -project Thu.xcodeproj -scheme Thu -destination "id=$UD" -derivedDataPath dd 2>&1 | grep -E "BUOC|BAM|KHONG|error|passed|failed|DO " | cut -c1-300
         timeout-minutes: 14
       - if: always()
         run: |
-          D=~/Library/Developer/CoreSimulator/Devices/$UD/data/Library/Health; ls $D | head; for q in ".tables" "select * from workout_activities" "select data_id,start_date,end_date,data_type from samples order by data_id desc limit 5"; do sqlite3 $D/healthdb_secure.sqlite "$q" 2>&1 | cut -c1-900 | head -12; done
+          D=~/Library/Developer/CoreSimulator/Devices/$UD/data/Library/Health; ls $D | head; for q in "pragma table_info(workout_activities)" "select * from workout_activities" "select data_id,datetime(start_date+978307200,'unixepoch'),datetime(end_date+978307200,'unixepoch'),data_type from samples order by data_id desc limit 5"; do sqlite3 $D/healthdb_secure.sqlite "$q" 2>&1 | cut -c1-900 | head -12; done
       - if: always()
         run: |
           mkdir -p ra; cp ~/ra-ui/* ra/ 2>/dev/null; cd ra; ls; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com

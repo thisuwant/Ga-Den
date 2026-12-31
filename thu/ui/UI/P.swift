@@ -21,8 +21,9 @@ final class P: XCTestCase {
   func testTao() {
     continueAfterFailure = true
     pt.launch(); sleep(5); bam(pt, ["Continue", "Get Started"], cho: 3); bam(pt, ["Create Shortcut", "New Shortcut"], cho: 6)
-    let o = pt.searchFields.firstMatch; _ = o.waitForExistence(timeout: 10); sleep(2); cham(o); sleep(2); bam(pt, ["Continue"], cho: 4); if !pt.keyboards.firstMatch.exists { cham(o); sleep(1) }; o.typeText("Log Workout"); sleep(4); ghi("tim")
-    bam(pt, ["Log Workout"], chua: true, cho: 60); sleep(4); ghi("co-lenh")
+    let o = pt.searchFields.firstMatch; _ = o.waitForExistence(timeout: 10); sleep(2); cham(o); sleep(2); bam(pt, ["Continue"], cho: 4); if !pt.keyboards.firstMatch.exists { cham(o); sleep(1) }; var thay = false
+    for chu in ["Workout", "Log", "Health", "Workout", "Workout", "Workout"] { o.typeText(chu); if tim(pt, ["Log Workout"], cho: 25) != nil { thay = true; break }; if let x = tim(pt, ["Clear text"], cho: 1) { cham(x) } else { o.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 12)) }; sleep(1) }
+    print("BUOC thay lenh", thay, Date()); ghi("tim"); bam(pt, ["Log Workout"], cho: 5); sleep(4); ghi("co-lenh")
     bam(pt, ["Show More", "Expand", "Show Options", "More", "disclosure", "chevron.right.circle"], cho: 3); sleep(2); ghi("mo-rong")
     // loại bài tập
     if bam(pt, ["Running", "Workout Type", "Type", "Walking", "Cycling", "Activity"], cho: 3) { sleep(3); ghi("loai"); let f = pt.searchFields.firstMatch; if f.exists { cham(f); f.typeText("Traditional"); sleep(2) } else { for _ in 0..<14 { if tim(pt, ["Traditional Strength Training"], cho: 0.5) != nil { break }; pt.swipeUp() } }; bam(pt, ["Traditional Strength Training"], chua: true, cho: 4); sleep(2); ghi("da-chon-loai") }
