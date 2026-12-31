@@ -263,7 +263,7 @@ function table(x) {
   return `<div class="log"><span class="h">Set</span><span class="h">Lần trước${l ? ' ' + dm(l.d) : ''}</span><span class="h">kg</span><span class="h">${GIAY[c] ? 'Giây' : 'Rep'}</span><span></span>${warm(c, x[5])}${Array.from({ length: sets(x) }, (_, i) => `<b>${i + 1}</b><span>${one(l?.s[i])}</span>${[0, 1].map(j => `<input id="lg-${c}-${i}-${j}" data-l="${c}" data-i="${i}" data-j="${j}" type="text" inputmode="${j ? 'numeric' : 'decimal'}" autocomplete="off" maxlength="6" aria-label="Set ${i + 1}, ${j ? 'số rep' : 'số kg'}" value="${t?.s[i]?.[j] != null ? so(t.s[i][j]) : ''}" placeholder="${l?.s[i]?.[j] != null ? so(l.s[i][j]) : ''}">`).join('')}<button data-set="${i}" data-c="${c}" data-r="${rest}" aria-label="Xong set ${i + 1}" aria-pressed="${!!done[dk(c, i)]}">${IC.tick}</button>`).join('')}</div>${more(c) < 2 ? `<button class="them" data-them="${c}">+ Thêm set ${sets(x) + 1}, khi còn sức và còn giờ</button>` : ''}`;
 }
 function tap(keep) {
-  if (!S) return; const n = total(); page = Math.max(0, Math.min(n - 1, page));
+  if (!S) return; const n = total(); page = Math.max(0, Math.min(n - 1, page)); try { sessionStorage.setItem('gym60-trang', cur[0] + ' ' + page) } catch {}
   const y = $('than').scrollTop, q = count();
   $('buoc').textContent = page === 0 ? 'Khởi động' : page === n - 1 ? 'Giãn cơ' : `Bài ${page}/${S.x.length}`;
   $('vach').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i === page ? 'nay' : i > 0 && i < n - 1 ? okEx(S.x[i - 1]) ? 'on' : '' : i < page ? 'on' : ''}"></i>`).join('');
@@ -295,7 +295,9 @@ function tick() {
   if (l) return; clearInterval(tm); $('nt').textContent = $('what').textContent = 'Hết giờ nghỉ, vào set tiếp';
   try { navigator.vibrate?.(300); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 880; g.gain.value = .2; o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .6) } catch {}
 }
-function run() { clearInterval(tm); tm = setInterval(tick, 250); tick() }
+const ghinghi = () => { try { sessionStorage.setItem('gym60-nghiden', [end, span, what].join('|')) } catch {} };
+function run() { ghinghi(); clearInterval(tm); tm = setInterval(tick, 250); tick() }
+function tieptucnghi(e, s, w) { end = e; span = s; what = w; $('nt').textContent = 'Nghỉ giữa set'; $('tiep').textContent = 'Tiếp theo: ' + w; $('what').textContent = 'Tiếp: ' + w; window.NGHI?.(Math.ceil((e - Date.now()) / 1000), w); $('bar').hidden = false; if (big) $('nghi').showModal(); run() }
 function rest(sec) {
   try { ac = ac || new AudioContext(); ac.resume() } catch {}
   span = sec; end = Date.now() + sec * 1000; $('nt').textContent = 'Nghỉ giữa set';
@@ -304,7 +306,7 @@ function rest(sec) {
   $('tiep').textContent = 'Tiếp theo: ' + what + (y?.[1] ? '. Lần trước ' + one(y) : ''); $('what').textContent = 'Tiếp: ' + what;
   window.NGHI?.(sec, what); $('bar').hidden = false; if (big && !$('nghi').open) $('nghi').showModal(); run();
 }
-function stop() { clearInterval(tm); if ($('nghi').open) $('nghi').close(); $('bar').hidden = true; window.NGHI?.(0) }
+function stop() { try { sessionStorage.removeItem('gym60-nghiden') } catch {} clearInterval(tm); if ($('nghi').open) $('nghi').close(); $('bar').hidden = true; window.NGHI?.(0) }
 const size = v => { big = v; put('gym60-nghi', v ? 'to' : 'nho'); v ? $('nghi').showModal() : $('nghi').close() };
 $('nho').onclick = () => size(false); $('mn').onclick = () => size(true); $('stop').onclick = stop;
 $('bo').onclick = () => { stop(); if (page > 0 && page <= S.x.length && okEx(S.x[page - 1])) { const i = S.x.findIndex((x, j) => j >= page && !okEx(x)); page = i >= 0 ? i + 1 : S.x.every(okEx) ? total() - 1 : 1 + S.x.findIndex(x => !okEx(x)); tap() } };
@@ -460,5 +462,9 @@ document.addEventListener('keydown', e => { const f = document.querySelector('.m
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { if (DA && !DA.roi) giuman(true); if (iso(new Date()) !== today && $('tap').hidden) location.reload(); all('#than video').forEach(v => calm || v.play().catch(() => {})) } });
 
 $('nen').innerHTML = NEN.map(x => `<details><summary>${x[0]}</summary><div>${x[1]}</div></details>`).join('');
-plan(); fill(); draw(); route();
+// iPhone hay tự tải lại trang khi thoát ra vào lại: về đúng bài đang tập và chạy tiếp giờ nghỉ còn dở
+const nhotam = k => { try { return sessionStorage.getItem(k) || '' } catch { return '' } };
+const [ngaycu, trangcu] = nhotam('gym60-trang').split(' ');
+plan(location.hash === '#tap' && /^(t[2-7]|cn)$/.test(ngaycu) ? ngaycu : undefined); if (location.hash === '#tap') page = +trangcu || 0; fill(); draw(); route();
+{ const [e, s, ...w] = nhotam('gym60-nghiden').split('|'); if (location.hash === '#tap' && S && +e - Date.now() > 1500) tieptucnghi(+e, +s, w.join('|')) }
 }
