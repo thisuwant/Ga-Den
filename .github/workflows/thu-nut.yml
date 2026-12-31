@@ -1,0 +1,13 @@
+name: Thử nút
+on:
+  push:
+    branches: ['claude/thu-iphone']
+    paths: ['thu/nut.sh', '.github/workflows/thu-nut.yml']
+permissions: { contents: read }
+jobs:
+  nut:
+    runs-on: macos-26
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash thu/nut.sh
