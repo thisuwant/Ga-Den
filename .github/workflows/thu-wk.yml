@@ -2,6 +2,7 @@ name: Thử file đồng hồ
 on:
   push:
     branches: ['claude/thu-iphone']
+    paths: ['thu/ui/**', 'thu/web/**', 'thu/mau/**', '.github/workflows/thu-wk.yml']
 permissions: { contents: write }
 jobs:
   doc:
