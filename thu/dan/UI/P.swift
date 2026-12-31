@@ -23,7 +23,7 @@ final class P: XCTestCase {
     sf.terminate(); sf.launch(); for _ in 0..<3 { XCUIDevice.shared.system.open(URL(string: "http://localhost:8123/dat.html")!); if tim(sf, "DAT XONG", cho: 25) != nil { break } }
     for _ in 0..<3 { if !bam(sf, "xmark.circle.fill|^(close|đóng)\\|", cho: 3) { break }; sleep(1) }
     anh("mo"); bam(sf, "^dán số vừa lấy\\|", cho: 6); sleep(2); anh("bong")
-    if let o = tim(sf, "^(dán|paste)\\|", cho: 6) { print("DA BONG", o.f); cham(sf, o) }; sleep(4); anh("sau")
+    if let o = tim(sf, "^(dán|paste)\\|", cho: 6) { print("DA BONG", o.f); nen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: o.f.midX, dy: o.f.midY)).tap() }; sleep(5); anh("sau")
     bam(sf, "^lưu vào nhật ký\\|", cho: 6); sleep(3); anh("luu")
   }
 }
