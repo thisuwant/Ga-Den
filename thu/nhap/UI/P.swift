@@ -14,16 +14,13 @@ final class P: XCTestCase {
   let pt = XCUIApplication(bundleIdentifier: "com.apple.shortcuts")
   let qua = "^(tiếp tục|continue|tiếp|next|bỏ qua|skip|không phải bây giờ|not now|để sau|later|ok|bắt đầu|get started)\\|"
 
-  // thêm phím tắt đã ký bằng đường dẫn, giống lúc bấm nút trên trang web
-  func test1Nhap() {
-    let u = "https://raw.githubusercontent.com/nandovisc/openGym/main/frontend/public/shortcuts/opengym-workout.shortcut".addingPercentEncoding(withAllowedCharacters: .alphanumerics)!
-    pt.launch(); sleep(6); bam(pt, qua, cho: 1); ghi("mo", pt); XCUIDevice.shared.system.open(URL(string: "shortcuts://import-shortcut?url=\(u)&name=Thu%20Nhap")!)
-    for k in 0..<6 { sleep(6); ghi("sau\(k)", pt); if bam(pt, "^(add shortcut|thêm phím tắt|set up shortcut|thiết lập phím tắt|continue|tiếp tục|add anyway|vẫn thêm)\\|", cho: 2) { print("DA BAM THEM") } }
+  // tải phím tắt đã ký bằng Safari rồi mở, giống lúc bấm nút trên trang web
+  func test1Tai() {
+    sf.launch(); sleep(4); bam(sf, qua, cho: 1); XCUIDevice.shared.system.open(URL(string: "http://localhost:8123/tai.html")!); sleep(7); ghi("trang", sf)
+    bam(sf, "^tải phím tắt\\|", cho: 8); sleep(4); ghi("hoi", sf); bam(sf, "^(download|tải về|view|xem)\\|", cho: 6); sleep(5); ghi("tai", sf)
+    for k in 0..<3 { if pt.state == .runningForeground { break }
+      bam(sf, "pageformatmenubutton|downloads|menu của trang|^(tải về|các mục tải về)\\|", cho: 4); sleep(3); ghi("menu\(k)", sf); bam(sf, "^(tải về|các mục tải về|downloads)\\|", cho: 3); sleep(3); ghi("muctai\(k)", sf); bam(sf, "opengym|\\.shortcut", cho: 3); sleep(6); ghi("mo\(k)", pt.state == .runningForeground ? pt : sf) }
+    for k in 0..<4 { ghi("pt\(k)", pt); if bam(pt, "^(add shortcut|thêm phím tắt|set up shortcut|thiết lập phím tắt|continue|tiếp tục|add anyway|vẫn thêm)\\|", cho: 3) { print("DA BAM THEM") }; sleep(4) }
     ghi("ds", pt)
-  }
-  // tải bằng Safari rồi mở từ mục tải về
-  func test2Safari() {
-    sf.launch(); sleep(4); bam(sf, qua, cho: 1); XCUIDevice.shared.system.open(URL(string: "https://github.com/nandovisc/openGym/raw/main/frontend/public/shortcuts/opengym-workout.shortcut")!)
-    for k in 0..<5 { sleep(6); ghi("sf\(k)", sf); bam(sf, "^(download|tải về|open|mở)\\|", cho: 2) }; ghi("cuoi", XCUIApplication(bundleIdentifier: "com.apple.shortcuts"))
   }
 }
