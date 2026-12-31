@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 final class P: XCTestCase {
   let sf = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), nen = XCUIApplication(bundleIdentifier: "com.apple.springboard"), td = XCUIApplication(bundleIdentifier: "com.apple.Fitness")
   var so = 0
@@ -82,5 +83,17 @@ final class P: XCTestCase {
     let D = cay(pt).filter { $0.l.range(of: "^(type|loại) *, *", options: [.regularExpression, .caseInsensitive]) != nil }; print("DONG LOAI", D.map { "\($0.l) \($0.f)" })
     if let o = D.first { pt.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: o.f.minX + 150, dy: o.f.midY)).tap(); sleep(4); ghi("ds0", pt); var co = Set<String>(); for k in 1..<9 { let L = cay(pt).filter { $0.f.width > 150 && !$0.l.isEmpty }.map(\.l); let moi = L.filter { !co.contains($0) }; print("DS", moi.joined(separator: " ; ").prefix(900)); if moi.isEmpty { break }; moi.forEach { co.insert($0) }; pt.swipeUp(); sleep(1); if k % 3 == 0 { ghi("ds\(k)", pt) } } }
     pt.terminate(); pt.launch(); sleep(5); bam(pt, "\\|ellipsis.circle.fill$", cho: 6); sleep(5); for k in 2..<5 { pt.swipeUp(); sleep(2); ghi("soan\(k)", pt) }
+  }
+  // như người dùng: mở phím tắt, cho quyền đọc Sức khỏe, rồi bấm nút chạy trong màn soạn
+  func test10Quyen() {
+    pt.launch(); sleep(8); bam(pt, qua, cho: 1); bam(pt, "\\|ellipsis.circle.fill$", cho: 12); sleep(8); ghi("soan1", pt)
+    for k in 0..<3 { guard bam(pt, "^(cho phép truy cập|allow access)\\|", cho: 5) else { break }; sleep(7); ghi("bang\(k)", pt); if hs.state == .runningForeground { ghi("bangquyen\(k)", hs) }; quyen("q\(k)"); sleep(4); ghi("sauquyen\(k)", pt) }
+    let t0 = Date(); pt.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 338, dy: 819)).tap(); print("BAM CHAY"); sleep(3); ghi("chay", pt)
+    for k in 0..<14 { sleep(4)
+      if hs.state == .runningForeground, tim(hs, "^(bật tất cả|turn on all|tắt tất cả|turn off all)\\|", cho: 0.5) != nil { quyen("giua\(k)") }
+      for a in [nen, pt] { if let o = tim(a, "^(allow|cho phép|always allow|luôn cho phép|allow once|cho phép một lần|ok)\\|", cho: 0.4) { ghi("hoi\(k)", a); cham(a, o); sleep(2) } }
+      if k % 2 == 0 { ghi("dang\(k)", pt) }
+      if let c = tim(pt, "^(play|phát|chạy|run)\\|", tu: 780, cho: 0.4) { print("NUT", c.l, Int(Date().timeIntervalSince(t0))) ; if k > 2 { break } }
+    }; ghi("het", pt); let c = UIPasteboard.general.hasStrings; print("BANG NHO", c)
   }
 }
