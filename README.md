@@ -28,7 +28,13 @@ Cần máy Mac có Xcode 26 trở lên, Node.js 22 trở lên, iPhone từ iOS 1
 
 Apple ID miễn phí: app hết hạn sau 7 ngày, phải bấm Run lại. Tài khoản Apple Developer trả phí: gửi cho bạn bè qua TestFlight hoặc đưa lên App Store.
 
-## Apple Watch
+## Apple Watch, không tốn tiền
+
+Bật **Tôi tập với Apple Watch** ở màn Hồ sơ. App gói buổi hôm đó thành file `.workout`, app Thể dục trên iPhone đưa sang app Bài tập có sẵn trên đồng hồ. Đồng hồ dẫn từng set, đếm giờ nghỉ, rung cổ tay, lưu nhịp tim và calo vào Sức khỏe. Cần iOS 18 và watchOS 11 trở lên.
+
+`web/dongho.js` tạo file này. Chạy `node scripts/kiem-dongho.mjs` để so từng byte với file do WorkoutKit của Apple tạo ra.
+
+### App riêng cho đồng hồ
 
 Trang web không chạy trên đồng hồ. Thư mục `apple-watch` là bản dựng thử bằng SwiftUI: danh sách bài, ghi set bằng núm xoay, đếm giờ nghỉ rung cổ tay. Bản này đã chạy trên Apple Watch giả lập, còn dùng số liệu mẫu, chưa nối với app trên iPhone và chưa ghi vào app Sức khỏe. Muốn cài lên đồng hồ của bạn bè thì cần tài khoản Apple Developer trả phí và TestFlight.
 
