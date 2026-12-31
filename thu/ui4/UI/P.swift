@@ -26,7 +26,7 @@ final class P: XCTestCase {
   // Safari: tải về, bấm file trong danh sách, chờ app Thể dục hiện buổi tập
   func testA_Tai() {
     // làm quen app Thể dục trước, như máy của người đã dùng Apple Watch
-    td.launch(); sleep(8); for k in 0..<9 { bam(nen, "^(don.t allow|không cho phép|từ chối)\\|", cho: 1); if !bam(td, "^(continue|tiếp tục|not now|để sau|skip|bỏ qua|done|xong|get started)\\|", cho: 3) { break }; sleep(3); if k == 8 { print("CON DAI") } }; ghi("a-lamquen", td)
+    td.launch(); sleep(8); for k in 0..<12 { bam(nen, "^(don.t allow|không cho phép|từ chối)\\|", cho: 1); if !bam(td, "^(continue|tiếp tục|not now|để sau|skip|bỏ qua|done|xong|get started|set move goal|set .*goal|đặt .*mục tiêu.*|đặt mục tiêu)\\|", cho: 3) { break }; sleep(3); if k == 11 { print("CON DAI") } }; ghi("a-lamquen", td)
     print("TRANG", trang()); dong(); bam(sf, "^tai blob\\|"); bamGiua(sf, "^(download|tải về|tải xuống)\\|", cho: 8); sleep(4); bam(sf, "PageFormatMenuButton", cho: 4); sleep(3)
     if tim(sf, "^ga-den-nguc", tu: 90, cho: 2) == nil { bam(sf, "^(show downloads|downloads|mục tải về|hiển thị mục tải về|bản tải về|tải về)", cho: 4); sleep(3) }
     ghi("a-ds", sf); bamGiua(sf, "^ga-den-nguc", tu: 90, cho: 4); sleep(9); manhinh("a-mo"); bam(nen, "^(don.t allow|không cho phép|từ chối)\\|", cho: 2); sleep(2); ghi("a-theduc", td)

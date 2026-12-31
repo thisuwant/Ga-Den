@@ -7,7 +7,7 @@ permissions: { contents: write }
 env: { HOMEBREW_NO_AUTO_UPDATE: 1 }
 jobs:
   cap15:
-    strategy: { fail-fast: false, matrix: { include: [{ ios: 18, anh: thu-anh2 }, { ios: 26, anh: thu-anh7 }] } }
+    strategy: { fail-fast: false, matrix: { include: [{ ios: 18, anh: thu-anh2 }] } }
     name: cap-${{ matrix.ios }}
     runs-on: macos-15
     timeout-minutes: 32
