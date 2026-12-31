@@ -21,8 +21,8 @@ jobs:
           xcrun simctl boot $P; (cd thu/dan; xcodegen -q; xcodebuild build-for-testing -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd 2>&1 | grep -E "error|BUILD" | head); xcrun simctl bootstatus $P -b | tail -1; true
       - timeout-minutes: 12
         run: |
-          set +e; mkdir -p ra; (cd thu/dan/web; python3 -m http.server 8123 >/dev/null 2>&1 &); sleep 2; xcrun simctl pbcopy $P < thu/dan/web/mau.txt; echo "BANG $(xcrun simctl pbpaste $P | wc -c)"
-          cd thu/dan; for t in test1Dan; do rm -rf ~/ra-ui; xcodebuild test-without-building -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/$t 2>&1 | grep -E "BAM|DA |KHONG|TRANG|error:|passed|failed" | grep -v "Test Suite" | cut -c1-500; for x in ~/ra-ui/*; do mv "$x" "../../ra/$t-$(basename "$x" | tr ' ' '_')"; done; done; true
+          set +e; mkdir -p ra; cp thu/dan/web/mau.txt ~/mau.txt; (cd thu/dan/web; python3 -m http.server 8123 >~/web.log 2>&1 &); sleep 2
+          cd thu/dan; for t in test1Dan; do rm -rf ~/ra-ui; xcodebuild test-without-building -project Pt.xcodeproj -scheme Pt -destination "id=$P" -derivedDataPath dd -only-testing:UI/P/$t 2>&1 | grep -E "BAM|DA |KHONG|TRANG|error:|passed|failed" | grep -v "Test Suite" | cut -c1-500; for x in ~/ra-ui/*; do mv "$x" "../../ra/$t-$(basename "$x" | tr ' ' '_')"; done; done; python3 -c "import re,urllib.parse,os;[print('KETQUA',urllib.parse.unquote(x)) for x in dict.fromkeys(re.findall(r'/ketqua\?(\S+)',open(os.path.expanduser('~/web.log')).read()))]"; true
       - if: always()
         run: |
           set +e; mkdir -p ra; cd ra; for f in *.png; do sips -Z 1000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com

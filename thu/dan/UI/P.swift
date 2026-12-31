@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 final class P: XCTestCase {
   let sf = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari"), nen = XCUIApplication(bundleIdentifier: "com.apple.springboard"), td = XCUIApplication(bundleIdentifier: "com.apple.Fitness")
   static var so = 0
@@ -16,11 +17,13 @@ final class P: XCTestCase {
   let pt = XCUIApplication(bundleIdentifier: "com.apple.shortcuts")
   // app Gà Đen chạy trong Safari thật: bấm Dán số vừa lấy, bấm bong bóng Dán của iPhone, xem app có nhận ra buổi tập không
   func keo(_ dy: CGFloat) { let c = sf.coordinate(withNormalizedOffset: .zero); c.withOffset(CGVector(dx: 200, dy: 600)).press(forDuration: 0.05, thenDragTo: c.withOffset(CGVector(dx: 200, dy: 600 - dy))); sleep(1) }
+  func anh(_ ten: String) { P.so += 1; try? XCUIScreen.main.screenshot().pngRepresentation.write(to: thu.appendingPathComponent(String(format: "%02d-", P.so) + ten + ".png")); print("DA CHUP", ten) }
   func test1Dan() {
+    let mau = (try? String(contentsOf: thu.deletingLastPathComponent().appendingPathComponent("mau.txt"), encoding: .utf8)) ?? ""; UIPasteboard.general.string = mau; print("DA CHEP", mau.count, UIPasteboard.general.hasStrings)
     sf.terminate(); sf.launch(); for _ in 0..<3 { XCUIDevice.shared.system.open(URL(string: "http://localhost:8123/dat.html")!); if tim(sf, "DAT XONG", cho: 25) != nil { break } }
-    print("TRANG", cay(sf).map(\.l).first { $0.contains("DAT XONG") } ?? "khong"); for _ in 0..<3 { if !bam(sf, "xmark.circle.fill|^(close|đóng)\\|", cho: 3) { break }; sleep(1) }
-    ghi("mo", sf); bam(sf, "^dán số vừa lấy\\|", cho: 6); sleep(2); ghi("bong", sf); ghi("bong-nen", nen)
-    for a in [sf, nen] { if let o = cay(a).last(where: { $0.l.range(of: "^(dán|paste)$", options: [.regularExpression, .caseInsensitive]) != nil }) { print("DA BONG", o.f); cham(a, o); break } }
-    sleep(3); ghi("sau", sf); print("DA KET QUA", cay(sf).map(\.l).filter { $0.contains("buổi tập") || $0.contains("nhịp, cao nhất") || $0.contains("chưa cho dán") || $0.contains("Chưa có số") }.prefix(6)); bam(sf, "^lưu vào nhật ký\\|", cho: 4); sleep(3); ghi("luu", sf); ghi("luu2", sf); print("DA LUU", cay(sf).map(\.l).filter { $0.contains("Đã ghi") || $0.contains("nhịp tối đa") || $0.contains("phút") }.prefix(6))
+    for _ in 0..<3 { if !bam(sf, "xmark.circle.fill|^(close|đóng)\\|", cho: 3) { break }; sleep(1) }
+    anh("mo"); bam(sf, "^dán số vừa lấy\\|", cho: 6); sleep(2); anh("bong")
+    if let o = tim(sf, "^(dán|paste)\\|", cho: 6) { print("DA BONG", o.f); cham(sf, o) }; sleep(4); anh("sau")
+    bam(sf, "^lưu vào nhật ký\\|", cho: 6); sleep(3); anh("luu")
   }
 }
