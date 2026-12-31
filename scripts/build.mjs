@@ -44,7 +44,7 @@ fs.copyFileSync('src/pwa.js', 'docs/pwa.js');
 const files = fs.readdirSync('docs', {recursive: true}).map(f => String(f).replaceAll('\\', '/')).filter(f => fs.statSync('docs/' + f).isFile() && f !== '.nojekyll').sort();
 const bam = f => crypto.createHash('sha256').update(fs.readFileSync('docs/' + f)).digest('hex').slice(0, 10), F = Object.fromEntries([['./', bam('index.html')], ...files.map(f => [f, bam(f)])]);
 // Lõi: đủ để mở app và ghi tạ. Bản mới chỉ cần tải phần này là thay được ngay
-const loi = files.filter(f => /^(index\.html|app\.css|(data|plan|stills|alt|ta|dongho|sodo|the-thao|kienthuc|app|pwa)\.js|logo\.webp|manifest\.webmanifest|fonts\/be-vietnam-pro-.*|fonts\/archivo-vietnamese.*)$/.test(f)).concat('./');
+const loi = files.filter(f => /^(index\.html|app\.css|(data|plan|stills|alt|ta|dongho|sodo|giang|the-thao|kienthuc|app|pwa)\.js|logo\.webp|manifest\.webmanifest|fonts\/be-vietnam-pro-.*|fonts\/archivo-vietnamese.*)$/.test(f)).concat('./');
 for (const [, f] of h.matchAll(/<script src="([^"]+)"/g)) if (!loi.includes(f)) throw new Error('Thiếu trong phần lõi: ' + f);
 const ver = crypto.createHash('sha256').update(JSON.stringify(F)).digest('hex').slice(0, 12), dien = {__V__: 'gym60-' + ver, __F__: JSON.stringify(F), __LOI__: JSON.stringify(loi)};
 fs.writeFileSync('docs/sw.js', fs.readFileSync('src/sw.js', 'utf8').replace(/__(V|F|LOI)__/g, m => dien[m]));

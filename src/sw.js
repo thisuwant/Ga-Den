@@ -51,7 +51,7 @@ async function doitrangcu() {
 }
 
 const cs = async d => { for (const c of await self.clients.matchAll({ type: 'window' })) c.postMessage(d) };
-const uutien = f => /^(nguoi|mau3d|dt3d)/.test(f) ? 0 : f.startsWith('hinh/') ? 1 : 2;
+const uutien = f => /^(nguoi|mau3d|dt3d)/.test(f) ? 0 : /^(hinh\/|xuong)/.test(f) ? 1 : 2;
 let DANG = null;
 const taihet = () => DANG ||= (async () => {
   const c = await caches.open(KHO), tat = Object.keys(F), dung = new Set(tat.map(khoa)), co = new Set((await c.keys()).map(q => q.url)), thieu = tat.filter(f => !co.has(khoa(f))).sort((a, b) => uutien(a) - uutien(b));

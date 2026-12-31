@@ -65,5 +65,7 @@ Sửa file trong `web/`, rồi chạy lại `npm run sync`. Lệnh này cập nh
 - Giáo án, video mẫu và ảnh cắt từ video: nhóm [Foundation](https://web.facebook.com/groups/1064467563337475) (Mai Quang Huy, KA và Tom).
 - Clip động tác: cắt từ video của Foundation. Ba bài bổ trợ dùng [Workout Free Videos](https://github.com/namnq/workout-free-videos), CC0.
 - Hình vẽ: [Exercise data by RepDB (repdb.co)](https://repdb.co).
+- Bản đồ cơ và bộ xương 3D: [Z-Anatomy](https://www.z-anatomy.com/), dựa trên BodyParts3D © The Database Center for Life Science, CC BY-SA 4.0. Tệp `nguoi.js`, `xuong.js` và ảnh trong `hinh/` dùng cùng giấy phép.
+- Ý tưởng nhìn xuyên thấy xương, bốn vai trò của cơ và phần đọc hướng dẫn học từ tài liệu miễn phí “Anatomy for PT” của Nam Trần (VIFIT Active). Hình, chữ, giọng đọc và số liệu trong app được làm riêng, không lấy từ tài liệu đó.
 
 Nội dung chỉ để tham khảo, không thay lời khuyên y tế.

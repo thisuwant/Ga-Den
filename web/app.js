@@ -92,9 +92,12 @@ const GOCN = [['cheo', 'Chéo'], ['truoc', 'Trước'], ['ngang', 'Ngang'], ['sa
 let D3 = null, xemclip = '';
 const tai = f => new Promise((ok, no) => { const s = document.createElement('script'); s.src = f; s.onload = ok; s.onerror = no; document.head.append(s) });
 // Mỗi tệp chỉ tải một lần
+const TAI1 = {}, tai1 = f => TAI1[f] ||= tai(f).catch(e => { delete TAI1[f]; throw e });
 const nap = () => D3 ||= Promise.all(['nguoi.js', 'dt3d.js', 'mau3d.js'].map(tai)).then(() => GA3D.cho()).then(() => document.body.classList.add('coco')).catch(e => { D3 = null; throw e });
 const IP = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg>', IC2 = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>', IT = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', IN = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
-const m3 = (k, ten, cl, nen) => `<div class="m3" data-k="${k}"${nen ? ' data-nen="1"' : ''} data-ten="${esc(ten)}"><div class="khung"><i class="cho" style="background-image:${hinh(nen && ANHSAN.has(k) ? 'san-' + k : k)}"></i><span class="pha" hidden></span><div class="cong"><button data-gk="1" aria-pressed="false" aria-label="Đo góc khớp, đường đi và đường lưng" hidden>Đo</button><button data-to="1" aria-label="Xem toàn màn hình">${IT}</button></div><button class="tron" data-chay="1" aria-label="Dừng hoặc chạy mô phỏng"></button></div><div class="vis" role="status" hidden><p></p><button data-loi="-1">Xem lại cách đúng</button></div>
+const GX = TAOGIANG({ all, Cap: t => Cap(t), calm, EX }), ILOA = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500l4.500 4v-13l-4.500 4zM15.500 9a4.200 4.200 0 010 6M18 6.500a7.800 7.800 0 010 11"/></svg>';
+let XG = !!get('gym60-xuong', 0);
+const m3 = (k, ten, cl, nen) => `<div class="m3" data-k="${k}"${nen ? ' data-nen="1"' : ''} data-ten="${esc(ten)}"><div class="khung"><i class="cho" style="background-image:${hinh(nen && ANHSAN.has(k) ? 'san-' + k : k)}"></i><span class="pha" hidden></span><div class="cong"><button data-xg="1" aria-pressed="false" aria-label="Nhìn xuyên thấy xương">Xương</button><button data-gk="1" aria-pressed="false" aria-label="Đo góc khớp, đường đi và đường lưng" hidden>Đo</button><button data-to="1" aria-label="Xem toàn màn hình">${IT}</button></div><button class="tron" data-chay="1" aria-label="Dừng hoặc chạy mô phỏng"></button>${EX[k] || EX['a_' + k] ? `<button class="loa" data-doc="1" aria-pressed="false" aria-label="Nghe đọc cách làm">${ILOA}</button>` : ''}</div><p class="phude" hidden></p><div class="vis" role="status" hidden><p></p><button data-loi="-1">Xem lại cách đúng</button></div>
 <div class="goc" role="group" aria-label="Góc nhìn">${GOCN.map(g => `<button data-goc="${g[0]}">${g[1]}</button>`).join('')}</div>
 <div class="keo"><button data-cham="1" aria-pressed="false">Chậm ½</button><input type="range" class="tua" min="0" max="100" value="0" aria-label="Kéo để xem từng điểm của động tác">${cl ? `<button data-kx="${cl}">Clip thật</button>` : ''}</div></div>`;
 const m3b = '<div class="phu3"><div class="dungsai"></div><div class="chu"></div></div>', cha3 = b => b.closest('.m3') || b.closest('.phu3')?.parentNode.closest('#than,#xem')?.querySelector('.m3');
@@ -102,19 +105,18 @@ function gan(b) {
   const k = b.dataset.k, san = 'san' in b.dataset, kh = san ? b : b.querySelector('.khung');
   nap().then(() => {
     if (!b.isConnected || b.api?.song()) return; const X = DT3D[k]; if (!X) return;
-    const a = b.api = GA3D.mount(kh, X, { chay: !calm && k !== 'tuan', t: k === 'tuan' ? .3 : 0, san: 'nen' in b.dataset ? 'tennis' : 0, sach: san, gan: san ? 1.04 : 1, nang: san ? .06 : 0, lech: san ? 0 : 20, nhan: 'Mô phỏng 3D: ' + b.dataset.ten }); b.classList.add('co'); kh.classList.toggle('troi', !!X.san || 'nen' in b.dataset);
+    const a = b.api = GA3D.mount(kh, X, { chay: !calm && k !== 'tuan', t: k === 'tuan' ? .3 : 0, san: 'nen' in b.dataset ? 'tennis' : 0, vaitro: !san, sach: san, gan: san ? 1.04 : 1, nang: san ? .06 : 0, lech: san ? 0 : 20, nhan: 'Mô phỏng 3D: ' + b.dataset.ten }); b.classList.add('co'); kh.classList.toggle('troi', !!X.san || 'nen' in b.dataset);
     if (san) return;
-    const Z = b.closest('#than,#xem') || b, nut = b.querySelector('.tron'), pha = b.querySelector('.pha'), tua = b.querySelector('.tua'), gc = X.kieu === 'gian', L0 = X.loi || [];
+    const Z = b.closest('#than,#xem') || b, nut = b.querySelector('.tron'), pha = b.querySelector('.pha'), xg = b.querySelector('[data-xg]'), tua = b.querySelector('.tua'), gc = X.kieu === 'gian', L0 = X.loi || [];
     const N = gc ? ['Vào tư thế', 'Giữ, thở đều', 'Thả ra', 'Nghỉ'] : ['Dùng sức', 'Giữ', 'Về chậm', 'Sẵn sàng'];
     const ve = () => { nut.innerHTML = a.dang() ? IP : IC2 }; b.ve = ve; ve();
     const d = Array.isArray(X.goc) ? '' : X.goc || 'cheo'; all('[data-goc]', b).forEach(q => q.setAttribute('aria-pressed', q.dataset.goc === d));
     b.querySelector('[data-gk]').hidden = !X.do_goc && !X.lung;
-    let cu = -1; a.pha = (p, t, c) => { tua.value = t * 100; if (p !== cu) { cu = p; const s = X.khoa ? c : N[p]; pha.hidden = !s; pha.textContent = s || ''; pha.dataset.p = X.khoa ? 'k' : p } };
+    a.cham = GX.cham(b, X); b.xuong = on => (on ? tai1('xuong.js') : Promise.resolve()).then(() => { if (b.api !== a || !a.song()) return; const c = a.xuyen(on); xg.setAttribute('aria-pressed', c); Z.classList.toggle('xg', c) }); if (XG && k !== 'tuan') b.xuong(true).catch(() => {}); else Z.classList.remove('xg'); Z.nangq = null;
+    let cu = -1; a.pha = (p, t, c) => { tua.value = t * 100; GX.chamnang(Z, a, t); if (p !== cu) { cu = p; const s = X.khoa ? c : N[p]; pha.hidden = !s; pha.textContent = s || ''; pha.dataset.p = X.khoa ? 'k' : p } };
     a.xoay = () => all('[data-goc]', b).forEach(q => q.setAttribute('aria-pressed', false));
-    let sau = 0; const co = lo => { const G = new Map(); for (const [c, v] of Object.entries(X.co || {})) if (gc || (lo ? v >= .75 : v < .75)) { let [t, d] = GA3D.coten(c).replace(' (brachialis)', '').split(', '); if (GA3D.cosau(c)) sau = 1; if (!G.has(t)) G.set(t, new Set()); if (d) G.get(t).add(d) } return Cap([...G].map(([t, d]) => t + (d.size ? ` (${[...d].join(', ')})` : '')).join(', ')) };
-    const c1 = co(1), c2 = gc ? '' : co(0);
     if (!Z.querySelector('.phu3')) return; Z.querySelector('.dungsai').innerHTML = !L0.length ? '' : `<h3>So đúng và sai</h3><div class="chon" role="group" aria-label="So đúng và sai"><button data-loi="-1" aria-pressed="true">Làm đúng</button>${L0.map((x, i) => `<button data-loi="${i}" aria-pressed="false">${x.t}</button>`).join('')}</div>`;
-    Z.querySelector('.chu').innerHTML = `${c1 ? `<p class="cx"><i class="${gc ? 'gian' : 'chinh'}"></i><span><b>${gc ? 'Chỗ đang căng' : 'Cơ chính'}:</b> ${c1}</span></p>` : ''}${c2 ? `<p class="cx"><i class="phu"></i><span><b>Cơ phụ:</b> ${c2}</span></p>` : ''}${sau ? `<p class="cx"><i class="${gc ? 'gian' : 'chinh'} gach"></i><span>Gạch chéo: cơ nằm sâu, dưới lớp cơ ngoài.</span></p>` : ''}${(X.y || []).map((y, i) => `<button class="cy" data-ghim="${i}" aria-pressed="false"><i class="so">${i + 1}</i><span>${y[1]}</span></button>`).join('')}`;
+    Z.querySelector('.chu').innerHTML = `${GX.hang(X)}${(X.y || []).map((y, i) => `<button class="cy" data-ghim="${i}" aria-pressed="false"><i class="so">${i + 1}</i><span>${y[1]}</span></button>`).join('')}${GX.nang(X, a)}`; GX.chamnang(Z, a, a.vi());
   }).catch(() => { b.classList.add('hong') });
 }
 // Người 3D tô đậm nhạt theo số set trong tuần
@@ -130,14 +132,20 @@ const giuNut = (g, q, f) => { const o = g.querySelector(q), c = g.querySelector(
 function xem(k, nen) { const w = k.slice(2), v = k[0] === 'w' ? W_[w] : C[w]; $('xn').textContent = v[0]; $('xt').innerHTML = `${v[1]}.${LY[k] ? ` <b>Để làm gì:</b> ${LY[k][0].toLowerCase() + LY[k].slice(1)}.` : ''}`; $('xb').innerHTML = m3(k, v[0], '', nen); $('xc').innerHTML = m3b; $('xem').showModal(); $('xem').scrollTop = 0; lap() }
 
 // ---- Thư viện: xem 3D và cách làm của mọi bài, kể cả bài không có trong lịch
-const KHU = [['Ngực', 'nguc'], ['Lưng', 'xo lg'], ['Vai', 'vt vg vs cx'], ['Tay', 'tt ts ct'], ['Bụng', 'bt bn'], ['Mông, đùi', 'mg dt ds dtr ld'], ['Bắp chân', 'bc']], SOBAI = Object.keys(EX).length;
+const KHU = [['Ngực', 'nguc'], ['Lưng', 'xo lg'], ['Vai', 'vt vg vs cx'], ['Tay', 'tt ts ct'], ['Bụng', 'bt bn'], ['Mông, đùi', 'mg dt ds dtr ld'], ['Bắp chân', 'bc'], ['Cho tennis', '']], SOBAI = Object.keys(EX).length;
 const nhomcua = c => NHOM[c] || NHOM[Object.keys(THAY).find(b => THAY[b].some(i => MA(i) === c))] || {}, chinhcua = c => { const m = nhomcua(c), t = Math.max(...Object.values(m)); return Object.keys(m).filter(k => m[k] === t) };
+// Bài giúp ích nhất cho người chơi tennis: xoay thân và chống xoay, chân một bên, bước ngang, giữ vai và khuỷu
+const CHOTENNIS = ['thr', 'a_medicine-ball-slam', 'a_russian-twist', 'pal', 'a_side-plank', 'a_dead-bug', 'lun', 'a_cossack-squat', 'a_banded-lateral-walk', 'a_bulgarian-split-squat', 'a_single-leg-calf-raise', 'xr', 'a_face-pull', 'a_cable-reverse-fly', 'wri', 'a_db-reverse-curl', 'a_landmine-press', 'a_one-arm-lat-pulldown'].filter(c => EX[c]);
+const bodau = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+// Chữ để tìm của từng bài: tên, tên tiếng Anh, dụng cụ, nhóm cơ. Gõ không dấu cũng ra
+let TIM = null; const chutim = c => (TIM ||= {})[c] ||= bodau([EX[c].n, EX[c].vi || c.replace(/^a_|-/g, ' '), EQN[EQ[c]], EX[c].m || '', ...Object.keys(nhomcua(c)).map(k => MUC[k][0]), CHOTENNIS.includes(c) ? 'tennis' : ''].join(' '));
 let khu = 0;
-function thuvien(i) {
-  khu = i; const ks = KHU[i][1].split(' '), L = Object.keys(EX).filter(c => chinhcua(c).some(k => ks.includes(k)));
-  $('tvc').innerHTML = KHU.map((k, j) => `<button data-tv="${j}" aria-pressed="${j === i}">${k[0]}</button>`).join('');
+function thuvien(i, giu) {
+  khu = i; const q = bodau($('tvq').value.trim()).split(/\s+/).filter(Boolean), ks = KHU[i][1].split(' '), dau = c => q.filter(w => bodau(EX[c].n).includes(w)).length;
+  const L = q.length ? Object.keys(EX).filter(c => q.every(w => chutim(c).includes(w))).sort((a, b) => dau(b) - dau(a)) : KHU[i][1] ? Object.keys(EX).filter(c => chinhcua(c).some(k => ks.includes(k))) : CHOTENNIS;
+  $('tvc').innerHTML = KHU.map((k, j) => `<button data-tv="${j}" aria-pressed="${!q.length && j === i}">${k[0]}</button>`).join(''); $('tvs').textContent = q.length ? L.length ? L.length + ' bài khớp' : 'Không có bài nào khớp. Thử gõ tên cơ, ví dụ: xô, mông, tay sau.' : '';
   $('tvl').innerHTML = L.map(c => `<li><button data-xembai="${c}">${im(k3(c))}<div><b>${EX[c].n}</b><span>${EQN[EQ[c]]}. ${chinhcua(c).map((k, j) => j ? MUC[k][0].toLowerCase() : MUC[k][0]).join(', ')}</span></div><i class="xem3">3D</i></button></li>`).join('');
-  if (!$('tv').open) $('tv').showModal(); $('tv').scrollTop = 0; { const o = $('tvc'), b = o.querySelector('[aria-pressed=true]'); o.scrollLeft = b.offsetLeft - (o.clientWidth - b.offsetWidth) / 2 } ngu3();
+  if (!$('tv').open) $('tv').showModal(); if (!giu) $('tv').scrollTop = 0; { const o = $('tvc'), b = o.querySelector('[aria-pressed=true]'); if (b) o.scrollLeft = b.offsetLeft - (o.clientWidth - b.offsetWidth) / 2 } ngu3();
 }
 function xembai(c) {
   const e = EX[c], l = last(c), K = kt(c); $('xn').textContent = e.n; $('xt').textContent = `${EQN[EQ[c]]}${l ? '. Lần trước ' + muc(c, MUCTA.co(l.s)[0]) : ''}`; $('xb').innerHTML = m3(k3(c), e.n, '');
@@ -153,7 +161,7 @@ const giuman = async on => { try { if (on) khoaman = await navigator.wakeLock?.r
 const tong = L => L.reduce((t, [, g, h]) => t + g * (h || 1) + (h ? 3 : 0), (L.length - 1) * 5), phutg = s => Math.round(s / 60) + ' phút';
 function dan(L, ten, xong, nen) {
   const B = L.flatMap(([k, g, h]) => h ? [{ k, g, b: 1 }, { k, g, b: 2 }] : [{ k, g, b: 0 }]);
-  $('than').querySelector('.m3')?.api?.stop(); DA = { B, i: 0, ten, xong, n: L.length, h: location.hash, nen }; $('dkhung').classList.toggle('troi', !!nen); try { speechSynthesis.getVoices() } catch {}
+  GX.dung(); $('than').querySelector('.m3')?.api?.stop(); DA = { B, i: 0, ten, xong, n: L.length, h: location.hash, nen }; $('dkhung').classList.toggle('troi', !!nen); try { speechSynthesis.getVoices() } catch {}
   $('theo').hidden = false; $('app').inert = $('tap').inert = true; document.body.style.overflow = 'hidden'; $('dxong').hidden = true; $('dlam').hidden = false; giuman(true); db(0); $('dd').focus({ preventScroll: true });
 }
 const tenb = x => x.k[0] === 'w' ? W_[x.k.slice(2)] : C[x.k.slice(2)], benb = x => x.b ? (BEN[x.k] || ['Bên thứ nhất', 'Đổi bên'])[x.b - 1] : '';
@@ -334,7 +342,7 @@ function tongket(q) {
   return `<div class="sum"><div><b>${q.k}/${q.n}</b>set</div>${q.kg ? `<div><b>${vn(q.kg)} kg</b>tổng khối lượng</div>` : ''}${t >= 5 && t < 300 ? `<div><b>${t}</b>phút, từ ${giophut(done['bd-' + cur[0]])} đến ${giophut(done['kt-' + cur[0]])}</div>` : ''}${kl ? `<div><b>${kl}</b>kỷ lục mới</div>` : ''}</div>${R.some(z => z.B) ? `<h3 class="gap">So với lần trước${hon ? ': ' + hon + ' bài khoẻ hơn' : ''}</h3><ul class="ss">${R.map(z => `<li data-x="${z.x}"><span>${EX[z.c].n}<small>${z.B ? 'Lần trước ' + muc(z.c, z.B) : 'Lần đầu ghi'}</small></span><b>${muc(z.c, z.A)}${z.kl ? '<em>Kỷ lục</em>' : ''}</b><i aria-label="${z.x > 0 ? 'khoẻ hơn' : z.x < 0 ? 'thấp hơn' : 'ngang bằng'}">${z.x > 0 ? '▲' : z.x < 0 ? '▼' : '='}</i></li>`).join('')}</ul>` : ''}`;
 }
 function tap(keep) {
-  if (!S) return; const n = total(); page = Math.max(0, Math.min(n - 1, page)); try { sessionStorage.setItem('gym60-trang', cur[0] + ' ' + page) } catch {}
+  if (!S) return; if (!keep) GX.dung(); const n = total(); page = Math.max(0, Math.min(n - 1, page)); try { sessionStorage.setItem('gym60-trang', cur[0] + ' ' + page) } catch {}
   const y = $('than').scrollTop, q = count();
   $('buoc').textContent = page === 0 ? 'Khởi động' : page === n - 1 ? 'Giãn cơ' : `Bài ${page}/${S.x.length}`;
   $('vach').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i === page ? 'nay' : i > 0 && i < n - 1 ? okEx(S.x[i - 1]) ? 'on' : '' : i < page ? 'on' : ''}"></i>`).join('');
@@ -571,7 +579,8 @@ function chon(b) {
 }
 $('kobai').onclick = () => { const c = S.x.find(x => x[5] === goc)[0]; if (!alts(goc).some(a => a !== c && !S.x.some(x => x[0] === a))) { $('dn').textContent = 'Không còn bài nào khác để thay. Đóng lại và bỏ qua bài này.'; return } KO.push(c); put('gym60-khong', KO); delete done['doi-' + cur[0] + '-' + goc]; put(key, done); if (DOI[goc] === c) { delete DOI[goc]; put('gym60-doi', DOI) } $('doi').close(); plan(); draw() };
 function kolist() { $('ko').innerHTML = KO.length ? '<h2>Phòng tập không có</h2><p class="note">App không xếp các bài này nữa.</p><div class="row2">' + KO.map(c => `<button class="act" data-co="${c}">${EX[c].n}: có lại rồi</button>`).join('') + '</div>' : '' }
-$('dx').onclick = () => $('doi').close(); $('tvx').onclick = () => $('tv').close(); $('xx').onclick = () => $('xem').close(); $('xem').onclose = () => { $('xb').innerHTML = $('xc').innerHTML = ''; lap() };
+$('tvq').oninput = () => thuvien(khu, true); $('tvq').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur() } };
+$('dx').onclick = () => $('doi').close(); $('tvx').onclick = () => $('tv').close(); $('xx').onclick = () => $('xem').close(); $('xem').onclose = () => { GX.dung(); $('xb').innerHTML = $('xc').innerHTML = ''; lap() };
 
 const VIEWS = ['nay', 'tennis', 'an', 'nhatky', 'hoso'];
 function draw() { kolist(); skhoe(); home(); monve(); eat(); diary(); weigh(); result(); if (!$('tap').hidden) tap(true) }
@@ -609,6 +618,9 @@ document.addEventListener('click', e => {
   else if (M && !M.api) return;
   else if (d.goc) { M.api.goc(d.goc); all('[data-goc]', M).forEach(q => q.setAttribute('aria-pressed', q === b)); all('[data-ghim]', M.closest('#than,#xem') || M).forEach(q => q.setAttribute('aria-pressed', false)) }
   else if (d.chay) { M.api.chay(!M.api.dang()); M.ve() }
+  else if (d.xg) { XG = b.getAttribute('aria-pressed') !== 'true'; put('gym60-xuong', XG ? 1 : null); b.disabled = true; M.xuong(XG).catch(() => { XG = false; put('gym60-xuong', null) }).finally(() => { b.disabled = false }) }
+  else if (d.doc) GX.doc(M, M.closest('#than,#xem') || M);
+  else if (d.vt) { const Z = M.closest('#than,#xem') || M, c = b.getAttribute('aria-pressed') !== 'true'; all('[data-vt]', Z).forEach(q => q.setAttribute('aria-pressed', c && q === b)); M.api.chi(c ? d.vt : null); if (c) hien3(M) }
   else if (d.gk) { const c = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', c); M.api.gocdo(c) }
   else if (d.to) { const f = M.classList.toggle('full'); b.innerHTML = f ? IN : IT; b.setAttribute('aria-label', f ? 'Thu nhỏ' : 'Xem toàn màn hình'); M.api.tudo(f) }
   else if (d.ghim) { const Z = M.closest('#than,#xem') || M, c = !all(`[data-ghim="${d.ghim}"]`, Z).some(q => q.getAttribute('aria-pressed') === 'true'); all('[data-ghim]', Z).forEach(q => q.setAttribute('aria-pressed', c && q.dataset.ghim === d.ghim)); c ? M.api.toighim(+d.ghim) : M.api.vetam(); if (c && b.classList.contains('cy')) hien3(M) }
@@ -624,7 +636,7 @@ document.addEventListener('click', e => {
   else if (d.them2) { ses[ix()] = d.them2; len[ix()] = 45; put(wkey, W); plan(); draw(); scrollTo(0, 0) }
   else if (d.bia || d.sang) { const v = BIA[today] = BIA[today] || { b: 0, r: 0, s: 0 }; if (d.bia) v[d.bia] = Math.min(60, Math.max(0, v[d.bia] + +d.v)); else v.s = v.s === +d.sang ? 0 : +d.sang; put('gym60-bia', BIA); home(); weigh() }
   else if (d.nhom) { nhomchon = nhomchon === d.nhom ? '' : d.nhom; cbmo = true; const y = scrollY; home(); scrollTo(0, y); document.querySelector(`[data-nhom="${d.nhom}"]`)?.focus({ preventScroll: true }) }
-  else if (d.tv) thuvien(+d.tv);
+  else if (d.tv) { $('tvq').value = ''; thuvien(+d.tv) }
   else if (d.xembai) xembai(d.xembai);
   else if (d.tuan) xemtuan(d.tuan === '2');
   else if (d.ban) { put('gym60-ban', +d.ban); home(); if (d.toi) { location.hash = 'hoso'; setTimeout(() => { const D = $(d.toi).querySelector('details'); D.open = true; $(d.toi).scrollIntoView({ behavior: 'smooth' }) }, 80) } }
@@ -647,7 +659,7 @@ document.addEventListener('click', e => {
   else if (d.cam) { const z = vuaxong, y = z && now(z.c)?.s[z.i]; if (!y) return; y[2] === +d.cam ? y.length = 2 : y[2] = +d.cam; put(LK, LOG); vetiep(); vebang() }
 });
 document.addEventListener('toggle', e => { if (e.target.classList?.contains('cb')) cbmo = e.target.open }, true);
-document.addEventListener('input', e => { const d = e.target.dataset, M = e.target.closest('.m3'); if (M) { M.api?.keo(e.target.value / 100); M.ve?.() } else if (d.l) { save(d.l, +d.i, +d.j, e.target.value); delete nhap[dk(d.l, +d.i)]; diary(); ghi() }
+document.addEventListener('input', e => { const d = e.target.dataset, M = e.target.closest('.m3'); if (M) { M.api?.keo(e.target.value / 100); M.ve?.(); if (M.api) GX.chamnang(M.closest('#than,#xem') || M, M.api, e.target.value / 100) } else if (d.l) { save(d.l, +d.i, +d.j, e.target.value); delete nhap[dk(d.l, +d.i)]; diary(); ghi() }
   else if (d.g) { const x = bai(), i = setnay(x), v = dangghi(x, i), n = num(e.target.value, +d.g ? 200 : 999); v[+d.g] = n; nhap[dk(x[0], i)] = v; if (d.g === '0') { const q = MUCTA.dia(x[0], n); $('gly').textContent = goi(x).lydo[i] + (q ? ' ' + q : '') } } else if (d.gc) { const v = e.target.value.trim(); v ? NOTE[d.gc] = v : delete NOTE[d.gc]; put('gym60-ghichu', NOTE) } });
 if (DACAI) document.addEventListener('toggle', e => { if (e.target.open && e.target.querySelector('[data-spt]')) SODO.napfile(e.target) }, true);
 document.addEventListener('change', e => { const E = e.target.dataset; if (e.target.id === 'ptdo') { put('gym60-ptdo', e.target.checked ? 1 : null); skhoe(); home(); diary(); return } if (e.target.id === 'dhbat') { put('gym60-dongho', e.target.checked ? 1 : null); skhoe(); home(); monve(); return } if (e.target.id === 'skbat') { put('gym60-skhoe', e.target.checked ? 1 : null); skhoe(); return } if ('ses' in E) { e.target.value === 'auto' ? delete ses[ix()] : ses[ix()] = e.target.value; put(wkey, W); plan(); draw(); return } if ('nh' in E) { nhW[ix()] = e.target.checked; put(wkey, W); draw(); return } if ('play' in e.target.dataset) { const t = [...play()]; t[DAYS.indexOf(cur)] = e.target.value; W.t = t; put(wkey, W); plan(); draw() } });
