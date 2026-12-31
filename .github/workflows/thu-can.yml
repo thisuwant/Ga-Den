@@ -1,0 +1,25 @@
+name: Thử soi cận trong Safari
+on:
+  push:
+    branches: ['claude/thu-iphone']
+    paths: ['thu/can/**', '.github/workflows/thu-can.yml']
+permissions: { contents: write }
+jobs:
+  can:
+    strategy: { fail-fast: false, matrix: { include: [{ ios: '26.2', may: macos-26, anh: thu-anh2 }, { ios: '18.6', may: macos-15, anh: thu-anh3 }] } }
+    name: can-${{ matrix.ios }}
+    runs-on: ${{ matrix.may }}
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e; git clone -q --depth 1 https://github.com/${{ github.repository }} /tmp/gd; grep -o "BAN='[^']*'" /tmp/gd/docs/index.html
+          (cd /tmp/gd/docs && python3 -m http.server 8000 >/dev/null 2>&1 &)
+          U=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];k=[k for k in d if k.endswith('iOS-${{ matrix.ios }}'.replace('.','-'))];L=[(x['name'],x['udid']) for q in k for x in d[q] if x['name'] in('iPhone 17','iPhone 16')];print(L[-1][1]);print('CHON',L[-1],file=sys.stderr)"); echo "UD=$U" >> $GITHUB_ENV
+          xcrun simctl boot $U; xcrun simctl bootstatus $U -b | tail -1; for k in 1 2 3 4; do xcrun simctl openurl $U http://localhost:8000/ && break || sleep 10; done; sudo safaridriver --enable; (safaridriver -p 5555 >/dev/null 2>&1 &); sleep 12; true
+      - timeout-minutes: 12
+        run: python3 -u thu/can/kiem.py $UD http://localhost:8000/
+      - if: always()
+        run: |
+          set +e; mkdir -p ra; cd ra; for f in *.png; do sips -Z 2000 $f >/dev/null; done; cd ..; git config user.name thu; git config user.email thu@users.noreply.github.com
+          git checkout -q --orphan anh-$GITHUB_RUN_ID; git rm -rfq --cached . ; git add -f ra; git commit -qm "ảnh thử"; git push -q origin HEAD:refs/heads/claude/${{ matrix.anh }} --force
