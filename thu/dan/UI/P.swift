@@ -19,10 +19,8 @@ final class P: XCTestCase {
   func test1Dan() {
     sf.terminate(); sf.launch(); for _ in 0..<3 { XCUIDevice.shared.system.open(URL(string: "http://localhost:8123/dat.html")!); if tim(sf, "DAT XONG", cho: 25) != nil { break } }
     print("TRANG", cay(sf).map(\.l).first { $0.contains("DAT XONG") } ?? "khong"); for _ in 0..<3 { if !bam(sf, "xmark.circle.fill|^(close|đóng)\\|", cho: 3) { break }; sleep(1) }
-    bam(sf, "^vào app\\|", cho: 5); sleep(9); ghi("app", sf)
-    for _ in 0..<14 { if let o = tim(sf, "^ghi kcal, nhịp tim", tu: 90, cho: 1), o.f.midY < 640 { cham(sf, o); sleep(2); break }; keo(330) }; ghi("mo", sf)
-    for _ in 0..<4 { if let o = tim(sf, "^dán số vừa lấy\\|", tu: 90, cho: 1), o.f.midY < 640 { cham(sf, o); break }; keo(260) }; sleep(2); ghi("bong", sf); ghi("bong-nen", nen)
+    ghi("mo", sf); bam(sf, "^dán số vừa lấy\\|", cho: 6); sleep(2); ghi("bong", sf); ghi("bong-nen", nen)
     for a in [sf, nen] { if let o = cay(a).last(where: { $0.l.range(of: "^(dán|paste)$", options: [.regularExpression, .caseInsensitive]) != nil }) { print("DA BONG", o.f); cham(a, o); break } }
-    sleep(3); ghi("sau", sf); print("DA KET QUA", cay(sf).map(\.l).filter { $0.contains("buổi tập") || $0.contains("nhịp, cao nhất") || $0.contains("chưa cho dán") || $0.contains("Chưa có số") }.prefix(6)); bam(sf, "^lưu vào nhật ký\\|", cho: 4); sleep(3); ghi("luu", sf); keo(300); ghi("luu2", sf); print("DA LUU", cay(sf).map(\.l).filter { $0.contains("Đã ghi") || $0.contains("nhịp tối đa") || $0.contains("phút") }.prefix(6))
+    sleep(3); ghi("sau", sf); print("DA KET QUA", cay(sf).map(\.l).filter { $0.contains("buổi tập") || $0.contains("nhịp, cao nhất") || $0.contains("chưa cho dán") || $0.contains("Chưa có số") }.prefix(6)); bam(sf, "^lưu vào nhật ký\\|", cho: 4); sleep(3); ghi("luu", sf); ghi("luu2", sf); print("DA LUU", cay(sf).map(\.l).filter { $0.contains("Đã ghi") || $0.contains("nhịp tối đa") || $0.contains("phút") }.prefix(6))
   }
 }
