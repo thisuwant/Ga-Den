@@ -1,0 +1,16 @@
+name: Pt
+options: { bundleIdPrefix: vn.thu, deploymentTarget: { iOS: "18.0" } }
+targets:
+  Vo:
+    type: application
+    platform: iOS
+    sources: [Vo]
+    settings: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: vn.thu.Vo, CODE_SIGNING_ALLOWED: NO }
+  UI:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UI]
+    dependencies: [{ target: Vo }]
+    settings: { GENERATE_INFOPLIST_FILE: YES, PRODUCT_BUNDLE_IDENTIFIER: vn.thu.UI, TEST_TARGET_NAME: Vo, CODE_SIGNING_ALLOWED: NO }
+schemes:
+  Pt: { build: { targets: { Vo: all, UI: [test] } }, test: { targets: [UI] } }
