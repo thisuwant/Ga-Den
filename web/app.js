@@ -321,6 +321,12 @@ function sosanh() {
     return { c, A, B, kl: a.some(y => MUCTA.kyluc(c, LOG[c], today, y)), x: !B ? 0 : u > v * 1.004 ? 1 : u < v * .97 ? -1 : 0 };
   }).filter(Boolean);
 }
+// Trang web không được ghi thẳng vào app Sức khỏe, nên nhờ phím tắt tên "Ga Den" trong app Phím tắt của iPhone làm giúp
+const phutbuoi = () => { const t = Math.round((done['kt-' + cur[0]] - done['bd-' + cur[0]]) / 6e4); return t >= 10 && t < 240 ? t : Math.round(minutes(S) - S.cm) };
+function ghisk() {
+  if (!NOISK || !get('gym60-skhoe', 0) || !S.x.some(x => done[dk(x[0], 0)])) return ''; const t = phutbuoi(), da = done['sk-' + cur[0]];
+  return `<h3 class="gap">App Sức khỏe</h3><div class="row2"><a class="act${da ? '' : ' main'}" id="ghisk" href="shortcuts://run-shortcut?name=Ga%20Den&input=text&text=${t}">${da ? 'Ghi lại lần nữa' : 'Ghi vào Sức khỏe'}: ${t} phút</a></div><p class="note" style="margin-top:8px">${da ? 'Đã gửi sang app Phím tắt. ' : ''}Buổi này đã đo bằng Apple Watch thì đừng bấm, kẻo bị ghi hai lần.</p>`;
+}
 function tongket(q) {
   const R = sosanh(), t = Math.round((done['kt-' + cur[0]] - done['bd-' + cur[0]]) / 6e4), hon = R.filter(z => z.x > 0).length, kl = R.filter(z => z.kl).length;
   return `<div class="sum"><div><b>${q.k}/${q.n}</b>set</div>${q.kg ? `<div><b>${vn(q.kg)} kg</b>tổng khối lượng</div>` : ''}${t >= 5 && t < 300 ? `<div><b>${t}</b>phút</div>` : ''}${kl ? `<div><b>${kl}</b>kỷ lục mới</div>` : ''}</div>${R.some(z => z.B) ? `<h3 class="gap">So với lần trước${hon ? ': ' + hon + ' bài khoẻ hơn' : ''}</h3><ul class="ss">${R.map(z => `<li data-x="${z.x}"><span>${EX[z.c].n}<small>${z.B ? 'Lần trước ' + muc(z.c, z.B) : 'Lần đầu ghi'}</small></span><b>${muc(z.c, z.A)}${z.kl ? '<em>Kỷ lục</em>' : ''}</b><i aria-label="${z.x > 0 ? 'khoẻ hơn' : z.x < 0 ? 'thấp hơn' : 'ngang bằng'}">${z.x > 0 ? '▲' : z.x < 0 ? '▼' : '='}</i></li>`).join('')}</ul>` : ''}`;
@@ -332,7 +338,7 @@ function tap(keep) {
   $('vach').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i === page ? 'nay' : i > 0 && i < n - 1 ? okEx(S.x[i - 1]) ? 'on' : '' : i < page ? 'on' : ''}"></i>`).join('');
   let b;
   if (page === 0) b = `<div class="in pad"><h2>Khởi động ${S.wm} phút</h2><p style="margin-top:8px">Làm lần lượt, rồi vào set làm nóng của bài đầu tiên.</p><button class="go" data-dan="gymw" style="margin-top:16px">Tập theo hình</button><div class="grid">${S.w.map(wu).join('')}</div></div>`;
-  else if (page === n - 1) b = `<div class="in pad"><h2>${q.k === q.n ? 'Buổi tập hoàn thành' : 'Còn ' + (q.n - q.k) + ' set chưa xong'}</h2>${tongket(q)}${S.tim ? `<h3 class="gap">Tim mạch ${S.tim} phút</h3><p>Đi bộ dốc hoặc đạp xe nhẹ, vẫn nói chuyện được.</p>` : ''}<h3 class="gap">Giãn cơ ${S.cm} phút</h3><button class="go" data-dan="gymc" style="margin-top:12px">Giãn theo hình</button><div class="grid">${S.c.map(st).join('')}</div><p class="gap">Ăn trong vòng 1 tiếng sau buổi tập.</p></div>`;
+  else if (page === n - 1) b = `<div class="in pad"><h2>${q.k === q.n ? 'Buổi tập hoàn thành' : 'Còn ' + (q.n - q.k) + ' set chưa xong'}</h2>${tongket(q)}${ghisk()}${S.tim ? `<h3 class="gap">Tim mạch ${S.tim} phút</h3><p>Đi bộ dốc hoặc đạp xe nhẹ, vẫn nói chuyện được.</p>` : ''}<h3 class="gap">Giãn cơ ${S.cm} phút</h3><button class="go" data-dan="gymc" style="margin-top:12px">Giãn theo hình</button><div class="grid">${S.c.map(st).join('')}</div><p class="gap">Ăn trong vòng 1 tiếng sau buổi tập.</p></div>`;
   else {
     const x = S.x[page - 1], [c, , r, rest] = x, g = x[5], e = EX[c], A = ST[c]?.map((q, i) => [...q.slice(0, 2), i, q[2]]).filter(q => !q[3]), al = ST[c]?.length, KQ = kt(c) || { v: EX[g].m, c: [] };
     b = `<div class="in"><div class="tenb"><h2>${e.n}</h2><p>${sets(x)} set × ${r}${GIAY[c] ? '' : ' rep'}, nghỉ ${Math.floor(rest / 60)}:${p2(rest % 60)}</p></div>${xemclip === c ? `<video src="dong/${c}.mp4" muted loop playsinline ${calm ? 'controls preload="metadata"' : 'autoplay'} aria-label="Động tác ${e.n}"></video><div class="keo"><button data-kx="">Xem mô phỏng 3D</button></div>` : m3(k3(c), e.n, DONG.includes(c) ? c : '')}<div class="pad" style="padding-top:6px"><div class="nutdoi"><button class="act" data-mo="${g}">${c === g ? 'Máy bận? Đổi bài' : 'Đổi bài khác'}</button>${page < S.x.length ? `<button class="act" data-sau="${g}">Để tập sau</button>` : ''}</div>${c !== g ? `<p class="note" style="margin-top:8px">Thay cho ${EX[g].n}.</p>` : ''}<div id="bangset">${table(x)}</div>
@@ -490,12 +496,20 @@ function khoiphuc(txt) {
 // ---- Đưa app ra màn hình chính. Ở đó app chạy toàn màn hình, và không bị Safari xoá dữ liệu khi lâu không mở
 const WEB = !!document.querySelector('link[rel=manifest]') && self === top, DACAI = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches, IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 const TRONG = (navigator.userAgent.match(/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i) || [''])[0]; // trình duyệt nằm trong app khác, dữ liệu ở đó tách riêng
+// Chỉ bản web mở trên iPhone mới cần đi vòng qua app Phím tắt
+const NOISK = WEB && !TRONG && /iPhone/.test(navigator.userAgent);
+function skhoe() {
+  const h = $('skhoe'); if (!NOISK) return; h.hidden = false; const bat = !!get('gym60-skhoe', 0);
+  h.innerHTML = `<h2 style="margin-bottom:10px">Sức khỏe và Apple Watch</h2>
+<details><summary>Có Apple Watch</summary><div><ul><li>Trước khi tập, mở app <b>Bài tập</b> trên đồng hồ, chọn <b>Luyện tập thể lực truyền thống</b>. Đồng hồ đo nhịp tim, calo rồi tự lưu vào app Sức khỏe.</li><li>Chơi tennis thì chọn <b>Quần vợt</b>.</li><li>Gà Đen là trang web nên chưa chạy thẳng trên đồng hồ được.</li></ul></div></details>
+<details${bat ? ' open' : ''}><summary>Không có đồng hồ: ghi buổi tập vào app Sức khỏe<small class="note" style="display:block;font-weight:400">Đang thử, có thể chưa chạy đúng trên mọi máy</small></summary><div><p>Trang web không được ghi thẳng vào Sức khỏe, nên nhờ app <b>Phím tắt</b> có sẵn trên iPhone. Làm một lần, khoảng 1 phút:</p><ol style="margin-top:8px"><li>Mở app <b>Phím tắt</b>, bấm dấu <b>+</b>, tìm tác vụ <b>Ghi dữ liệu bài tập</b> rồi bấm vào.</li><li>Chọn loại <b>Luyện tập thể lực truyền thống</b>.</li><li>Bấm mũi tên cạnh dòng đó để mở ô <b>Thời lượng</b>, bấm vào ô rồi chọn <b>Đầu vào phím tắt</b>.</li><li>Bấm vào tên ở trên cùng, đổi thành <b>Ga Den</b>, đúng từng chữ và không dấu.</li></ol><label class="ck" style="margin-top:6px"><input type="checkbox" id="skbat" ${bat ? 'checked' : ''}>Đã tạo xong phím tắt Ga Den</label><p class="note">${bat ? 'Tập xong, màn tổng kết sẽ có nút Ghi vào Sức khỏe. Lần đầu iPhone hỏi quyền, bấm cho phép.' : 'Bật lên thì màn tổng kết buổi tập có thêm nút Ghi vào Sức khỏe.'}</p></div></details>`;
+}
 let timthay = null;
 function caidat() {
   if (WEB && TRONG) return `<div class="warnb" style="margin-bottom:16px"><p><b>Đang mở trong ${/zalo/i.test(TRONG) ? 'Zalo' : /insta/i.test(TRONG) ? 'Instagram' : /line/i.test(TRONG) ? 'Line' : 'Facebook'}.</b> Những gì ghi ở đây sẽ không có khi bạn mở bằng ${IOS ? 'Safari' : 'Chrome'}. Bấm nút ba chấm ở góc, chọn mở bằng trình duyệt rồi hãy điền hồ sơ.</p></div>`;
   if (!codl() && timthay) return `<div class="tip" style="margin-bottom:16px"><p><b>Tìm thấy dữ liệu đã lưu trên máy này:</b> ${timthay.n} bài đã ghi.</p><div class="row2"><button class="act main" data-tim="1">Khôi phục</button><button class="act" data-tim="0">Bỏ qua</button></div></div>`;
   if (!codl() && WEB && DACAI) return `<div class="tip" style="margin-bottom:16px"><p><b>Đã dùng Gà Đen trên Safari?</b> App ngoài màn hình chính lưu riêng. Bấm Sao chép dữ liệu bên Safari rồi quay lại đây dán vào.</p><div class="row2"><button class="act main" data-danbo="1">Dán dữ liệu</button></div><p class="note" id="danm" role="status"></p></div>`;
-  if (WEB && !DACAI && IOS && P && !get('gym60-cai2', 0)) return `<div class="tip" style="margin-bottom:16px"><p><b>Đưa Gà Đen ra màn hình chính.</b> Không còn thanh địa chỉ nên hình to hơn, và Safari không tự xoá nhật ký khi bạn lâu không mở.</p><ol style="margin-top:8px"><li>Bấm <b>Sao chép dữ liệu</b> ở dưới.</li><li>Mở menu <b>Chia sẻ</b> của Safari, chọn <b>Thêm vào MH chính</b>. Không thấy nút Chia sẻ thì bấm nút ba chấm hoặc nút ở đầu thanh địa chỉ.</li><li>Mở Gà Đen ngoài màn hình chính, bấm <b>Dán dữ liệu</b>.</li></ol><div class="row2"><button class="act main" data-cai="chep">Sao chép dữ liệu</button><button class="act" data-cai="thoi">Không cần</button></div><p class="note" id="caim" role="status"></p></div>`;
+  if (WEB && !DACAI && IOS && P && !get('gym60-cai2', 0)) return `<div class="tip" style="margin-bottom:16px"><p><b>Đưa Gà Đen ra màn hình chính.</b> Không còn thanh địa chỉ nên hình to hơn, và Safari không tự xoá nhật ký khi bạn lâu không mở.</p><ol style="margin-top:8px"><li>Bấm <b>Sao chép dữ liệu</b> ở dưới.</li><li>Mở menu <b>Chia sẻ</b> của Safari, chọn <b>Thêm vào Màn hình chính</b>. Không thấy nút Chia sẻ thì bấm nút ba chấm hoặc nút ở đầu thanh địa chỉ.</li><li>Mở Gà Đen ngoài màn hình chính, bấm <b>Dán dữ liệu</b>.</li></ol><div class="row2"><button class="act main" data-cai="chep">Sao chép dữ liệu</button><button class="act" data-cai="thoi">Không cần</button></div><p class="note" id="caim" role="status"></p></div>`;
   return '';
 }
 if (!codl()) (async () => { try { const r = await (await caches.open('gym60-dulieu')).match('dulieu.json'); if (!r) return; const t = await r.text(), o = JSON.parse(t); timthay = { t, n: Object.keys(o.tap || {}).length }; home() } catch {} })();
@@ -513,7 +527,7 @@ function kolist() { $('ko').innerHTML = KO.length ? '<h2>Phòng tập không có
 $('dx').onclick = () => $('doi').close(); $('tvx').onclick = () => $('tv').close(); $('xx').onclick = () => $('xem').close(); $('xem').onclose = () => { $('xb').innerHTML = $('xc').innerHTML = ''; lap() };
 
 const VIEWS = ['nay', 'tennis', 'an', 'nhatky', 'hoso'];
-function draw() { kolist(); home(); monve(); eat(); diary(); weigh(); result(); if (!$('tap').hidden) tap(true) }
+function draw() { kolist(); skhoe(); home(); monve(); eat(); diary(); weigh(); result(); if (!$('tap').hidden) tap(true) }
 function route() {
   let h = location.hash.slice(1); if (h === 'tang' || h === 'dau') h = 'hoso';
   const day = DAYS.find(d => d[0] === h); if (day) { plan(h); draw(); h = 'nay' }
@@ -537,6 +551,7 @@ $('dong').onclick = leave; $('truoc').onclick = () => { page--; tap() }; $('sau'
 
 const hien3 = M => M.querySelector('.khung').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
 document.addEventListener('click', e => {
+  if (e.target.closest('#ghisk')) { done['sk-' + cur[0]] = 1; put(key, done); setTimeout(() => tap(true), 1500); return }
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   const M = cha3(b);
   if (d.xem) xem(d.xem, 'nen' in d);
@@ -586,7 +601,7 @@ document.addEventListener('click', e => {
 document.addEventListener('toggle', e => { if (e.target.classList?.contains('cb')) cbmo = e.target.open }, true);
 document.addEventListener('input', e => { const d = e.target.dataset, M = e.target.closest('.m3'); if (M) { M.api?.keo(e.target.value / 100); M.ve?.() } else if (d.l) { save(d.l, +d.i, +d.j, e.target.value); delete nhap[dk(d.l, +d.i)]; diary(); ghi() }
   else if (d.g) { const x = bai(), i = setnay(x), v = dangghi(x, i), n = num(e.target.value, +d.g ? 200 : 999); v[+d.g] = n; nhap[dk(x[0], i)] = v; if (d.g === '0') { const q = MUCTA.dia(x[0], n); $('gly').textContent = goi(x).lydo[i] + (q ? ' ' + q : '') } } else if (d.gc) { const v = e.target.value.trim(); v ? NOTE[d.gc] = v : delete NOTE[d.gc]; put('gym60-ghichu', NOTE) } });
-document.addEventListener('change', e => { const E = e.target.dataset; if ('ses' in E) { e.target.value === 'auto' ? delete ses[ix()] : ses[ix()] = e.target.value; put(wkey, W); plan(); draw(); return } if ('nh' in E) { nhW[ix()] = e.target.checked; put(wkey, W); draw(); return } if ('play' in e.target.dataset) { const t = [...play()]; t[DAYS.indexOf(cur)] = e.target.value; W.t = t; put(wkey, W); plan(); draw() } });
+document.addEventListener('change', e => { const E = e.target.dataset; if (e.target.id === 'skbat') { put('gym60-skhoe', e.target.checked ? 1 : null); skhoe(); return } if ('ses' in E) { e.target.value === 'auto' ? delete ses[ix()] : ses[ix()] = e.target.value; put(wkey, W); plan(); draw(); return } if ('nh' in E) { nhW[ix()] = e.target.checked; put(wkey, W); draw(); return } if ('play' in e.target.dataset) { const t = [...play()]; t[DAYS.indexOf(cur)] = e.target.value; W.t = t; put(wkey, W); plan(); draw() } });
 $('canf').onsubmit = e => { e.preventDefault(); const k = num($('can').value, 250); if (!$('can').value.trim()) delete KG[today]; else if (k >= 30) KG[today] = k; else { $('canm').textContent = 'Số cân chưa đúng.'; return } put('gym60-cannang', KG); $('canm').textContent = 'Đã lưu.'; weigh() };
 // App mở qua đêm thì tải lại để sang ngày mới
 document.addEventListener('keydown', e => { const f = document.querySelector('.m3.full'); if (e.key === 'Escape' && f) { e.preventDefault(); f.querySelector('[data-to]').click() } else if (e.key === 'Escape' && DA) dong() }, true);
