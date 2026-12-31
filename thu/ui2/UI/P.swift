@@ -25,7 +25,12 @@ final class P: XCTestCase {
   }
   let hs = XCUIApplication(bundleIdentifier: "com.apple.HealthPrivacyService")
   // bảng quyền Sức khỏe do tiến trình khác vẽ: chỉ hỏi khi nó đang hiện, gọi bừa thì nó tự mở màn đen
-  func quyen(_ ma: String) { for k in 0..<4 { var ok = false; for a in [pt, nen] + (hs.state == .runningForeground ? [hs] : []) { if bam(a, "^(turn on all|turn all on|bật tất cả)\\|", cho: 1) { ok = true; sleep(2); ghi(ma + "-bat\(k)", a) }; if bam(a, "^(allow|cho phép|always allow|luôn cho phép|allow once)\\|", cho: 1) { ok = true; sleep(4) } }; if !ok { break } }; ghi(ma + "-sau", pt) }
+  func quyen(_ ma: String) {
+    let ds = [pt] + (hs.state == .runningForeground ? [hs] : [])
+    // khung của nút Bật tất cả bị báo lệch lên, nên thử vài độ lệch tới khi nút đổi thành Tắt tất cả
+    ngoai: for a in ds { for dy in [78, 0, 60, 95, 40] as [CGFloat] { guard let o = tim(a, "^(turn on all|turn all on|bật tất cả)\\|", cho: 2) else { continue ngoai }; print("BAT dy", dy, o.f); a.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 100, dy: o.f.midY + dy)).tap(); sleep(2); if tim(a, "^(turn off all|turn all off|tắt tất cả)\\|", cho: 1) != nil { print("DA BAT", dy); break ngoai } } }
+    ghi(ma + "-bat", pt); for a in ds + [nen] { if bam(a, "^(allow|cho phép|always allow|luôn cho phép|allow once)\\|", cho: 1) { sleep(4) } }; ghi(ma + "-sau", pt)
+  }
   // tạo phím tắt ghi buổi tập rồi chạy bằng đường dẫn như trang web
   func testPT() {
     for k in 0..<3 { pt.terminate(); sleep(1); pt.launch(); sleep(5); bam(pt, qua, cho: 1); bam(pt, "^(create shortcut|new shortcut|add|tạo phím tắt)\\|", cho: 6); sleep(4); if let o = tim(pt, "^(search|tìm kiếm)\\|", cho: 5) { cham(pt, o) }; sleep(4); if bam(pt, qua, cho: 1) { sleep(2) }; sleep(12); pt.typeText("Workout"); if tim(pt, "^(log workout|ghi dữ liệu bài tập)", cho: 50) != nil { break }; ghi("tim\(k)", pt) }
