@@ -1,0 +1,11 @@
+0,78,402,54 [Bản tải về] 
+20,82,36,36 [DoneButton] Xong
+162,88,77,22 [] Bản tải về
+328,82,54,36 [ClearDownloads] Xóa
+0,132,402,77 [DownloadItem?idle=true&canResume=false&uuid=69966AE3-CE96-4892-A997-44C2FE3FD964&complete=true&progress=1.000000] GaDenSoDo, 23 KB
+76,173,93,16 [DownloadStatus] 23 KB
+76,146,93,22 [DownloadName] GaDenSoDo
+386,170,19,23 [ResumeDownloadButton] Hủy
+386,170,20,23 [ResumeDownloadButton] Tiếp tục tải về
+386,170,23,23 [RevealDownloadButton] Xem bản tải về
+62,841,278,30 [] Thanh cuộn ngang, 1 trang

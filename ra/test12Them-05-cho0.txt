@@ -1,0 +1,22 @@
+0,61,402,169 [Tất cả phím tắt] 
+16,61,44,44 [BackButton] Thư viện
+272,65,54,36 [] Sửa
+346,65,36,36 [] thêm
+16,172,370,44 [] Tìm kiếm
+352,183,17,22 [Dictate] Đọc chính tả
+28,184,20,19 [magnifyingglass] Tìm kiếm
+352,183,17,22 [Dictate] Đọc chính tả
+15,119,232,46 [] Tất cả phím tắt
+172,391,57,59 [app.2.stack.3d.fill] app.2.stack.3d.fill
+108,391,186,105 [] Không có phím tắt
+75,500,251,64 [] Các phím tắt mà bạn tạo, nhập hoặc thêm từ Bộ sưu tập sẽ xuất hiện tại đây.
+128,584,145,20 [] Khám phá bộ sưu tập
+62,758,278,30 [] Thanh cuộn ngang, 1 trang
+62,758,278,30 [] Thanh cuộn ngang, 1 trang
+0,791,402,83 [] Thanh tab
+57,795,101,54 [] Thư viện
+93,800,30,31 [rectangle.stack.fill] Album
+150,795,101,54 [] Tự động hóa
+187,801,27,27 [deskclock.fill] deskclock.fill
+243,795,101,54 [] Bộ sưu tập
+280,802,27,25 [square.grid.2x2.fill] lưới 2x2

@@ -1,0 +1,16 @@
+20,343,362,151 [SFDialogView] 
+20,343,362,104 [SFDialogViewMessageText] 
+40,359,215,72 [] Bạn có muốn tải về “GaDenSoDo.shortcut” trên “localhost” không?
+349,343,30,104 [] Thanh cuộn dọc, 1 trang
+20,414,362,30 [] Thanh cuộn ngang, 1 trang
+344,360,18,25 [] Đóng
+316,447,46,37 [] Tải về
+316,453,46,25 [] Tải về
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+34,792,48,48 [] Quay lại
+90,792,222,48 [CapsuleNavigationBar?isSelected=true&isDistractionControlOverlayUp=false] 
+94,796,40,40 [PageFormatMenuButton] Menu của trang
+165,805,71,22 [TabBarItemTitle] Địa chỉ
+279,805,17,21 [ReloadButton] làm mới
+320,792,48,48 [] Thêm

@@ -1,0 +1,13 @@
+0,78,402,54 [_TtGC7SwiftUI32NavigationStackHosting] 
+20,82,54,36 [] Hủy
+20,82,54,36 [] Hủy
+296,82,85,36 [] Báo cáo
+296,82,85,36 [] Báo cáo
+121,131,159,37 [] GaDenSoDo
+67,185,266,22 [] Được chia sẻ: ngày 31 thg 12, 2026
+116,421,170,112 [] GaDenSoDo
+251,434,22,22 [ellipsis.circle.fill] Thêm
+127,502,96,22 [] GaDenSoDo
+24,755,354,52 [] Thêm phím tắt
+130,772,17,17 [plus.circle.fill] Thêm
+24,755,354,52 [] Thêm phím tắt

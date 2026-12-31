@@ -1,0 +1,57 @@
+0,62,402,54 [‌        ‌GaDenSoDo] 
+16,62,44,44 [BackButton] Quay lại
+125,72,124,22 [] ‌        ‌GaDenSoDo, Menu Tác vụ
+16,6,370,65 [] Tìm , Mẫu sức khỏe,  thỏa mãn , Tất cả,  điều kiện sau đây
+16,84,370,133 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemFilter] 
+24,90,346,32 [] Loại , là,  , Oxygen Saturation
+24,134,314,33 [] Ngày bắt đầu,  , hôm nay
+346,135,31,31 [minus.circle] Xóa
+16,173,370,43 [] Thêm bộ lọc
+33,186,17,17 [plus.circle] Thêm
+59,184,94,22 [] Thêm bộ lọc
+16,217,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFHKSampleFilteringUnit] 
+32,228,48,22 [] Đơn vị
+354,222,15,34 [] %
+354,228,16,23 [] %
+16,262,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFHKSampleFilteringGroupBy] 
+32,273,84,22 [] Nhóm theo
+297,267,72,34 [] Không có
+297,272,73,23 [] Không có
+16,306,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemSortProperty] 
+32,317,99,22 [] Sắp xếp theo
+268,311,102,34 [] Ngày bắt đầu
+268,317,102,23 [] Ngày bắt đầu
+16,350,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemSortOrder] 
+32,361,50,22 [] Thứ tự
+259,355,110,34 [] Mới nhất trước
+259,361,111,23 [] Mới nhất trước
+16,395,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemLimitEnabled] 
+16,395,370,44 [] Giới hạn
+16,439,370,44 [editor.action.is.workflow.actions.filter.health.quantity.WFContentItemLimitNumber] 
+32,450,76,22 [] Lấy 1 mục
+276,445,47,32 [Decrement] Mức giảm
+323,445,47,32 [Increment] Mức tăng
+16,516,370,33 [] Văn bản
+32,521,23,23 [] Tùy chọn tác vụ
+333,515,49,34 [] Xóa tác vụ
+16,563,370,246 [editor.action.is.workflow.actions.gettext.WFTextActionText] 
+353,563,30,223 [] Thanh cuộn dọc, 2 trang
+38,776,325,30 [] Thanh cuộn ngang, 1 trang
+353,563,30,223 [] Thanh cuộn dọc, 1 trang
+38,776,325,30 [] Thanh cuộn ngang, 1 trang
+353,563,30,223 [] Thanh cuộn dọc, 1 trang
+38,776,325,30 [] Thanh cuộn ngang, 1 trang
+16,832,370,65 [] Sao chép , Nội dung,  vào bảng nhớ tạm
+32,837,23,23 [] Tùy chọn tác vụ
+333,831,49,34 [] Xóa tác vụ
+62,840,278,30 [] Thanh cuộn ngang, 1 trang
+62,840,278,30 [] Thanh cuộn ngang, 1 trang
+40,747,322,44 [] Tìm kiếm tác vụ
+328,758,17,22 [Dictate] Đọc chính tả
+52,759,20,19 [magnifyingglass] Tìm kiếm
+328,758,17,22 [Dictate] Đọc chính tả
+39,792,50,50 [] hoàn tác
+107,792,50,50 [] làm lại
+176,794,50,50 [] thông tin
+245,791,50,50 [] Chia sẻ
+313,794,50,50 [] phát

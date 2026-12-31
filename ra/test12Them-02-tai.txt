@@ -1,0 +1,12 @@
+8,71,118,28 [] Tải phím tắt
+8,71,118,28 [] Tải phím tắt
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+62,841,278,30 [] Thanh cuộn ngang, 1 trang
+34,792,48,48 [] Quay lại
+90,792,222,48 [CapsuleNavigationBar?isSelected=true&isDistractionControlOverlayUp=false] 
+94,796,40,40 [PageFormatMenuButton] Menu của trang
+165,805,71,22 [TabBarItemTitle] Địa chỉ
+279,805,17,21 [ReloadButton] làm mới
+320,792,48,48 [] Thêm
